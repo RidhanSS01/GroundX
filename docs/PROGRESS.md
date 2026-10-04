@@ -147,7 +147,66 @@ Zero Qdrant cost, zero LLM cost
 
 ---
 
-## Phase 3: LLM Gateway & Multi-Provider Routing (not started)
+## Phase 3: LLM Gateway & Multi-Provider Routing ✅
+
+**What was built:**
+- Provider adapter pattern (`backend/app/adapters/`): abstract base class + concrete adapters for Ollama, OpenAI, and Anthropic — each handles auth, request format, response parsing, streaming, and cost calculation
+- YAML-driven model registry (`config/models.yaml`): 5 models defined (llama3.2, mistral, gemma2:2b local via Ollama + gpt-4o-mini, claude-sonnet-4 cloud providers marked unavailable)
+- YAML-driven routing rules (`config/routing.yaml`): maps query types to primary model + fallback model
+- Rule-based query classifier (`backend/app/services/classifier.py`): regex patterns classify queries into simple_factual, complex_reasoning, code_generation, comparison, or default
+- Model registry service (`backend/app/services/registry.py`): loads YAML configs, resolves which model to use for a query type, supports hot-reload
+- Gateway orchestrator (`backend/app/services/gateway.py`): ties classifier → registry → adapter together, handles fallback if primary model fails, logs cost/usage to MongoDB `llm_usage_log` collection
+- Admin API (`backend/app/api/admin.py`): `GET /api/admin/models`, `GET /api/admin/routing`, `POST /api/admin/reload-config`, `GET /api/admin/costs`
+- Chat endpoints updated to route through gateway instead of direct LLM calls — response now includes `gateway` metadata (query_type, model_used, provider, was_fallback, cost, latency_ms)
+- Adapter factory (`backend/app/adapters/__init__.py`): `init_adapters()` creates all providers at startup, `get_adapter(provider)` returns the right one
+
+**Why each piece:**
+- Adapter pattern: each LLM provider has different auth, request format, response schema, and streaming protocol. Adapters normalize all of them behind a single interface so the gateway doesn't care which provider it's using
+- YAML configs (not hardcoded): models and routing can be changed without redeploying. Hot-reload endpoint lets you update routing in production
+- Query classification: different question types benefit from different models — simple factual queries run on the fastest/cheapest model (gemma2:2b), complex reasoning and code get a more capable model (mistral)
+- Fallback chain: if the primary model is down or errors, the gateway automatically tries the fallback model. No user-facing errors unless ALL models fail
+- Cost tracking: every LLM call logs input/output tokens, cost, latency, model, and query type to MongoDB. Admin endpoint aggregates this for monitoring spend
+- Gateway metadata in response: the frontend can display which model answered and whether a fallback was used — transparency builds trust
+
+**Routing rules:**
+```
+simple_factual  → gemma2:2b (fast, cheap) → fallback: llama3.2
+complex_reasoning → mistral (strong reasoning) → fallback: llama3.2
+code_generation → mistral (good at code) → fallback: llama3.2
+comparison      → mistral → fallback: llama3.2
+default         → llama3.2 (general purpose) → fallback: mistral
+```
+
+**Architecture with gateway:**
+```
+User question
+    ↓
+Classify query type (regex rules)
+    ↓
+Registry: resolve primary model + fallback
+    ↓
+Get adapter for model's provider
+    ↓
+Call primary model → if fails → call fallback model
+    ↓
+Log cost/usage to MongoDB
+    ↓
+Return answer + gateway metadata
+```
+
+**Verified:**
+- `POST /api/chat {"query": "What is binary search?"}` → classified as simple_factual → routed to gemma2:2b → correct grounded answer
+- `POST /api/chat {"query": "Compare BFS vs DFS..."}` → classified as comparison → routed to mistral → correct grounded answer
+- `GET /api/chat/stream?query=What is dynamic programming?` → streaming through gateway works with pacing
+- `GET /api/admin/models` → lists all 5 models with availability status
+- `GET /api/admin/routing` → shows all routing rules
+- `GET /api/admin/costs` → shows per-model and per-query-type cost breakdown
+- `POST /api/admin/reload-config` → reloads YAML configs without server restart
+
+**Tech added:** pyyaml
+
+---
+
 ## Phase 4: Advanced RAG — 3-Layer Retrieval (not started)
 ## Phase 5: Voice Pipeline (not started)
 ## Phase 6: Production Polish (not started)

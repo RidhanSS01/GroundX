@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     TOP_K: int = 5
     RELEVANCE_THRESHOLD: float = 0.4
     CACHE_SIMILARITY_THRESHOLD: float = 0.92
+    MODELS_CONFIG_PATH: str = "config/models.yaml"
+    ROUTING_CONFIG_PATH: str = "config/routing.yaml"
+    LLM_REQUEST_TIMEOUT: int = 30
 
 
 @lru_cache

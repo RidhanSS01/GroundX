@@ -1,0 +1,20 @@
+routing:
+  simple_factual:
+    primary: gemma2:2b
+    fallback: llama3.2
+
+  complex_reasoning:
+    primary: mistral
+    fallback: llama3.2
+
+  code_generation:
+    primary: mistral
+    fallback: llama3.2
+
+  comparison:
+    primary: mistral
+    fallback: llama3.2
+
+  default:
+    primary: llama3.2
+    fallback: mistral
