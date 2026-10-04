@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+motor
+redis[hiredis]
+qdrant-client
+sentence-transformers
+torch
+numpy
