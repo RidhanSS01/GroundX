@@ -20,10 +20,16 @@ async def find_cached_response(
     db: AsyncIOMotorDatabase,
     query_embedding: list[float],
     threshold: float = 0.92,
+    embedding_model: str | None = None,
 ) -> dict | None:
+    query_filter = {}
+    if embedding_model:
+        query_filter["embedding_model"] = embedding_model
+
     cursor = db[COLLECTION].find(
-        {}, {"query_embedding": 1, "response_text": 1, "sources": 1,
-             "model_used": 1, "tokens_used": 1, "_id": 1}
+        query_filter,
+        {"query_embedding": 1, "response_text": 1, "sources": 1,
+         "model_used": 1, "tokens_used": 1, "_id": 1},
     )
 
     best_match = None
@@ -62,6 +68,7 @@ async def store_response(
     sources: list[dict],
     model_used: str,
     tokens_used: dict,
+    embedding_model: str = "",
 ) -> None:
     await db[COLLECTION].insert_one({
         "query_text": query_text,
@@ -70,6 +77,7 @@ async def store_response(
         "sources": sources,
         "model_used": model_used,
         "tokens_used": tokens_used,
+        "embedding_model": embedding_model,
         "created_at": datetime.now(timezone.utc),
         "hit_count": 0,
         "last_hit_at": None,

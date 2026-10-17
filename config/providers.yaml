@@ -1,0 +1,71 @@
+providers:
+  groq:
+    adapter: openai_compatible
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 15, total_s: 60}
+    limits: {}  # per-model limits in models.yaml
+    ratelimit_headers: groq_style
+    data_used_for_training: false
+
+  gemini:
+    adapter: openai_compatible
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    api_key_env: GEMINI_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 20, total_s: 90}
+    limits: {}  # per-model limits in models.yaml
+    daily_reset_tz: America/Los_Angeles
+    ratelimit_headers: openai_style
+    data_used_for_training: true
+
+  cerebras:
+    adapter: openai_compatible
+    base_url: https://api.cerebras.ai/v1
+    api_key_env: CEREBRAS_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 10, total_s: 60}
+    limits: {rpm: 30, rpd: 1000}
+    data_used_for_training: false
+
+  openrouter:
+    adapter: openai_compatible
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 30, total_s: 120}
+    limits: {rpm: 20, rpd: 200}
+    extra_headers:
+      HTTP-Referer: https://groundx.dev
+      X-Title: GroundX
+    data_used_for_training: false
+
+  github_models:
+    adapter: openai_compatible
+    base_url: https://models.inference.ai.azure.com
+    api_key_env: GITHUB_MODELS_TOKEN
+    timeouts: {connect_s: 5, first_token_s: 20, total_s: 90}
+    limits: {rpm: 15, rpd: 150}
+    data_used_for_training: false
+
+  ollama:
+    adapter: openai_compatible
+    base_url: ${OLLAMA_BASE_URL}/v1
+    api_key_env: null
+    timeouts: {connect_s: 3, first_token_s: 30, total_s: 120}
+    limits: {}
+    ratelimit_headers: none
+    data_used_for_training: false
+
+  openai:
+    adapter: openai_compatible
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 15, total_s: 60}
+    limits: {rpm: 500}
+    data_used_for_training: false
+
+  anthropic:
+    adapter: anthropic
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+    timeouts: {connect_s: 5, first_token_s: 15, total_s: 60}
+    limits: {rpm: 50}
+    data_used_for_training: false

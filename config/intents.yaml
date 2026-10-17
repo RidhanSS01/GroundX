@@ -1,0 +1,211 @@
+intents:
+  # Time complexity queries
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of binary search"
+    answer: "The time complexity of binary search is O(log n) for search operations, where n is the number of elements in the sorted array. This is because binary search halves the search space with each comparison. Space complexity is O(1) for iterative and O(log n) for recursive implementations."
+    topic: "binary-search"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:merge sort|mergesort)"
+    answer: "Merge sort has a time complexity of O(n log n) in all cases (best, average, and worst). It divides the array in half recursively (log n levels) and merges n elements at each level. Space complexity is O(n) due to the auxiliary arrays used during merging. It is a stable sort."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:quick sort|quicksort)"
+    answer: "Quick sort has O(n log n) average-case time complexity and O(n^2) worst-case (when the pivot is always the smallest or largest element). Space complexity is O(log n) for the recursion stack. In practice, quicksort is often faster than merge sort due to better cache locality, despite the worse worst case."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:bubble sort|bubblesort)"
+    answer: "Bubble sort has O(n^2) average and worst-case time complexity because it uses nested loops to compare and swap adjacent elements. Best case is O(n) when the array is already sorted (with early termination). Space complexity is O(1). It's rarely used in practice due to poor performance."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of insertion sort"
+    answer: "Insertion sort has O(n^2) average and worst-case time complexity. Best case is O(n) when the array is nearly sorted. Space complexity is O(1). It's efficient for small arrays (n < 20) and nearly-sorted data, which is why it's used as the base case in hybrid sorts like Timsort."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:heap sort|heapsort)"
+    answer: "Heap sort has O(n log n) time complexity in all cases. Building the heap takes O(n), and extracting n elements each takes O(log n). Space complexity is O(1) since it sorts in-place. It's not stable but guarantees O(n log n) worst case, unlike quicksort."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:bfs|breadth.first search)"
+    answer: "BFS has a time complexity of O(V + E) where V is the number of vertices and E is the number of edges. Each vertex and edge is visited once. Space complexity is O(V) for the queue and visited set. BFS guarantees the shortest path in unweighted graphs."
+    topic: "graphs-traversal"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:dfs|depth.first search)"
+    answer: "DFS has a time complexity of O(V + E) where V is the number of vertices and E is the number of edges. Space complexity is O(V) for the recursion stack and visited set (O(h) where h is the maximum depth in practice). DFS does not guarantee shortest paths."
+    topic: "graphs-traversal"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of dijkstra(?:'s)?(?: algorithm)?"
+    answer: "Dijkstra's algorithm has a time complexity of O((V + E) log V) when using a binary heap (priority queue), where V is vertices and E is edges. With a Fibonacci heap, it improves to O(E + V log V). It finds shortest paths from a single source in graphs with non-negative edge weights."
+    topic: "graph-shortest-path"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) )?(?:the )?time complexity of (?:hash map|hash table|hashmap|hashtable) (?:operations|lookup|search|insert)"
+    answer: "Hash map operations (insert, lookup, delete) have O(1) average-case time complexity. Worst case is O(n) when all keys hash to the same bucket (many collisions). Space complexity is O(n). The amortized O(1) comes from a good hash function distributing keys uniformly across buckets."
+    topic: "hash-maps"
+    confidence: 1.0
+
+  # "What is X" definition queries
+  - pattern: "(?:what is|what's|define) (?:a )?(?:binary search tree|bst)"
+    answer: "A Binary Search Tree (BST) is a binary tree where for every node, all values in its left subtree are less than the node's value, and all values in its right subtree are greater. This property enables O(log n) average-case search, insertion, and deletion. Inorder traversal of a BST produces sorted output. Worst case (skewed tree) degrades to O(n)."
+    topic: "trees-bst"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:hash map|hash table|hashmap|hashtable)"
+    answer: "A hash map (hash table) is a data structure that maps keys to values using a hash function. The hash function converts a key into an array index where the value is stored. It provides O(1) average-case insert, lookup, and delete. Collisions (two keys mapping to the same index) are handled by chaining (linked lists at each bucket) or open addressing (probing for the next empty slot)."
+    topic: "hash-maps"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?linked list"
+    answer: "A linked list is a linear data structure where elements (nodes) are stored in non-contiguous memory, each containing data and a pointer to the next node. Singly linked lists have one pointer (next), doubly linked lists have two (next and prev). Insertion/deletion is O(1) at a known position, but search is O(n) since you must traverse from the head. Unlike arrays, linked lists don't require contiguous memory."
+    topic: "linked-lists"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?stack"
+    answer: "A stack is a Last-In-First-Out (LIFO) data structure. Elements are pushed onto and popped from the top. Push, pop, and peek are all O(1). Stacks are used for function call management (call stack), undo operations, expression evaluation, parentheses matching, and DFS traversal. Can be implemented with an array or linked list."
+    topic: "stacks"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?queue"
+    answer: "A queue is a First-In-First-Out (FIFO) data structure. Elements are enqueued at the back and dequeued from the front. Enqueue, dequeue, and peek are all O(1). Queues are used for BFS traversal, task scheduling, buffering, and any scenario where order of arrival matters. Variants include circular queue, deque (double-ended), and priority queue."
+    topic: "queues"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:heap|binary heap)"
+    answer: "A heap is a complete binary tree satisfying the heap property: in a min-heap, every parent is smaller than its children; in a max-heap, every parent is larger. Insert and extract-min/max are O(log n). Building a heap from an array is O(n). Heaps implement priority queues and are used for top-K problems, median maintenance, and heap sort."
+    topic: "heaps"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:trie|prefix tree)"
+    answer: "A trie (prefix tree) is a tree-like data structure where each node represents a character, and paths from root to nodes represent prefixes of stored strings. Lookup, insert, and delete are O(m) where m is the key length — independent of how many keys are stored. Tries excel at prefix-based operations: autocomplete, spell checking, and IP routing. They use more memory than hash maps but support prefix queries that hash maps cannot."
+    topic: "tries"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?graph"
+    answer: "A graph is a data structure consisting of vertices (nodes) and edges (connections between nodes). Graphs can be directed or undirected, weighted or unweighted, cyclic or acyclic. They're represented as adjacency lists (space-efficient for sparse graphs, O(V+E)) or adjacency matrices (fast edge lookup O(1), O(V^2) space). Graphs model networks, relationships, dependencies, and maps."
+    topic: "graphs-representation"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:dynamic programming|dp)"
+    answer: "Dynamic programming (DP) is an algorithmic technique that solves complex problems by breaking them into overlapping subproblems, solving each only once, and storing results to avoid redundant computation. It requires two properties: optimal substructure (optimal solution built from optimal sub-solutions) and overlapping subproblems (same subproblems recur). Two approaches: top-down (memoization with recursion) and bottom-up (tabulation with iteration)."
+    topic: "dynamic-programming-intro"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:union.find|disjoint set)"
+    answer: "Union-Find (Disjoint Set Union) is a data structure that tracks elements partitioned into non-overlapping sets. It supports two operations: Find (which set an element belongs to) and Union (merge two sets). With path compression and union by rank, both operations run in nearly O(1) amortized time — specifically O(α(n)) where α is the inverse Ackermann function. Used for connected components, cycle detection in undirected graphs, and Kruskal's MST algorithm."
+    topic: "disjoint-set"
+    confidence: 1.0
+
+  # Difference/comparison queries
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:difference|compare|comparison)(?: between)? (?:bfs|breadth.first search?) (?:and|vs|versus) (?:dfs|depth.first search?)"
+    answer: "BFS (Breadth-First Search) explores level by level using a queue — it finds the shortest path in unweighted graphs and uses O(V) space. DFS (Depth-First Search) explores as deep as possible using a stack/recursion — it uses O(h) space where h is the height, and is better for exhaustive search, cycle detection, and topological sorting. Both have O(V+E) time complexity. Use BFS for shortest path, DFS for path existence and graph structure analysis."
+    topic: "graphs-traversal"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:difference|compare|comparison)(?: between)? (?:an? )?array(?:s)? (?:and|vs|versus) (?:a )?linked list(?:s)?"
+    answer: "Arrays provide O(1) random access by index and better cache locality, but insertion/deletion in the middle is O(n) due to shifting. Linked lists provide O(1) insertion/deletion at a known position and dynamic size, but O(n) access since you must traverse from the head. Use arrays when you need fast access by index or fixed size. Use linked lists when you frequently insert/delete at arbitrary positions."
+    topic: "arrays"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:difference|compare|comparison)(?: between)? (?:a )?stack(?:s)? (?:and|vs|versus) (?:a )?queue(?:s)?"
+    answer: "A stack is LIFO (Last-In-First-Out) — the most recent element is removed first. A queue is FIFO (First-In-First-Out) — the oldest element is removed first. Both support O(1) insert and remove. Use stacks for DFS, undo operations, and expression parsing. Use queues for BFS, task scheduling, and buffering. A deque supports both stack and queue operations."
+    topic: "stacks"
+    confidence: 1.0
+
+  - pattern: "(?:compare |(?:what(?:'s| is) (?:the )?)?(?:difference|comparison)(?: between)? )?(?:merge sort|mergesort) (?:and|vs|versus) (?:quick sort|quicksort)"
+    answer: "Merge sort is O(n log n) in all cases, stable, but uses O(n) extra space. Quick sort is O(n log n) average but O(n^2) worst case, not stable, but sorts in-place with O(log n) space. In practice, quicksort is often faster due to better cache locality and lower constant factors. Use merge sort when stability is required or worst-case guarantee matters. Use quicksort for general-purpose in-memory sorting."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:difference|compare|comparison)(?: between)? (?:an? )?adjacency list(?:s)? (?:and|vs|versus) (?:an? )?adjacency matrix(?:es)?"
+    answer: "An adjacency list uses O(V+E) space and is efficient for sparse graphs. Edge lookup is O(degree). An adjacency matrix uses O(V^2) space but provides O(1) edge lookup. Use adjacency list for sparse graphs (most real-world graphs), use adjacency matrix for dense graphs or when you need fast edge existence checks. Most graph algorithms work with either representation."
+    topic: "graphs-representation"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:difference|compare|comparison)(?: between)? memoization (?:and|vs|versus) tabulation"
+    answer: "Memoization (top-down DP) uses recursion with a cache to store results of subproblems as they're computed. Tabulation (bottom-up DP) iteratively fills a table starting from the base cases. Memoization is more intuitive and only solves needed subproblems. Tabulation avoids recursion overhead and stack overflow risk. Both achieve the same time complexity — choose based on problem structure and preference."
+    topic: "dynamic-programming-intro"
+    confidence: 1.0
+
+  - pattern: "(?:compare |(?:what(?:'s| is) (?:the )?)?(?:difference|comparison)(?: between)? )?dijkstra(?:'s)? (?:and|vs|versus) bellman.ford"
+    answer: "Dijkstra's algorithm is faster — O((V+E) log V) with a binary heap — but only works with non-negative edge weights. Bellman-Ford is slower at O(VE) but handles negative weights and can detect negative weight cycles. Use Dijkstra for most shortest-path problems. Use Bellman-Ford when negative edges exist or you need negative cycle detection."
+    topic: "graph-shortest-path"
+    confidence: 1.0
+
+  - pattern: "(?:compare |(?:what(?:'s| is) (?:the )?)?(?:difference|comparison)(?: between)? )?prim(?:'s)? (?:and|vs|versus) kruskal(?:'s)?"
+    answer: "Both find the Minimum Spanning Tree. Kruskal's sorts all edges and greedily adds the smallest that doesn't create a cycle (using union-find) — O(E log E). Prim's grows the MST from a starting vertex using a priority queue — O((V+E) log V). Kruskal's is better for sparse graphs, Prim's for dense graphs. Both produce the same MST weight."
+    topic: "graph-mst"
+    confidence: 1.0
+
+  # "When to use X" queries
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?hash ?map"
+    answer: "Use a hash map when you need O(1) average-case lookup, insert, or delete by key. Common scenarios: counting frequency of elements, grouping/categorizing data, caching computed results, checking existence (like two-sum), and deduplication. Don't use when you need sorted order (use a BST or sorted array) or when keys aren't hashable."
+    topic: "hash-maps"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?binary search"
+    answer: "Use binary search when: (1) the data is sorted, (2) you need O(log n) search time, or (3) the problem has a monotonic property — if condition is true for value x, it's true for all values > x (or < x). Also use 'binary search on the answer' for optimization problems where you search a range of possible answers and check feasibility."
+    topic: "binary-search"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?stack"
+    answer: "Use a stack when you need LIFO access: matching parentheses/brackets, evaluating expressions (postfix), tracking function calls, implementing DFS iteratively, undo/redo functionality, and monotonic stack problems (next greater element, largest rectangle). If you're processing nested structures or need to backtrack, a stack is usually the right tool."
+    topic: "stacks"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?(?:trie|prefix tree)"
+    answer: "Use a trie when you need prefix-based operations: autocomplete/typeahead, spell checking, IP routing (longest prefix match), word search in a grid, or counting words with a given prefix. Tries are O(m) per operation where m is key length, independent of how many keys are stored. Use a hash map instead when you only need exact-match lookups."
+    topic: "tries"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?(?:heap|priority queue)"
+    answer: "Use a heap (priority queue) when you need to repeatedly access the minimum or maximum element: top-K problems (find K largest/smallest), median maintenance (two heaps), shortest path algorithms (Dijkstra's), task scheduling by priority, and merging K sorted lists. If you only need min/max once, just scan the array in O(n)."
+    topic: "heaps"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?(?:dynamic programming|dp)"
+    answer: "Use dynamic programming when a problem has: (1) overlapping subproblems — the same subproblems recur multiple times, and (2) optimal substructure — the optimal solution is built from optimal solutions to subproblems. Common signals: the problem asks for min/max/count of ways, the brute-force is exponential, and you can define a recurrence relation. Start with recursion, add memoization, then optionally convert to tabulation."
+    topic: "dynamic-programming-intro"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?greedy(?: algorithm)?"
+    answer: "Use a greedy algorithm when the problem has the greedy choice property — making the locally optimal choice at each step leads to the globally optimal solution. Common greedy problems: activity/interval scheduling, Huffman coding, coin change (with standard denominations), and MST algorithms. Always verify the greedy choice property holds — if it doesn't, you likely need DP instead."
+    topic: "greedy"
+    confidence: 1.0
+
+  - pattern: "when (?:to|should (?:i|you)) use (?:a )?(?:union.find|disjoint set)"
+    answer: "Use union-find when you need to track connected components dynamically — grouping elements into sets and checking if two elements are in the same set. Common applications: detecting cycles in undirected graphs, Kruskal's MST algorithm, network connectivity, and social network friend groups. It's nearly O(1) per operation with path compression and union by rank."
+    topic: "disjoint-set"
+    confidence: 1.0
+
+  # Big-O related
+  - pattern: "(?:what is|what's|explain|define) big.?o(?: notation)?"
+    answer: "Big-O notation describes the upper bound of an algorithm's growth rate as input size increases. O(1) is constant, O(log n) is logarithmic, O(n) is linear, O(n log n) is linearithmic, O(n^2) is quadratic, O(2^n) is exponential. It ignores constants and lower-order terms — O(3n + 5) simplifies to O(n). Big-O represents worst-case behavior by convention, though technically it's just an upper bound."
+    topic: "time-complexity"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|explain|define) (?:time complexity|asymptotic(?: notation| analysis)?)"
+    answer: "Big-O notation describes the upper bound of an algorithm's growth rate as input size increases. O(1) is constant, O(log n) is logarithmic, O(n) is linear, O(n log n) is linearithmic, O(n^2) is quadratic, O(2^n) is exponential. It ignores constants and lower-order terms — O(3n + 5) simplifies to O(n). Big-O represents worst-case behavior by convention, though technically it's just an upper bound."
+    topic: "time-complexity"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|explain) amortized (?:time )?(?:complexity|analysis)"
+    answer: "Amortized analysis averages the cost of operations over a sequence, rather than looking at each operation individually. Example: dynamic array append is O(1) amortized — most appends are O(1), but occasionally the array must resize (O(n)). Over n appends, total cost is O(n), so each is O(1) amortized. Other examples: hash map operations and splay tree access."
+    topic: "time-complexity"
+    confidence: 1.0
+
+  # Sorting related
+  - pattern: "(?:what is|what's|explain) (?:a )?stable sort(?:ing)?"
+    answer: "A stable sort preserves the relative order of elements with equal keys. For example, if two records have the same priority, a stable sort keeps them in their original order. Stable sorts: merge sort, insertion sort, bubble sort, counting sort, Timsort. Unstable sorts: quicksort, heap sort, selection sort. Stability matters when sorting by multiple criteria sequentially."
+    topic: "sorting-comparison"
+    confidence: 1.0
+
+  - pattern: "(?:what(?:'s| is) (?:the )?)?(?:fastest|best|most efficient) sorting algorithm"
+    answer: "No single sorting algorithm is best for all cases. For general-purpose: O(n log n) algorithms (merge sort, quicksort, heapsort). Quicksort is fastest in practice for random data. For nearly-sorted data: insertion sort or Timsort. For integer keys in a known range: counting sort O(n+k) or radix sort O(d*n). For small arrays (n < 20): insertion sort. Python and Java use Timsort (hybrid merge+insertion sort)."
+    topic: "sorting-comparison"
+    confidence: 1.0
