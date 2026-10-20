@@ -56,6 +56,8 @@ class BM25Index:
                 "text": p.payload.get("text", ""),
                 "filename": p.payload.get("filename", ""),
                 "chunk_index": p.payload.get("chunk_index", 0),
+                "domain": p.payload.get("domain", ""),
+                "reviewed": bool(p.payload.get("reviewed", False)),
                 "id": p.id,
             }
             for p in all_points
@@ -69,7 +71,9 @@ class BM25Index:
 
         return len(self._points)
 
-    def search(self, query: str, top_k: int = 10) -> list[ScoredChunk]:
+    def search(
+        self, query: str, top_k: int = 10, domains: list[str] | None = None,
+    ) -> list[ScoredChunk]:
         if not self._bm25 or not self._points:
             return []
 
@@ -77,23 +81,30 @@ class BM25Index:
         if not keywords:
             return []
 
+        domain_set = set(domains) if domains else None
         scores = self._bm25.get_scores(keywords)
         scored_pairs = sorted(
             enumerate(scores), key=lambda x: x[1], reverse=True,
         )
 
         results = []
-        for idx, score in scored_pairs[:top_k]:
+        for idx, score in scored_pairs:
             if score <= 0:
                 break
             p = self._points[idx]
+            if domain_set and p["domain"] not in domain_set:
+                continue
             results.append(ScoredChunk(
                 text=p["text"],
                 source_file=p["filename"],
                 chunk_index=p["chunk_index"],
                 similarity_score=round(float(score), 4),
                 chunk_id=f"{p['filename']}:{p['chunk_index']}",
+                domain=p.get("domain", ""),
+                reviewed=p.get("reviewed", False),
             ))
+            if len(results) >= top_k:
+                break
         return results
 
     @property

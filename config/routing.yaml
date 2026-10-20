@@ -22,6 +22,7 @@ routing:
   hyde:
     policy: fastest
     max_output_tokens: 300
+    reasoning_effort_override: minimum
     candidates: [gemini-flash-lite, groq-small, local-gemma, local-llama]
 
   default:

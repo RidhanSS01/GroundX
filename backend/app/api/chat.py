@@ -15,16 +15,18 @@ from app.services.retrieval_pipeline import retrieval_pipeline
 router = APIRouter(prefix="/api")
 
 SYSTEM_PROMPT = (
-    "You are a helpful assistant that answers questions about data structures "
-    "and algorithms. Answer using ONLY the provided context documents. If the "
-    "context doesn't contain enough information to answer, say 'I don't have "
-    "enough information to answer this question.' Always cite which document "
-    "your answer comes from."
+    "You are a helpful assistant that answers questions about computer science "
+    "and software engineering topics. Answer using ONLY the provided context "
+    "documents. If the context doesn't contain enough information to answer, "
+    "say 'I don't have enough information to answer this question.' Always "
+    "cite which document your answer comes from. If any source is marked as "
+    "unreviewed, note that the content has not been peer-reviewed."
 )
 
 
 class ChatRequest(BaseModel):
     query: str
+    domains: list[str] | None = None
 
 
 def _format_sources(chunks):
@@ -34,6 +36,8 @@ def _format_sources(chunks):
             "source_file": c.source_file,
             "chunk_index": c.chunk_index,
             "similarity_score": c.similarity_score,
+            "domain": c.domain,
+            "reviewed": c.reviewed,
         }
         for c in chunks
     ]
@@ -68,7 +72,23 @@ def _retrieval_metadata(result):
         meta["matched_question"] = result.anchor_result.matched_question
         meta["similarity"] = result.anchor_result.similarity
         meta["topic"] = result.anchor_result.topic
+    if result.chunks:
+        domains = {c.domain for c in result.chunks if c.domain}
+        if domains:
+            meta["detected_domains"] = sorted(domains)
     return meta
+
+
+def _validate_domains(domains: list[str] | None, ambiguity_config) -> None:
+    if not domains or not ambiguity_config:
+        return
+    known = set(ambiguity_config.disambiguators.keys())
+    for d in domains:
+        if d not in known:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Unknown domain: '{d}'. Known domains: {sorted(known)}",
+            )
 
 
 @router.post("/chat")
@@ -84,6 +104,9 @@ async def chat(request: Request, body: ChatRequest):
     bm25_index = getattr(request.app.state, "bm25_index", None)
     gw_router = getattr(request.app.state, "router", None)
     ewma = getattr(request.app.state, "ewma_tracker", None)
+    ambiguous_terms = getattr(request.app.state, "ambiguity_config", None)
+
+    _validate_domains(body.domains, ambiguous_terms)
 
     query_embedding = embedding_service.embed_query(body.query)
 
@@ -125,6 +148,8 @@ async def chat(request: Request, body: ChatRequest):
             reranker=reranker,
             rerank_candidates=settings.RERANK_CANDIDATES,
             bm25_index=bm25_index,
+            domains=body.domains,
+            ambiguous_terms=ambiguous_terms,
         )
     except Exception:
         raise HTTPException(status_code=503, detail="Retrieval failed")
@@ -208,7 +233,11 @@ async def chat(request: Request, body: ChatRequest):
 
 
 @router.get("/chat/stream")
-async def chat_stream(request: Request, query: str = Query(...)):
+async def chat_stream(
+    request: Request,
+    query: str = Query(...),
+    domains: str | None = Query(None, description="Comma-separated domain IDs"),
+):
     settings = get_settings()
     embedding_service = request.app.state.embedding_service
     qdrant_client = request.app.state.qdrant
@@ -220,6 +249,9 @@ async def chat_stream(request: Request, query: str = Query(...)):
     bm25_index = getattr(request.app.state, "bm25_index", None)
     gw_router = getattr(request.app.state, "router", None)
     ewma = getattr(request.app.state, "ewma_tracker", None)
+    ambiguous_terms = getattr(request.app.state, "ambiguity_config", None)
+
+    domain_list = [d.strip() for d in domains.split(",") if d.strip()] if domains else None
 
     query_embedding = embedding_service.embed_query(query)
 
@@ -271,6 +303,8 @@ async def chat_stream(request: Request, query: str = Query(...)):
             reranker=reranker,
             rerank_candidates=settings.RERANK_CANDIDATES,
             bm25_index=bm25_index,
+            domains=domain_list,
+            ambiguous_terms=ambiguous_terms,
         )
     except Exception:
         raise HTTPException(status_code=503, detail="Retrieval failed")

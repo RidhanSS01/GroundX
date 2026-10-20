@@ -59,8 +59,11 @@ async def _generate_hyde(
         ]
         response = await adapter.complete(messages, model_id, temperature=0.5)
         return response.text
-    except Exception:
-        logger.warning("HyDE generation failed — falling back to plain query embedding", exc_info=True)
+    except Exception as exc:
+        logger.warning(
+            "HyDE generation failed — falling back to plain query embedding: %s: %s",
+            type(exc).__name__, exc,
+        )
         return None
 
 
@@ -81,10 +84,14 @@ async def retrieval_pipeline(
     reranker=None,
     rerank_candidates: int = 20,
     bm25_index=None,
+    domains: list[str] | None = None,
+    ambiguous_terms: set[str] | None = None,
 ) -> RetrievalPipelineResult:
     t0 = time.perf_counter()
 
-    intent_result = intent_matcher.match(query)
+    intent_result = intent_matcher.match(
+        query, domains=domains, ambiguous_terms=ambiguous_terms,
+    )
     if intent_result:
         elapsed = round((time.perf_counter() - t0) * 1000)
         return RetrievalPipelineResult(
@@ -96,7 +103,10 @@ async def retrieval_pipeline(
 
     query_embedding = embedding_service.embed_query(query)
 
-    anchor_result = await anchor_matcher.match(query_embedding, qdrant_client)
+    anchor_result = await anchor_matcher.match(
+        query_embedding, qdrant_client,
+        query_text=query, domains=domains, ambiguous_terms=ambiguous_terms,
+    )
     if anchor_result:
         elapsed = round((time.perf_counter() - t0) * 1000)
         return RetrievalPipelineResult(
@@ -109,12 +119,13 @@ async def retrieval_pipeline(
     # Layer 3: full search
     def _kw_search(q: str, k: int) -> list[ScoredChunk]:
         if bm25_index:
-            return bm25_index.search(q, top_k=k)
+            return bm25_index.search(q, top_k=k, domains=domains)
         return []
 
     recall_k = rerank_candidates if reranker else 10
     semantic_results = await semantic_search(
-        query_embedding, qdrant_client, collection_name, top_k=recall_k,
+        query_embedding, qdrant_client, collection_name,
+        top_k=recall_k, domains=domains,
     )
     kw_results = _kw_search(query, recall_k) if bm25_index else await keyword_search(query, qdrant_client, collection_name, top_k=recall_k)
     fused = reciprocal_rank_fusion(semantic_results, kw_results, k=rrf_k, top_n=recall_k)
@@ -143,7 +154,8 @@ async def retrieval_pipeline(
             if hyde_text:
                 hyde_embedding = embedding_service.embed_query(hyde_text)
                 hyde_semantic = await semantic_search(
-                    hyde_embedding, qdrant_client, collection_name, top_k=recall_k,
+                    hyde_embedding, qdrant_client, collection_name,
+                    top_k=recall_k, domains=domains,
                 )
                 hyde_kw = _kw_search(query, recall_k) if bm25_index else await keyword_search(query, qdrant_client, collection_name, top_k=recall_k)
                 hyde_fused = reciprocal_rank_fusion(hyde_semantic, hyde_kw, k=rrf_k, top_n=recall_k)
@@ -183,7 +195,8 @@ async def retrieval_pipeline(
             if hyde_text:
                 hyde_embedding = embedding_service.embed_query(hyde_text)
                 semantic_results = await semantic_search(
-                    hyde_embedding, qdrant_client, collection_name, top_k=10,
+                    hyde_embedding, qdrant_client, collection_name,
+                    top_k=10, domains=domains,
                 )
                 kw_results = _kw_search(query, 10) if bm25_index else await keyword_search(query, qdrant_client, collection_name, top_k=10)
                 fused = reciprocal_rank_fusion(semantic_results, kw_results, k=rrf_k, top_n=8)

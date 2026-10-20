@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.services.gateway import get_cost_stats
@@ -66,7 +66,8 @@ async def reload_config(request: Request):
         settings = get_settings()
 
     registry = request.app.state.registry
-    registry.reload()
+    if not registry.reload():
+        raise HTTPException(400, "Config validation failed — check server logs for details")
 
     provider_registry = init_adapters(settings=settings)
     request.app.state.provider_registry = provider_registry
@@ -114,6 +115,10 @@ async def rebuild_bm25(request: Request):
 
 @router.post("/chaos")
 async def set_chaos(body: ChaosRequest, request: Request):
+    from app.core.config import get_settings
+    if get_settings().ENV != "dev":
+        raise HTTPException(403, "Chaos injection only available in dev environment")
+
     from app.adapters.chaos import ChaosAdapter, get_chaos_config, set_chaos_config
 
     config = set_chaos_config(

@@ -24,6 +24,7 @@ from app.adapters.errors import (
 from app.services.gateway.circuit_breaker import CircuitBreaker
 from app.services.gateway.orchestrator import (
     EWMATracker,
+    EmptyResponseError,
     GatewayError,
     gateway_complete,
     gateway_stream,
@@ -103,6 +104,9 @@ class FakeModelRegistry:
 
     def get_route_max_output(self, query_type):
         return 1024
+
+    def get_reasoning_effort_override(self, query_type):
+        return None
 
 
 class FakeProviderRegistry:
@@ -514,3 +518,114 @@ class TestGatewayStream:
         finally:
             orch_mod.get_adapter = orig_get
             orch_mod.get_provider_registry = orig_reg
+
+
+@pytest.mark.asyncio
+class TestEmptyAnswer:
+    async def test_empty_answer_falls_back(self, db):
+        """Model A returns empty text → EmptyResponseError → fallback to B."""
+        ctx = _build(
+            scripts_a={"model-a-id": [_ok("")]},
+            scripts_b={"model-b-id": [_ok("real answer")]},
+        )
+        try:
+            resp, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert resp.text == "real answer"
+        finally:
+            ctx.cleanup()
+
+    async def test_empty_answer_no_circuit_trip(self, db, fake_clock):
+        """EmptyResponseError should NOT trip the circuit breaker."""
+        ctx = _build(
+            scripts_a={"model-a-id": [_ok("")]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+            fake_clock=fake_clock,
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            state = ctx.router.breaker.get_state("prov-a")
+            assert state["status"] == "closed"
+        finally:
+            ctx.cleanup()
+
+    async def test_empty_answer_logged_as_empty_answer(self, db):
+        ctx = _build(
+            scripts_a={"model-a-id": [_ok("")]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            await asyncio.sleep(0.01)
+            attempts = db.inserted[0]["attempts"]
+            assert any(a["outcome"] == "EmptyResponseError" for a in attempts)
+        finally:
+            ctx.cleanup()
+
+    async def test_stream_empty_falls_back(self, db):
+        """Stream that produces no tokens → EmptyResponseError → fallback."""
+        ctx = _build(
+            scripts_a={"model-a-id": [[]]},
+            scripts_b={"model-b-id": [["hello"]]},
+        )
+        try:
+            gen, _, model, _ = await gateway_stream(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            tokens = []
+            async for t in gen:
+                tokens.append(t)
+            assert model == "model-b"
+            assert tokens == ["hello"]
+        finally:
+            ctx.cleanup()
+
+
+@pytest.mark.asyncio
+class TestBadRequestLogging:
+    async def test_bad_request_error_message_in_attempt(self, db):
+        """BadRequestError records the provider's error message in the attempt."""
+        ctx = _build(
+            scripts_a={"model-a-id": [BadRequestError("groq 400: invalid reasoning_effort 'none'")]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            await asyncio.sleep(0.01)
+            attempts = db.inserted[0]["attempts"]
+            bad = [a for a in attempts if a["outcome"] == "BadRequestError"]
+            assert len(bad) == 1
+            assert "invalid reasoning_effort" in bad[0]["error_message"]
+        finally:
+            ctx.cleanup()
+
+    async def test_bad_request_error_message_truncated(self, db):
+        """Error message is truncated to 300 chars."""
+        long_msg = "x" * 500
+        ctx = _build(
+            scripts_a={"model-a-id": [BadRequestError(long_msg)]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            await asyncio.sleep(0.01)
+            attempts = db.inserted[0]["attempts"]
+            bad = [a for a in attempts if a["outcome"] == "BadRequestError"]
+            assert len(bad[0]["error_message"]) == 300
+        finally:
+            ctx.cleanup()

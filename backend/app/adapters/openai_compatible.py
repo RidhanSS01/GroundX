@@ -161,6 +161,40 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
             return ProviderConnectionError(f"Cannot reach {self.provider_name}: {exc}")
         return ProviderConnectionError(str(exc))
 
+    @staticmethod
+    def _apply_system_prompt_mode(messages: list[dict], mode: str) -> list[dict]:
+        if mode != "user" or not messages:
+            return messages
+        result = []
+        system_parts = []
+        for msg in messages:
+            if msg.get("role") == "system":
+                system_parts.append(msg.get("content", ""))
+            else:
+                result.append(msg)
+        if system_parts and result:
+            first = result[0]
+            if first.get("role") == "user":
+                merged = "\n\n".join(system_parts) + "\n\n" + first.get("content", "")
+                result[0] = {**first, "content": merged}
+            else:
+                result.insert(0, {"role": "user", "content": "\n\n".join(system_parts)})
+        elif system_parts:
+            result.insert(0, {"role": "user", "content": "\n\n".join(system_parts)})
+        return result
+
+    @staticmethod
+    def _apply_reasoning_params(body: dict, reasoning: dict) -> None:
+        if not reasoning:
+            return
+        effort = reasoning.get("effort")
+        if effort is not None:
+            body["reasoning_effort"] = effort
+        if "include_reasoning" in reasoning:
+            body["include_reasoning"] = reasoning["include_reasoning"]
+        if "format" in reasoning:
+            body["reasoning_format"] = reasoning["format"]
+
     async def complete(
         self, messages: list[dict], model: str, **kwargs
     ) -> LLMResponse:
@@ -179,13 +213,18 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
                 pool=10.0,
             )
 
+        reasoning = kwargs.get("reasoning", {})
+        system_prompt_mode = kwargs.get("system_prompt_mode", "system")
+        prepared_messages = self._apply_system_prompt_mode(messages, system_prompt_mode)
+
         body = {
             "model": model,
-            "messages": messages,
+            "messages": prepared_messages,
             "temperature": kwargs.get("temperature", 0.3),
         }
         if "max_tokens" in kwargs:
             body["max_tokens"] = kwargs["max_tokens"]
+        self._apply_reasoning_params(body, reasoning)
 
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
@@ -208,14 +247,22 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
         output_tokens = usage.get("completion_tokens", 0)
         tokens_estimated = False
 
+        message_data = data["choices"][0]["message"]
+        raw_text = message_data.get("content", "") or ""
+        reasoning_text = message_data.get("reasoning", "") or message_data.get("reasoning_content", "") or ""
+
+        reasoning_tokens = 0
+        completion_details = usage.get("completion_tokens_details") or {}
+        reasoning_tokens = completion_details.get("reasoning_tokens", 0)
+
         if input_tokens == 0 and output_tokens == 0:
-            text = data["choices"][0]["message"]["content"]
             prompt_text = " ".join(m.get("content", "") for m in messages)
             input_tokens = max(1, len(prompt_text) // 4)
-            output_tokens = max(1, len(text) // 4)
+            output_tokens = max(1, len(raw_text) // 4)
             tokens_estimated = True
-        else:
-            text = data["choices"][0]["message"]["content"]
+
+        from app.adapters.think_filter import ThinkTagFilter
+        text = ThinkTagFilter.strip_once(raw_text)
 
         return LLMResponse(
             text=text,
@@ -227,6 +274,7 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
             latency_ms=latency,
             tokens_estimated=tokens_estimated,
             rate_limit_info=rate_limit_info,
+            reasoning_tokens=reasoning_tokens,
         )
 
     async def stream(
@@ -246,14 +294,22 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
                 pool=10.0,
             )
 
+        reasoning = kwargs.get("reasoning", {})
+        system_prompt_mode = kwargs.get("system_prompt_mode", "system")
+        prepared_messages = self._apply_system_prompt_mode(messages, system_prompt_mode)
+
         body = {
             "model": model,
-            "messages": messages,
+            "messages": prepared_messages,
             "temperature": kwargs.get("temperature", 0.3),
             "stream": True,
         }
         if "max_tokens" in kwargs:
             body["max_tokens"] = kwargs["max_tokens"]
+        self._apply_reasoning_params(body, reasoning)
+
+        from app.adapters.think_filter import ThinkTagFilter
+        filt = ThinkTagFilter()
 
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
@@ -275,9 +331,14 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
                         except json.JSONDecodeError:
                             continue
                         delta = chunk.get("choices", [{}])[0].get("delta", {})
+                        # Skip reasoning content in delta (separate field)
+                        if delta.get("reasoning") or delta.get("reasoning_content"):
+                            continue
                         content = delta.get("content")
                         if content:
-                            yield content
+                            visible = filt.feed(content)
+                            if visible:
+                                yield visible
         except httpx.HTTPStatusError as exc:
             raise self._map_error(exc) from exc
         except (httpx.TimeoutException, httpx.ConnectError, ConnectionError, OSError) as exc:

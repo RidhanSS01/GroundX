@@ -21,10 +21,16 @@ async def find_cached_response(
     query_embedding: list[float],
     threshold: float = 0.92,
     embedding_model: str | None = None,
+    kb_version: str | None = None,
+    domains: list[str] | None = None,
 ) -> dict | None:
     query_filter = {}
     if embedding_model:
         query_filter["embedding_model"] = embedding_model
+    if kb_version:
+        query_filter["kb_version"] = kb_version
+    if domains is not None:
+        query_filter["domains"] = domains
 
     cursor = db[COLLECTION].find(
         query_filter,
@@ -69,6 +75,8 @@ async def store_response(
     model_used: str,
     tokens_used: dict,
     embedding_model: str = "",
+    kb_version: str = "",
+    domains: list[str] | None = None,
 ) -> None:
     await db[COLLECTION].insert_one({
         "query_text": query_text,
@@ -78,6 +86,8 @@ async def store_response(
         "model_used": model_used,
         "tokens_used": tokens_used,
         "embedding_model": embedding_model,
+        "kb_version": kb_version,
+        "domains": domains,
         "created_at": datetime.now(timezone.utc),
         "hit_count": 0,
         "last_hit_at": None,

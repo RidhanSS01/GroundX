@@ -25,6 +25,7 @@ class LLMResponse:
     ttft_ms: float | None = None
     tokens_estimated: bool = False
     rate_limit_info: RateLimitInfo | None = None
+    reasoning_tokens: int = 0
 
 
 class BaseLLMAdapter(ABC):

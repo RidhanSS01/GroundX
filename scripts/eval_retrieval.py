@@ -55,7 +55,20 @@ async def main():
         "--no-llm", action="store_true",
         help="Retrieval only — skip HyDE (no LLM calls) for fast runs",
     )
+    parser.add_argument(
+        "--hyde-only", action="store_true",
+        help="Enable HyDE LLM calls but skip answer generation. "
+             "Records hyde_triggered_count, per-query HyDE details, "
+             "and rerank scores before/after HyDE.",
+    )
+    parser.add_argument(
+        "--domains", type=str, default=None,
+        help="Comma-separated domain filter — only eval queries whose expected_sources "
+             "all belong to given domains (plus OOD queries). E.g. 'dsa'.",
+    )
     args = parser.parse_args()
+    if args.no_llm and args.hyde_only:
+        parser.error("--no-llm and --hyde-only are mutually exclusive")
 
     settings = get_settings()
     project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -68,6 +81,23 @@ async def main():
     if not queries:
         print("No eval queries found.")
         return
+
+    if args.domains:
+        allowed = set(d.strip() for d in args.domains.split(","))
+
+        def _query_in_domains(q):
+            if q.get("expected") == "refuse":
+                return True
+            sources = q.get("expected_sources", [])
+            if not sources:
+                return False
+            return all(
+                any(s.startswith(f"{dom}/") for dom in allowed)
+                for s in sources
+            )
+
+        queries = [q for q in queries if _query_in_domains(q)]
+        print(f"Domain filter: {allowed} — {len(queries)} queries selected")
 
     print("Loading services...")
     embedding_service = EmbeddingService(
@@ -103,18 +133,22 @@ async def main():
         reranker = Reranker(settings.RERANKER_MODEL)
 
     from app.services.bm25_index import BM25Index
+    from app.api.kb import load_ambiguity_config
+    ambiguity_config = load_ambiguity_config()
+
     bm25_index = BM25Index()
     bm25_count = await bm25_index.build(qdrant, settings.QDRANT_COLLECTION)
     print(f"BM25 index built: {bm25_count} documents")
 
-    # Override HyDE threshold to effectively disable it in --no-llm mode
+    # --no-llm: disable HyDE entirely; --hyde-only: use normal threshold (HyDE enabled)
     hyde_threshold = 0.0 if args.no_llm else settings.HYDE_TRIGGER_THRESHOLD
 
+    mode = "(disabled)" if args.no_llm else "(hyde-only)" if args.hyde_only else ""
     print(f"\n{'=' * 70}")
     print(f"  Retrieval Evaluation — label: {args.label}")
     print(f"  Embedding: {settings.EMBEDDING_MODEL}")
     print(f"  Anchor threshold: {settings.ANCHOR_THRESHOLD}")
-    print(f"  HyDE threshold: {hyde_threshold} {'(disabled)' if args.no_llm else ''}")
+    print(f"  HyDE threshold: {hyde_threshold} {mode}")
     print(f"  Relevance threshold: {settings.RELEVANCE_THRESHOLD}")
     print(f"{'=' * 70}\n")
 
@@ -130,9 +164,15 @@ async def main():
     mrr_scores = []
     hyde_triggered_count = 0
     hyde_improved = []
+    hyde_queries = []
     false_positives = 0  # hard negatives caught by intent/anchor
     ood_refused = 0
     ood_total = len(ood_queries)
+
+    hyde_model_name = None
+    if args.hyde_only:
+        primary, _ = registry.get_model_for_query("simple_factual")
+        hyde_model_name = primary.name if primary else "unknown"
     latencies = {"intent": [], "anchor": [], "full_search": []}
     per_query_results = []
 
@@ -164,6 +204,7 @@ async def main():
                 reranker=reranker,
                 rerank_candidates=settings.RERANK_CANDIDATES,
                 bm25_index=bm25_index,
+                ambiguous_terms=ambiguity_config,
             )
         except Exception as e:
             print(f"  [{i}/{len(in_domain)}] ERROR: {query_text[:50]}... — {e}")
@@ -196,6 +237,11 @@ async def main():
 
         if result.hyde_triggered:
             hyde_triggered_count += 1
+            hyde_queries.append({
+                "query": query_text,
+                "hyde_model": hyde_model_name,
+                "rerank_top_score": result.rerank_top_score,
+            })
 
         status = "FP!" if is_false_positive else ("OK" if layer_match else "MISS")
         print(
@@ -245,6 +291,7 @@ async def main():
                 reranker=reranker,
                 rerank_candidates=settings.RERANK_CANDIDATES,
                 bm25_index=bm25_index,
+                ambiguous_terms=ambiguity_config,
             )
         except Exception as e:
             print(f"  [OOD {i}/{ood_total}] ERROR: {query_text[:50]}... — {e}")
@@ -309,6 +356,11 @@ async def main():
     print(f"L1/L2 false-positive rate:{fp_rate:.4f} ({false_positives}/{hard_neg_total})")
     print(f"OOD refusal rate:         {ood_rate:.4f} ({ood_refused}/{ood_total})")
     print(f"HyDE trigger count:       {hyde_triggered_count}")
+    if args.hyde_only and hyde_queries:
+        print(f"HyDE model:               {hyde_model_name}")
+        scores = [q["rerank_top_score"] for q in hyde_queries if q["rerank_top_score"] is not None]
+        if scores:
+            print(f"HyDE rerank top (mean):   {sum(scores)/len(scores):.4f}")
 
     # Latency stats
     print(f"\nLatency (ms):")
@@ -344,6 +396,7 @@ async def main():
             "rrf_k": settings.RRF_K,
             "cache_similarity_threshold": settings.CACHE_SIMILARITY_THRESHOLD,
             "no_llm": args.no_llm,
+            "hyde_only": args.hyde_only,
             "rerank_enabled": settings.RERANK_ENABLED,
             "reranker_model": settings.RERANKER_MODEL if settings.RERANK_ENABLED else None,
             "rerank_candidates": settings.RERANK_CANDIDATES,
@@ -360,6 +413,8 @@ async def main():
             "ood_refusal_rate": round(ood_rate, 4),
             "ood_refused": ood_refused,
             "hyde_trigger_count": hyde_triggered_count,
+            "hyde_queries": hyde_queries if args.hyde_only else [],
+            "hyde_model": hyde_model_name,
             "layer_distribution": layer_counts,
             "latency_ms": {
                 layer_name: {

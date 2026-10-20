@@ -209,3 +209,66 @@ intents:
     answer: "No single sorting algorithm is best for all cases. For general-purpose: O(n log n) algorithms (merge sort, quicksort, heapsort). Quicksort is fastest in practice for random data. For nearly-sorted data: insertion sort or Timsort. For integer keys in a known range: counting sort O(n+k) or radix sort O(d*n). For small arrays (n < 20): insertion sort. Python and Java use Timsort (hybrid merge+insertion sort)."
     topic: "sorting-comparison"
     confidence: 1.0
+
+  # Database queries
+  - pattern: "(?:what(?:'s| is) )?(?:the )?(?:acid|acid properties)(?: in databases)?"
+    answer: "ACID stands for Atomicity (all-or-nothing transactions), Consistency (database moves between valid states), Isolation (concurrent transactions don't interfere), and Durability (committed data survives crashes). Together they guarantee reliable transaction processing in relational databases."
+    topic: "transactions"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:b-tree|btree)(?: index)?"
+    answer: "A B-tree is a self-balancing tree used in database indexes where each node holds multiple keys and pointers, sized to match disk pages. Lookups, inserts, and deletes are O(log n). B+ trees (the common variant) store all data in linked leaf nodes, enabling efficient range scans. B-tree indexes are the default in most relational databases."
+    topic: "indexing"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:the )?(?:cap theorem|cap)"
+    answer: "The CAP theorem states a distributed system can guarantee at most two of three properties: Consistency (all reads see the latest write), Availability (every request gets a response), and Partition tolerance (system works despite network failures). Since partitions are inevitable, you choose between CP (consistent, may be unavailable) and AP (available, may serve stale data)."
+    topic: "nosql-overview"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:database )?(?:sharding|horizontal partitioning)"
+    answer: "Sharding splits data across multiple database instances, each holding a subset of rows. Hash sharding distributes evenly but makes range queries expensive. Range sharding supports range queries but can create hotspots. Needed when a single node can't handle your data volume or write throughput. Key challenges: cross-shard queries, rebalancing, and join limitations."
+    topic: "partitioning"
+    confidence: 1.0
+
+  # Caching queries
+  - pattern: "(?:what is|what's|define) (?:a )?(?:cache-aside|lazy loading)(?: pattern)?"
+    answer: "Cache-aside (lazy loading) checks the cache first; on miss, reads from the database, caches the result, then returns it. On write, the application updates the database and invalidates the cache. Only caches data actually requested, resilient to cache failures. Most common caching pattern."
+    topic: "caching-strategies"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:lru|least recently used)(?: (?:cache|eviction))?"
+    answer: "LRU (Least Recently Used) evicts the entry that hasn't been accessed longest when the cache is full. Implemented with a hash map for O(1) lookup and a doubly linked list for O(1) removal. On access, move to head. On eviction, remove from tail. Works well when recent access predicts future access."
+    topic: "eviction-policies"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:cdn|content delivery network)"
+    answer: "A CDN distributes content across geographically distributed edge servers. Users are routed to the nearest edge, which serves cached content with lower latency than the origin server. CDNs excel at static assets and cacheable API responses. Cache busting via versioned URLs ensures updated content reaches clients."
+    topic: "cdn-and-http-caching"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:cache stampede|thundering herd|dog.?pile)"
+    answer: "A cache stampede occurs when a popular key expires and many concurrent requests simultaneously miss the cache, overwhelming the database. Prevention: locking (one request regenerates, others wait), probabilistic early expiration (refresh before TTL), background refresh, or never-expire with async updates."
+    topic: "cache-patterns"
+    confidence: 1.0
+
+  # Messaging queries
+  - pattern: "(?:what is|what's|define) (?:a )?(?:message queue|message broker)"
+    answer: "A message queue is middleware accepting messages from producers and delivering them to consumers asynchronously. Benefits: decouples services, buffers load spikes, enables retries, and allows independent scaling. Use for order processing, notifications, data pipelines, and cross-service communication."
+    topic: "message-queues-intro"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:dead.letter queue|dlq)"
+    answer: "A dead-letter queue (DLQ) is where messages go after failing processing a maximum number of times. Instead of retrying forever or losing messages, failures are quarantined for inspection. Best practices: alert on DLQ depth, include failure metadata, and provide tooling to replay messages."
+    topic: "dlq-and-retry"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:event sourcing)"
+    answer: "Event sourcing stores state changes as an immutable sequence of events. Current state is rebuilt by replaying events. Benefits: full audit trail, temporal queries, natural event-driven fit. Challenges: schema evolution, eventual consistency, and query complexity (often paired with CQRS for read models)."
+    topic: "event-driven-architecture"
+    confidence: 1.0
+
+  - pattern: "(?:what is|what's|define) (?:a )?(?:saga|saga pattern)"
+    answer: "The saga pattern manages distributed transactions across multiple services using a sequence of local transactions with compensating actions. Two types: choreography (events trigger next steps) and orchestration (central coordinator). If a step fails, compensating actions undo previous steps to maintain consistency."
+    topic: "event-driven-architecture"
+    confidence: 1.0

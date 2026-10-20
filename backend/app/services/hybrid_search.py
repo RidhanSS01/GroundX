@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from rank_bm25 import BM25Okapi
 
 from qdrant_client import AsyncQdrantClient
+from qdrant_client.models import FieldCondition, Filter, MatchAny
 
 from app.services.embeddings import EmbeddingService
 
@@ -15,6 +16,8 @@ class ScoredChunk:
     similarity_score: float
     chunk_id: str = ""
     embedding: list[float] = field(default_factory=list, repr=False)
+    domain: str = ""
+    reviewed: bool = False
 
 
 STOP_WORDS = frozenset({
@@ -38,17 +41,25 @@ def _extract_keywords(text: str) -> list[str]:
     return [t for t in tokens if t not in STOP_WORDS and len(t) > 1]
 
 
+def _domain_filter(domains: list[str] | None) -> Filter | None:
+    if not domains:
+        return None
+    return Filter(must=[FieldCondition(key="domain", match=MatchAny(any=domains))])
+
+
 async def semantic_search(
     query_embedding: list[float],
     qdrant_client: AsyncQdrantClient,
     collection_name: str,
     top_k: int = 10,
+    domains: list[str] | None = None,
 ) -> list[ScoredChunk]:
     hits = await qdrant_client.query_points(
         collection_name=collection_name,
         query=query_embedding,
         limit=top_k,
         with_payload=True,
+        query_filter=_domain_filter(domains),
     )
 
     results = []
@@ -59,6 +70,8 @@ async def semantic_search(
             chunk_index=point.payload.get("chunk_index", 0),
             similarity_score=round(point.score, 4),
             chunk_id=f"{point.payload.get('filename', '')}:{point.payload.get('chunk_index', 0)}",
+            domain=point.payload.get("domain", ""),
+            reviewed=bool(point.payload.get("reviewed", False)),
         ))
     return results
 

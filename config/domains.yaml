@@ -1,0 +1,133 @@
+# Domain configuration for GroundX multi-domain knowledge base.
+# Each domain maps to a subdirectory under data/kb/<domain_id>/
+
+# Compound terms override ambiguity — if the query contains one of these
+# multi-word phrases, the contained single-word ambiguous term is NOT treated
+# as ambiguous.  Each entry maps phrase → canonical domain (informational).
+compound_terms:
+  hash map: dsa
+  hash table: dsa
+  hash set: dsa
+  hash function: dsa
+  priority queue: dsa
+  dead letter queue: messaging
+  dead-letter queue: messaging
+  message queue: messaging
+  b-tree index: databases
+
+domains:
+  dsa:
+    display_name: "Data Structures & Algorithms"
+    description: "Arrays, trees, graphs, sorting, DP, and algorithmic patterns"
+    enabled: true
+    ambiguous_terms:
+      - heap
+      - index
+      - queue
+      - hash
+      - partition
+      - b-tree
+      - lru
+      - lock
+      - replication
+    disambiguators:
+      - algorithm
+      - data structure
+      - complexity
+      - sorting
+      - traversal
+      - graph theory
+      - array
+      - linked list
+      - binary tree
+
+  databases:
+    display_name: "Databases"
+    description: "SQL, NoSQL, indexing, transactions, replication, and query optimization"
+    enabled: true
+    ambiguous_terms:
+      - index
+      - hash
+      - partition
+      - b-tree
+      - lock
+      - replication
+      - queue
+    disambiguators:
+      - sql
+      - postgres
+      - postgresql
+      - mysql
+      - database
+      - schema
+      - migration
+      - transaction
+      - query optimization
+      - table
+
+  caching:
+    display_name: "Caching & Redis"
+    description: "Cache strategies, eviction policies, Redis data structures, and distributed caching"
+    enabled: true
+    ambiguous_terms:
+      - lru
+      - hash
+      - queue
+      - replication
+      - partition
+    disambiguators:
+      - redis
+      - cache
+      - memcached
+      - cdn
+      - ttl
+      - eviction
+
+  messaging:
+    display_name: "Messaging & Queues"
+    description: "Message brokers, pub/sub, event streaming, and async communication patterns"
+    enabled: true
+    ambiguous_terms:
+      - queue
+      - partition
+      - replication
+      - hash
+    disambiguators:
+      - kafka
+      - rabbitmq
+      - message broker
+      - pub/sub
+      - consumer
+      - producer
+      - event sourcing
+
+  # Phase 6B domains — disabled until content is written
+  python:
+    display_name: "Python"
+    description: "Python language features, stdlib, async, packaging, and best practices"
+    enabled: false
+    ambiguous_terms: []
+
+  backend:
+    display_name: "Backend Engineering"
+    description: "API design, authentication, rate limiting, and service architecture"
+    enabled: false
+    ambiguous_terms: []
+
+  devops:
+    display_name: "DevOps & Infrastructure"
+    description: "CI/CD, containers, orchestration, IaC, and monitoring"
+    enabled: false
+    ambiguous_terms: []
+
+  observability:
+    display_name: "Observability"
+    description: "Logging, metrics, tracing, alerting, and SLOs"
+    enabled: false
+    ambiguous_terms: []
+
+  system-design:
+    display_name: "System Design"
+    description: "Distributed systems, scalability, load balancing, and architecture patterns"
+    enabled: false
+    ambiguous_terms: []

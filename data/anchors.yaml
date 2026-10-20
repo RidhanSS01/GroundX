@@ -1061,3 +1061,365 @@ anchors:
     answer: "When the DP recurrence only depends on the previous row (like knapsack, LCS, edit distance), keep only two rows: current and previous. After processing each row, swap them. For problems where dp[i] depends only on dp[i-1] in a 1D array, iterate backwards to avoid overwriting values you still need. This reduces space from O(n*m) to O(min(n,m)) while maintaining O(n*m) time. The key insight is identifying which previous states each cell actually needs."
     topic: "space-complexity"
     related: ["dynamic-programming-patterns", "dynamic-programming-intro"]
+
+  # ============================================================
+  # DATABASE QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What are the ACID properties in databases?"
+    answer: "ACID stands for Atomicity (transactions are all-or-nothing), Consistency (transactions move the database from one valid state to another), Isolation (concurrent transactions don't interfere with each other), and Durability (committed changes survive crashes). Together they guarantee reliable transaction processing. Most relational databases provide ACID; NoSQL databases often relax some properties for performance."
+    topic: "transactions"
+    related: ["replication", "partitioning"]
+
+  - question: "What is a B-tree index and how does it work?"
+    answer: "A B-tree is a self-balancing tree where each node can have multiple children and keys. In databases, B-tree indexes store sorted keys in pages that match disk block sizes, minimizing I/O. Each internal node contains keys and pointers to children; leaf nodes contain the actual data pointers. Lookups, inserts, and deletes are O(log n). B+ trees (the common variant) store all data in leaf nodes linked together, supporting efficient range scans."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "What are database isolation levels?"
+    answer: "SQL defines four isolation levels: Read Uncommitted (can see uncommitted changes from other transactions — dirty reads), Read Committed (only sees committed data — prevents dirty reads), Repeatable Read (consistent reads within a transaction — prevents non-repeatable reads), and Serializable (full isolation — prevents phantom reads). Higher isolation reduces concurrency. Most databases default to Read Committed; PostgreSQL's Repeatable Read uses MVCC snapshots."
+    topic: "transactions"
+    related: ["sql-fundamentals", "relational-model"]
+
+  - question: "What is database normalization?"
+    answer: "Normalization organizes tables to reduce data redundancy. 1NF: atomic values (no lists in cells). 2NF: no partial dependencies (every non-key column depends on the full primary key). 3NF: no transitive dependencies (non-key columns don't depend on other non-key columns). BCNF further requires every determinant be a candidate key. Normalization reduces anomalies but may require joins for queries — denormalization trades redundancy for read performance."
+    topic: "relational-model"
+    related: ["sql-fundamentals", "query-optimization"]
+
+  - question: "What is the difference between SQL JOIN types?"
+    answer: "INNER JOIN returns rows where both tables match. LEFT JOIN returns all rows from the left table plus matched rows from the right (NULL for non-matches). RIGHT JOIN is the opposite. FULL OUTER JOIN returns all rows from both tables. CROSS JOIN produces the cartesian product. Most queries use INNER or LEFT JOINs. The join condition in ON determines which rows match."
+    topic: "sql-fundamentals"
+    related: ["query-optimization", "relational-model"]
+
+  - question: "When should you use a composite index vs separate indexes?"
+    answer: "Use a composite index when queries frequently filter or sort on multiple columns together — the index covers the query with a single B-tree traversal. Column order matters: put the most selective column first (or the one used in equality conditions). Separate indexes work for single-column queries and can be combined via bitmap index scans, but are slower than a composite for multi-column lookups."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "How does MVCC work in databases?"
+    answer: "Multi-Version Concurrency Control keeps multiple versions of each row. Readers see a consistent snapshot without blocking writers. Each transaction sees data as of its start time. In PostgreSQL, updated rows create new versions (tuples) while old versions are kept until no transaction needs them. VACUUM reclaims dead tuples. MVCC avoids read-write locks, improving concurrency at the cost of storage overhead and vacuum maintenance."
+    topic: "transactions"
+    related: ["query-optimization", "indexing"]
+
+  - question: "What is database sharding and when do you need it?"
+    answer: "Sharding (horizontal partitioning) splits data across multiple database instances, each holding a subset of rows. You need it when a single database can't handle your data volume, write throughput, or when you need geographic locality. Hash sharding distributes evenly but makes range queries expensive. Range sharding supports range queries but can create hotspots. Key challenges: cross-shard queries, rebalancing, and maintaining referential integrity."
+    topic: "partitioning"
+    related: ["replication", "nosql-overview"]
+
+  - question: "What is database replication and what are the types?"
+    answer: "Replication copies data across multiple database servers for high availability, read scaling, and fault tolerance. Single-leader: one primary handles writes, replicas serve reads (PostgreSQL streaming replication). Multi-leader: multiple nodes accept writes, must resolve conflicts (CockroachDB). Leaderless: any node accepts reads/writes, uses quorum (Cassandra). Trade-off: more replicas = better read throughput and availability, but replication lag introduces consistency challenges."
+    topic: "replication"
+    related: ["partitioning", "transactions"]
+
+  - question: "How do you read a database query execution plan?"
+    answer: "EXPLAIN (or EXPLAIN ANALYZE for actual execution) shows the optimizer's plan. Key things to look for: Seq Scan vs Index Scan (sequential scan means no useful index), estimated vs actual rows (large differences indicate stale statistics), nested loops vs hash/merge joins (nested loops are slow for large joins), and Sort operations (indicate missing indexes for ORDER BY). Start reading from the innermost operation outward. High cost operations are optimization targets."
+    topic: "query-optimization"
+    related: ["indexing", "sql-fundamentals"]
+
+  - question: "What is the CAP theorem?"
+    answer: "The CAP theorem states a distributed system can provide at most two of three guarantees: Consistency (all reads return the latest write), Availability (every request gets a response), and Partition tolerance (system works despite network failures). Since network partitions are inevitable in distributed systems, you effectively choose between CP (consistent but may be unavailable during partitions) and AP (available but may return stale data). CA is only possible in single-node systems."
+    topic: "nosql-overview"
+    related: ["replication", "partitioning"]
+
+  - question: "When should you use NoSQL instead of a relational database?"
+    answer: "Consider NoSQL when: you need flexible schemas (document stores like MongoDB), very high write throughput (wide-column stores like Cassandra), simple key-value lookups at massive scale (Redis, DynamoDB), or you're modeling relationships that are hard to express in tables (graph databases like Neo4j). Stick with relational when you need transactions across multiple tables, complex joins, or strong consistency. Many modern architectures use both."
+    topic: "nosql-overview"
+    related: ["relational-model", "partitioning"]
+
+  - question: "What is a covering index?"
+    answer: "A covering index includes all columns needed by a query, so the database can answer the query entirely from the index without accessing the main table (heap). This eliminates random I/O to fetch rows, dramatically speeding up reads. In PostgreSQL, use INCLUDE to add non-key columns: CREATE INDEX idx ON orders(customer_id) INCLUDE (total, status). The trade-off is larger index size and slower writes."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "What are window functions in SQL?"
+    answer: "Window functions perform calculations across a set of rows related to the current row, without collapsing rows like GROUP BY. Common functions: ROW_NUMBER (assign unique row numbers), RANK/DENSE_RANK (rank with/without gaps for ties), LAG/LEAD (access previous/next row values), SUM/AVG OVER (running aggregates). The PARTITION BY clause divides rows into groups, ORDER BY defines the window order. Window functions are evaluated after WHERE, GROUP BY, and HAVING."
+    topic: "sql-fundamentals"
+    related: ["query-optimization", "relational-model"]
+
+  - question: "What is connection pooling and why does it matter?"
+    answer: "Opening a database connection involves TCP handshake, authentication, and memory allocation — typically 10-50ms and several MB per connection. Connection pooling maintains a pool of reusable connections. When your app needs a connection, it borrows from the pool; when done, it returns it instead of closing. This reduces connection overhead from per-request to per-server. Tools: PgBouncer for PostgreSQL, HikariCP for Java. Pool size should match your database's max concurrent query capacity."
+    topic: "connection-pooling"
+    related: ["query-optimization", "database-monitoring"]
+
+  - question: "How do you do zero-downtime schema migrations?"
+    answer: "Use the expand-contract pattern: (1) Expand — add new columns/tables without removing old ones, make them nullable or with defaults. (2) Migrate — backfill data into new structures, deploy code that reads/writes both old and new. (3) Contract — once all code uses new structures, remove old columns. Never rename or remove columns in a single deployment. Add indexes CONCURRENTLY to avoid locking. Tools: Flyway, Alembic, gh-ost for MySQL online ALTER."
+    topic: "schema-migrations"
+    related: ["connection-pooling", "database-monitoring"]
+
+  - question: "What database metrics should you monitor?"
+    answer: "Key metrics: QPS (queries per second) and latency percentiles (p50, p95, p99) for performance; connection count and pool utilization; replication lag for replicas; cache/buffer hit ratio (should be >99%); disk I/O and WAL write rate; slow query count; lock wait time; dead tuple ratio (PostgreSQL). Use pg_stat_statements for per-query stats. Alert on: replication lag >1s, p99 latency spike, connection saturation, disk space below 20%."
+    topic: "database-monitoring"
+    related: ["connection-pooling", "query-optimization"]
+
+  - question: "What is the N+1 query problem?"
+    answer: "The N+1 problem occurs when code fetches a list of N items, then makes one additional query per item to load related data. Example: loading 100 orders then querying the customer for each — 101 queries instead of 2. Fix with JOIN or subquery to load everything in one query, or use batch loading (WHERE customer_id IN (...)). ORMs often cause this with lazy loading; use eager loading (SQLAlchemy's joinedload, Django's select_related)."
+    topic: "query-optimization"
+    related: ["sql-fundamentals", "connection-pooling"]
+
+  - question: "What is a database transaction log (WAL)?"
+    answer: "The Write-Ahead Log records all changes before they're applied to data files. This ensures durability — if the database crashes after writing to the WAL but before flushing data files, it can replay the WAL on recovery. WAL also enables replication (replicas replay the leader's WAL) and point-in-time recovery. The trade-off is additional disk writes, but sequential WAL writes are much faster than random data page writes."
+    topic: "transactions"
+    related: ["replication", "database-monitoring"]
+
+  - question: "What is eventual consistency?"
+    answer: "Eventual consistency means that if no new updates are made, all replicas will eventually converge to the same value. It's weaker than strong consistency (reads always see the latest write) but allows higher availability and lower latency. Common in distributed databases (Cassandra, DynamoDB) and caching systems. Applications must handle stale reads — use versioning, last-write-wins, or read-your-writes consistency where needed."
+    topic: "replication"
+    related: ["nosql-overview", "partitioning"]
+
+  - question: "What is a hash index and when to use it over a B-tree?"
+    answer: "A hash index uses a hash function to map keys directly to data locations, giving O(1) lookups for exact equality queries. However, it cannot support range queries, sorting, or partial key matches. B-tree indexes are more versatile: they support equality, range, prefix, and sorted output. Use hash indexes only when you exclusively need equality lookups and want maximum read performance for that pattern. PostgreSQL supports hash indexes but B-tree is usually preferred."
+    topic: "indexing"
+    related: ["query-optimization", "nosql-overview"]
+
+  - question: "How do you handle replication lag?"
+    answer: "Replication lag means replicas are behind the leader. Strategies: read-your-writes consistency (route user's reads to the leader for recently written data), monotonic reads (pin a user to one replica so they never see time going backwards), synchronous replication for critical reads (slower writes but zero lag on select replicas). Monitor lag; if it grows, check replica hardware, long-running queries, or network issues."
+    topic: "replication"
+    related: ["database-monitoring", "transactions"]
+
+  - question: "What are common SQL query anti-patterns?"
+    answer: "SELECT * (fetches unnecessary columns, prevents covering indexes). Functions on indexed columns in WHERE (e.g., WHERE YEAR(created_at) = 2024 — use range instead). Implicit type casting (comparing varchar to int). Missing LIMIT on large result sets. NOT IN with nullable columns (use NOT EXISTS). Correlated subqueries where a JOIN works. ORDER BY on non-indexed columns with LIMIT. Using OFFSET for pagination (use keyset pagination instead)."
+    topic: "query-optimization"
+    related: ["indexing", "sql-fundamentals"]
+
+  - question: "What is a partial index?"
+    answer: "A partial index covers only rows matching a WHERE condition. Example: CREATE INDEX idx_active_users ON users(email) WHERE active = true. This creates a smaller, faster index because it excludes inactive users. Useful when queries consistently filter on the same condition and most data doesn't match. Reduces index storage and maintenance overhead compared to a full index."
+    topic: "indexing"
+    related: ["query-optimization", "database-monitoring"]
+
+  - question: "What is the difference between horizontal and vertical partitioning?"
+    answer: "Horizontal partitioning (sharding) splits rows across multiple tables or servers — each partition has the same columns but different rows. Vertical partitioning splits columns — frequently accessed columns in one table, rarely accessed in another. Horizontal scales writes and data size. Vertical reduces I/O by keeping hot columns together. They can be combined: shard rows across servers, then vertically partition within each shard."
+    topic: "partitioning"
+    related: ["replication", "query-optimization"]
+
+  # ============================================================
+  # CACHING QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What is cache-aside (lazy loading) pattern?"
+    answer: "In cache-aside, the application checks the cache first. On a cache miss, it reads from the database, stores the result in cache, then returns it. On write, the application updates the database and invalidates (or updates) the cache entry. Pros: only caches data that's actually requested, resilient to cache failures. Cons: initial request is always a cache miss, potential for stale data if invalidation fails. Most common caching pattern."
+    topic: "caching-strategies"
+    related: ["cache-invalidation", "cache-patterns"]
+
+  - question: "What is the difference between write-through and write-behind caching?"
+    answer: "Write-through: every write goes to both the cache and database synchronously. Data is always consistent but writes are slower (two writes per operation). Write-behind (write-back): writes go to cache only; a background process asynchronously flushes to the database. Writes are faster but risk data loss if the cache fails before flushing. Write-behind batches database writes, reducing load. Choose based on your consistency vs performance requirements."
+    topic: "caching-strategies"
+    related: ["cache-invalidation", "distributed-caching"]
+
+  - question: "How does LRU eviction work?"
+    answer: "Least Recently Used (LRU) eviction removes the entry that hasn't been accessed for the longest time when the cache is full. Typically implemented with a hash map (O(1) lookup) plus a doubly linked list (O(1) removal and insertion). On access, move the entry to the head of the list. On eviction, remove from the tail. LRU works well when recent accesses predict future accesses. Variants: LRU-K considers the K-th most recent access time."
+    topic: "eviction-policies"
+    related: ["caching-strategies", "cache-patterns"]
+
+  - question: "When should you use LFU vs LRU eviction?"
+    answer: "LRU (Least Recently Used) evicts the oldest-accessed entry — good when access patterns are temporally clustered (recent items are likely accessed again). LFU (Least Frequently Used) evicts the entry with the fewest total accesses — good when some items are consistently popular regardless of recency. LFU can keep stale popular items; solutions include aging (decaying frequency over time) or windowed LFU. Redis supports both: allkeys-lru and allkeys-lfu."
+    topic: "eviction-policies"
+    related: ["caching-strategies", "redis-data-structures"]
+
+  - question: "What Redis data structures should I use and when?"
+    answer: "Strings: simple key-value, counters, serialized objects. Lists: queues, recent items. Sets: unique collections, tagging, intersections. Sorted Sets: leaderboards, rate limiting, priority queues. Hashes: objects with fields (user profiles). Streams: event logs, message queues. HyperLogLog: approximate cardinality counting. Bitmaps: boolean flags per user. Choose based on access pattern — Redis commands are optimized for each type."
+    topic: "redis-data-structures"
+    related: ["caching-strategies", "eviction-policies"]
+
+  - question: "What is consistent hashing and why is it used?"
+    answer: "Consistent hashing maps both keys and cache servers onto a ring (hash space). Each key is served by the next server clockwise on the ring. When a server is added or removed, only keys between it and the previous server are remapped — roughly 1/N of keys instead of rehashing everything. This minimizes cache invalidation during scaling. Virtual nodes improve balance by mapping each server to multiple positions on the ring."
+    topic: "distributed-caching"
+    related: ["cache-invalidation", "redis-data-structures"]
+
+  - question: "What is cache invalidation and why is it hard?"
+    answer: "Cache invalidation ensures the cache doesn't serve stale data after the source of truth changes. It's notoriously hard because: (1) you must know which cache entries are affected by a write, (2) race conditions between concurrent reads and writes can cache stale values, (3) distributed caches need coordinated invalidation across nodes. Common approaches: TTL (time-based expiry), event-driven (publish invalidation events on writes), versioned keys. Phil Karlton's quote: 'There are only two hard things in CS: cache invalidation and naming things.'"
+    topic: "cache-invalidation"
+    related: ["caching-strategies", "distributed-caching"]
+
+  - question: "What is a cache stampede and how do you prevent it?"
+    answer: "A cache stampede happens when a popular key expires and many concurrent requests all miss the cache simultaneously, hitting the database with identical queries. Prevention strategies: (1) Locking — only one request regenerates the cache, others wait. (2) Probabilistic early expiration — requests randomly refresh the cache before TTL expires. (3) Background refresh — a separate process regenerates entries before expiry. (4) Never-expire with async updates. The stampede is also called the 'thundering herd' or 'dog-pile' effect."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is Redis persistence and which mode should I use?"
+    answer: "Redis offers two persistence modes: RDB (periodic snapshots — compact, fast to load, but can lose data since last snapshot) and AOF (append-only file logging every write — more durable but larger, slower recovery). Hybrid mode (Redis 4.0+) combines both: AOF rewrite uses RDB format then appends new commands. For caching: RDB or no persistence. For data that must survive restarts: AOF with everysec fsync or hybrid. For absolute durability: AOF with always fsync (slower)."
+    topic: "redis-persistence"
+    related: ["distributed-caching", "redis-data-structures"]
+
+  - question: "What is the difference between Redis Cluster and Redis Sentinel?"
+    answer: "Sentinel provides high availability for single-master setups: it monitors the master, detects failure, promotes a replica, and notifies clients. No data sharding — all data fits on one node. Redis Cluster provides both sharding and HA: data is split across multiple masters (16384 hash slots), each with replicas for failover. Use Sentinel when your data fits on one server; use Cluster when you need to scale beyond a single node's memory."
+    topic: "distributed-caching"
+    related: ["redis-persistence", "redis-data-structures"]
+
+  - question: "How does HTTP caching work?"
+    answer: "HTTP caching uses headers to control what's cached, where, and for how long. Cache-Control: max-age=3600 (cache for 1 hour), no-cache (revalidate every time), no-store (never cache), public/private (CDN vs browser only). ETag provides content-based validation — the server returns a hash; the client sends If-None-Match on subsequent requests, getting 304 Not Modified if unchanged. Vary header specifies which request headers affect the cached response (e.g., Vary: Accept-Encoding)."
+    topic: "cdn-and-http-caching"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is a CDN and how does it improve performance?"
+    answer: "A Content Delivery Network distributes content across geographically distributed edge servers. Users are routed to the nearest edge via DNS-based or anycast routing. The edge serves cached content directly, reducing latency (no round-trip to the origin) and origin server load. CDNs work best for static assets (images, JS, CSS) and cacheable API responses. Cache busting (versioned URLs like script.v2.js) ensures clients get updated content after deployments."
+    topic: "cdn-and-http-caching"
+    related: ["cache-invalidation", "distributed-caching"]
+
+  - question: "What is stale-while-revalidate?"
+    answer: "Stale-while-revalidate serves the cached (possibly stale) response immediately while asynchronously fetching a fresh copy in the background. The next request gets the updated version. HTTP supports this via Cache-Control: max-age=60, stale-while-revalidate=30 (serve stale for up to 30s past expiry while revalidating). This gives users instant responses while keeping data reasonably fresh. Useful for data that changes periodically but doesn't need real-time freshness."
+    topic: "cache-invalidation"
+    related: ["cdn-and-http-caching", "cache-patterns"]
+
+  - question: "What is multi-tier caching?"
+    answer: "Multi-tier caching uses multiple cache layers: L1 (in-process/local memory — fastest, smallest), L2 (distributed cache like Redis — shared across instances), L3 (CDN edge — for HTTP responses). Each tier handles misses from the layer above. Benefits: L1 eliminates network calls for hot keys, L2 shares state across app instances, L3 absorbs read traffic before it hits your servers. Challenge: invalidation must cascade through all tiers."
+    topic: "cache-patterns"
+    related: ["distributed-caching", "cdn-and-http-caching"]
+
+  - question: "How do you estimate cache memory requirements?"
+    answer: "Calculate: (number of unique keys) × (average value size + key size + overhead per entry). Redis overhead is ~80 bytes per key. For 1 million entries with 1KB values: ~1M × (1024 + 50 + 80) ≈ 1.1 GB. Add 20-30% fragmentation overhead. Use maxmemory to cap usage and set an eviction policy. Monitor actual usage with INFO MEMORY. Consider compression for large values and hash encoding for small objects."
+    topic: "eviction-policies"
+    related: ["redis-data-structures", "distributed-caching"]
+
+  - question: "What is request coalescing in caching?"
+    answer: "Request coalescing (also called request deduplication or single-flighting) combines multiple concurrent requests for the same key into a single backend fetch. When a cache miss occurs, the first request starts the fetch; subsequent requests for the same key wait for the result instead of triggering their own fetches. This prevents the database from being hit with N identical queries. Libraries: Go's singleflight, Python's cachetools with locks."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is cache warming?"
+    answer: "Cache warming (priming) pre-populates the cache before traffic arrives. Useful after deployments, cache restarts, or new region launches when the cache is cold. Strategies: replay recent production queries, populate known hot keys from a database scan, or use a background job that queries popular pages. Without warming, initial traffic hits the database directly, potentially causing load spikes. Some systems warm by shadowing production traffic to the new cache."
+    topic: "caching-strategies"
+    related: ["cache-patterns", "distributed-caching"]
+
+  - question: "What TTL should I set for my cache?"
+    answer: "TTL depends on how stale your data can be. Real-time data (stock prices): 1-5 seconds. User session data: 30-60 minutes. API responses: 1-15 minutes. Static content: hours to days. Product catalog: 5-60 minutes. Choose the longest TTL your users can tolerate — longer TTLs mean higher hit rates and less database load. Consider different TTLs for different data types. Add jitter (random variation) to prevent synchronized expiry and stampedes."
+    topic: "eviction-policies"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "How does Redis Sorted Set enable rate limiting?"
+    answer: "Use a sorted set where each member is a unique request ID and the score is the timestamp. For each request: (1) ZREMRANGEBYSCORE to remove entries older than the window, (2) ZCARD to count remaining entries, (3) if under limit, ZADD the new request. This sliding window approach is more accurate than fixed windows. Redis's MULTI/EXEC or Lua scripts make it atomic. Sorted sets automatically handle ordering and range cleanup."
+    topic: "redis-data-structures"
+    related: ["distributed-caching", "cache-patterns"]
+
+  - question: "What is the probabilistic early expiration technique?"
+    answer: "Probabilistic early expiration randomly regenerates cache entries before their TTL expires. Each cache access computes: should_refresh = random() < (current_time - fetch_time) / (ttl * beta). As the entry ages, the probability of refresh increases. Early requests regenerate the cache before expiry, preventing stampedes at TTL boundaries. The beta parameter (typically 0.5-1.0) controls how aggressively entries are refreshed. Also known as XFetch or probabilistic cache refreshing."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "eviction-policies"]
+
+  # ============================================================
+  # MESSAGING QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What is a message queue and why use one?"
+    answer: "A message queue is middleware that accepts messages from producers and delivers them to consumers asynchronously. Benefits: decouples services (producer doesn't need to know about consumers), buffers load spikes (queue absorbs bursts), enables retry on failure, and allows independent scaling of producers and consumers. Use cases: order processing, email sending, data pipeline ingestion, cross-service communication. Trade-off: adds operational complexity and latency."
+    topic: "message-queues-intro"
+    related: ["async-communication", "delivery-guarantees"]
+
+  - question: "What is the difference between at-most-once, at-least-once, and exactly-once delivery?"
+    answer: "At-most-once: fire and forget — message may be lost but never duplicated. Fast but unreliable. At-least-once: message is retried until acknowledged — no loss but may be duplicated. Most common; consumers must be idempotent. Exactly-once: each message is processed exactly one time. Very expensive — typically achieved through idempotent processing + deduplication (at-least-once underneath) or transactional messaging. Kafka supports exactly-once via idempotent producers and transactional consumers."
+    topic: "delivery-guarantees"
+    related: ["message-queues-intro", "kafka-fundamentals"]
+
+  - question: "How do Kafka topics, partitions, and consumer groups work?"
+    answer: "A Kafka topic is a named stream of messages. Topics are split into partitions — ordered, immutable sequences of messages. Partitions enable parallelism: each partition is consumed by exactly one consumer in a consumer group. Multiple consumer groups can independently read the same topic. Messages within a partition are ordered by offset. Consumer groups track progress via committed offsets. More partitions = more parallelism, but also more overhead and potential for rebalancing."
+    topic: "kafka-fundamentals"
+    related: ["message-queues-intro", "stream-processing"]
+
+  - question: "What is the difference between Kafka and RabbitMQ?"
+    answer: "Kafka is a distributed log — messages are persisted and replayed by offset. It excels at high-throughput event streaming, log aggregation, and event sourcing. Messages aren't deleted after consumption. RabbitMQ is a traditional message broker — messages are routed via exchanges to queues and deleted after acknowledgment. It excels at complex routing (topic, headers), RPC patterns, and guaranteed delivery. Use Kafka for event streaming/replay; RabbitMQ for task queues and routing."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is event sourcing?"
+    answer: "Event sourcing stores the full history of state changes as a sequence of immutable events rather than just the current state. To get the current state, replay all events. Benefits: complete audit trail, ability to rebuild state at any point in time, natural fit for event-driven architectures. Challenges: event schema evolution, eventual consistency, and query complexity (solved by CQRS — maintaining separate read models). Example: instead of storing account_balance = 500, store 'deposited 1000', 'withdrew 500'."
+    topic: "event-driven-architecture"
+    related: ["kafka-fundamentals", "delivery-guarantees"]
+
+  - question: "What is CQRS?"
+    answer: "Command Query Responsibility Segregation separates the write model (handles commands that change state) from the read model (handles queries that return data). The write model is optimized for consistency and validation; the read model is optimized for query performance (denormalized, pre-computed). Events from the write side asynchronously update read models. Benefits: independent scaling of reads and writes, optimized data models for each. Trade-off: eventual consistency between models and operational complexity."
+    topic: "event-driven-architecture"
+    related: ["message-queues-intro", "delivery-guarantees"]
+
+  - question: "What is the saga pattern?"
+    answer: "The saga pattern manages distributed transactions across multiple services without two-phase commit. Each step has a compensating action that undoes its effect. Two types: Choreography (each service emits events that trigger the next step) and Orchestration (a central coordinator directs the sequence). If step 3 of 5 fails, compensating actions for steps 2 and 1 are executed. Example: order saga — reserve inventory, charge payment, ship; if payment fails, release inventory."
+    topic: "event-driven-architecture"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "What is the outbox pattern?"
+    answer: "The outbox pattern ensures reliable message publishing in conjunction with database changes. Instead of writing to the database and publishing to a message broker (which can fail independently), write both the business data and the outbound message to the same database in one transaction. A separate process (CDC or poller) reads the outbox table and publishes to the broker. This guarantees that messages are published if and only if the database transaction committed."
+    topic: "delivery-guarantees"
+    related: ["event-driven-architecture", "kafka-fundamentals"]
+
+  - question: "What is a dead-letter queue?"
+    answer: "A dead-letter queue (DLQ) is where messages go after failing processing a maximum number of times. Instead of retrying indefinitely (blocking the queue) or dropping messages (data loss), failed messages are moved to the DLQ for manual inspection and reprocessing. DLQs help identify bugs, data issues, and integration failures. Best practices: alert on DLQ depth, include failure reason metadata, provide tooling to replay DLQ messages back to the original queue."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "How do you implement idempotent message processing?"
+    answer: "Idempotency ensures processing a message multiple times has the same effect as processing it once. Strategies: (1) Deduplication — store processed message IDs and skip duplicates. (2) Idempotent operations — use SET instead of INCREMENT, UPSERT instead of INSERT. (3) Version checks — only process if message version > current version. (4) Idempotency keys — client-generated unique IDs for each logical operation. The deduplication store needs TTL to avoid unbounded growth."
+    topic: "delivery-guarantees"
+    related: ["dlq-and-retry", "message-queues-intro"]
+
+  - question: "What are RabbitMQ exchanges and how do they route messages?"
+    answer: "RabbitMQ uses exchanges to route messages to queues. Direct exchange: routes by exact routing key match. Fanout exchange: broadcasts to all bound queues (pub/sub). Topic exchange: routes by routing key patterns with wildcards (*.error, audit.#). Headers exchange: routes by message header attributes. Default exchange: routes by queue name. Producers publish to exchanges, consumers subscribe to queues, and bindings connect exchanges to queues with routing rules."
+    topic: "rabbitmq-fundamentals"
+    related: ["message-queues-intro", "async-communication"]
+
+  - question: "What is the difference between pub/sub and point-to-point messaging?"
+    answer: "Point-to-point: each message is consumed by exactly one consumer (competing consumers pattern). Used for task distribution — work is divided among workers. Implemented with queues. Pub/sub: each message is delivered to all subscribers. Used for notifications, event broadcasting, and fan-out. Implemented with topics or fanout exchanges. Many systems support both: Kafka consumer groups (point-to-point within group, pub/sub across groups), RabbitMQ exchanges."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is backpressure in messaging systems?"
+    answer: "Backpressure is a mechanism for slow consumers to signal fast producers to slow down, preventing queue overflow and out-of-memory conditions. Implementations: RabbitMQ's prefetch limit (only deliver N unacknowledged messages), Kafka consumer lag monitoring (consumers fall behind), TCP flow control, and application-level rate limiting. Without backpressure, fast producers can overwhelm consumers, causing unbounded queue growth, increased latency, and eventual system failure."
+    topic: "async-communication"
+    related: ["message-queues-intro", "dlq-and-retry"]
+
+  - question: "What is Kafka log compaction?"
+    answer: "Log compaction is a retention policy where Kafka keeps the latest value for each key instead of deleting old messages by time. The log is periodically cleaned: for each key, only the most recent message is retained. This is useful for maintaining the latest state — like a changelog or snapshot. Example: user profile updates — compaction keeps only the latest profile for each user_id. Compacted topics work well as event stores and as Kafka Streams state backing."
+    topic: "kafka-fundamentals"
+    related: ["event-driven-architecture", "stream-processing"]
+
+  - question: "What is schema evolution in messaging?"
+    answer: "Schema evolution handles changes to message formats over time without breaking producers or consumers. Backward compatibility: new schema can read old data (add optional fields). Forward compatibility: old schema can read new data (ignore unknown fields). Full compatibility: both directions. Avro with a Schema Registry is the gold standard — schemas are versioned, and compatibility is enforced on registration. Protobuf also handles evolution well via field numbers. JSON has no built-in evolution support."
+    topic: "message-serialization"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What is stream processing and how does it differ from batch?"
+    answer: "Stream processing handles data continuously as it arrives, providing low-latency results. Batch processing collects data over a period and processes it all at once. Stream processing uses windowing (tumbling, sliding, session) to group events. Challenges: out-of-order events, late arrivals, exactly-once semantics. Tools: Kafka Streams (library), Apache Flink (framework), Apache Spark Structured Streaming. Use stream for real-time dashboards, alerting, and event-driven apps; batch for analytics and ML training."
+    topic: "stream-processing"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What are windowing strategies in stream processing?"
+    answer: "Tumbling windows: fixed-size, non-overlapping time intervals (e.g., count events per minute). Hopping windows: fixed-size but overlapping (10-minute window every 5 minutes — each event appears in two windows). Sliding windows: triggered by events, cover the period between two events. Session windows: dynamic size based on activity — close after an inactivity gap. Choose based on your use case: tumbling for regular reporting, sliding for moving averages, session for user activity analysis."
+    topic: "stream-processing"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What is the difference between webhooks and polling?"
+    answer: "Polling: the client repeatedly asks the server for updates at regular intervals. Simple to implement but wastes resources when there's nothing new, and adds latency equal to the polling interval. Webhooks (push): the server calls a client-provided URL when an event occurs. More efficient (no wasted requests), real-time delivery, but requires the client to expose an HTTP endpoint, handle retries, and manage out-of-order delivery. For bidirectional real-time: use WebSockets or SSE."
+    topic: "async-communication"
+    related: ["message-queues-intro", "event-driven-architecture"]
+
+  - question: "What is the transactional outbox pattern?"
+    answer: "The transactional outbox ensures atomicity between database writes and message publishing. Write business data and a message record to the database in the same transaction. A separate outbox relay process reads uncommitted messages and publishes them to the broker, then marks them as sent. This avoids the dual-write problem (database succeeds but message publish fails, or vice versa). Can use Change Data Capture (Debezium) instead of polling for lower latency."
+    topic: "delivery-guarantees"
+    related: ["event-driven-architecture", "kafka-fundamentals"]
+
+  - question: "How do you handle poison pill messages?"
+    answer: "A poison pill is a message that consistently causes consumer failures — the consumer crashes, the message is redelivered, and the cycle repeats. Solutions: (1) Limit retries — after N failures, move to a dead-letter queue. (2) Circuit breaker — stop consuming if failure rate exceeds a threshold. (3) Skip-and-log — log the problematic message and advance the offset. (4) Quarantine queue — separate queue for manual review. Always include failure context (stack trace, attempt count) when routing to DLQ."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "What is consumer lag in Kafka?"
+    answer: "Consumer lag is the difference between the latest offset in a partition and the consumer group's committed offset — it measures how far behind the consumer is. High lag means the consumer can't keep up with the producer's write rate. Monitor with: kafka-consumer-groups.sh --describe, Burrow, or JMX metrics. Fix by: adding more consumers (up to partition count), increasing consumer throughput (batch processing, async I/O), or increasing partition count."
+    topic: "kafka-fundamentals"
+    related: ["stream-processing", "dlq-and-retry"]
+
+  - question: "What is the competing consumers pattern?"
+    answer: "Competing consumers have multiple consumers reading from the same queue, each processing different messages. This distributes work and enables horizontal scaling. The broker ensures each message is delivered to only one consumer. Ordering guarantees depend on the system: RabbitMQ doesn't guarantee order with competing consumers, Kafka guarantees order within a partition (so partition count limits parallelism). Use for CPU-intensive tasks, I/O-bound operations, or any work that can be parallelized."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is message acknowledgment and why is it important?"
+    answer: "Acknowledgment (ack) tells the broker that a consumer has successfully processed a message. Without acks, the broker doesn't know if the consumer received and processed the message. RabbitMQ: consumer sends ack after processing; unacked messages are redelivered on consumer failure. Kafka: consumer commits offset after processing; uncommitted offsets are re-consumed on restart. Ack before processing = at-most-once; ack after processing = at-least-once. Never ack on receive — ack on completion."
+    topic: "delivery-guarantees"
+    related: ["rabbitmq-fundamentals", "kafka-fundamentals"]
+
+  - question: "What is the difference between Protobuf and Avro?"
+    answer: "Both are binary serialization formats smaller and faster than JSON. Protobuf (Google): uses .proto files, field numbers for evolution, no schema needed for reading (self-describing with field numbers). Avro (Apache): schema required for both reading and writing, schema stored separately (Schema Registry), better for schema evolution and Hadoop ecosystems. Protobuf is more common in gRPC and microservices. Avro is preferred in Kafka/data pipeline ecosystems. Both support backward/forward compatibility."
+    topic: "message-serialization"
+    related: ["kafka-fundamentals", "async-communication"]
+
+  - question: "What is exponential backoff for message retries?"
+    answer: "Exponential backoff increases the delay between retry attempts: 1s, 2s, 4s, 8s, etc. This prevents overwhelming a failing downstream service with rapid retries. Add jitter (random variation) to prevent synchronized retries from multiple consumers. Formula: delay = min(base * 2^attempt + random_jitter, max_delay). Set a maximum retry count to eventually route to a DLQ. Example: base=1s, max=60s, max_retries=5 gives delays of ~1s, ~2s, ~4s, ~8s, ~16s before DLQ."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "async-communication"]

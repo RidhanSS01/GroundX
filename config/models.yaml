@@ -12,6 +12,9 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+    reasoning: {effort: low, include_reasoning: false, allowed_efforts: [low, medium, high]}
+    reasoning_headroom: 256
+    system_prompt_mode: user
 
   groq-small:
     provider: groq
@@ -24,6 +27,9 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+    reasoning: {effort: low, include_reasoning: false, allowed_efforts: [low, medium, high]}
+    reasoning_headroom: 256
+    system_prompt_mode: user
 
   groq-qwen:
     provider: groq
@@ -36,6 +42,8 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000}
+    reasoning: {effort: none, allowed_efforts: [none, default, low, medium, high]}
+    system_prompt_mode: user
 
   # ── Gemini (free via AI Studio) ──
   # verified from Google AI Studio on 2026-10-17
@@ -51,6 +59,7 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 5, rpd: 20, tpm: 250000}
+    reasoning: {effort: none, allowed_efforts: [none, low, medium, high]}
 
   gemini-flash-lite:
     provider: gemini
@@ -63,6 +72,7 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 15, rpd: 500, tpm: 250000}
+    reasoning: {effort: low, allowed_efforts: [low, medium, high]}
 
   gemma4-26b:
     provider: gemini

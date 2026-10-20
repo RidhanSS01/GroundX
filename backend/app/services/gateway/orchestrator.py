@@ -17,6 +17,7 @@ from app.adapters import get_adapter, get_provider_registry
 from app.adapters.base import LLMResponse
 from app.adapters.errors import (
     AuthError,
+    BadRequestError,
     LLMAdapterError,
     RateLimitedError,
 )
@@ -35,6 +36,25 @@ class GatewayError(Exception):
     def __init__(self, message: str = "All models failed", attempts: list | None = None):
         super().__init__(message)
         self.attempts = attempts or []
+
+
+class EmptyResponseError(LLMAdapterError):
+    pass
+
+
+def _build_reasoning_kwargs(model, effort_override: str | None) -> dict:
+    reasoning = getattr(model, "reasoning", {})
+    if not reasoning:
+        return {}
+    result = dict(reasoning)
+    if effort_override is not None:
+        if effort_override == "minimum":
+            allowed = getattr(model, "allowed_efforts", [])
+            if allowed:
+                result["effort"] = allowed[0]
+        else:
+            result["effort"] = effort_override
+    return result
 
 
 class EWMATracker:
@@ -136,13 +156,17 @@ async def gateway_complete(
     attempts: list[dict] = []
     provider_registry = get_provider_registry()
     max_output = registry.get_route_max_output(classification.query_type)
+    effort_override = registry.get_reasoning_effort_override(classification.query_type)
     est_input = _estimate_input_tokens(messages)
-    est_tokens = est_input + max_output
 
     for idx, model in enumerate(candidates_list):
         remaining = deadline_s - (time.perf_counter() - t0)
         if remaining < 2.0:
             break
+
+        # TPM reservation includes reasoning headroom for reasoning models
+        headroom = getattr(model, "reasoning_headroom", 0)
+        est_tokens = est_input + max_output + headroom
 
         request_id = str(uuid.uuid4())
 
@@ -167,11 +191,18 @@ async def gateway_complete(
         model_id = model.model_id if hasattr(model, "model_id") else model.name
         attempt_t0 = time.perf_counter()
 
+        reasoning = _build_reasoning_kwargs(model, effort_override)
+        system_prompt_mode = getattr(model, "system_prompt_mode", "system")
+
         for retry_num in range(2):
             try:
                 response = await adapter.complete(
                     messages, model_id, timeout=min(remaining, 60),
+                    reasoning=reasoning, system_prompt_mode=system_prompt_mode,
                 )
+
+                if not response.text.strip():
+                    raise EmptyResponseError("Model returned empty answer")
 
                 attempt_ms = round((time.perf_counter() - attempt_t0) * 1000)
                 attempts.append({
@@ -182,6 +213,7 @@ async def gateway_complete(
                     "input_tokens": response.input_tokens,
                     "output_tokens": response.output_tokens,
                     "tokens_estimated": response.tokens_estimated,
+                    "reasoning_tokens": response.reasoning_tokens,
                 })
 
                 if router:
@@ -189,7 +221,7 @@ async def gateway_complete(
                 if ewma:
                     ewma.record(model.name, response.ttft_ms, attempt_ms)
 
-                actual_tokens = response.input_tokens + response.output_tokens
+                actual_tokens = response.input_tokens + response.output_tokens + response.reasoning_tokens
                 if router and router.quota:
                     await router.quota.reconcile_tokens(
                         provider=model.provider, model_key=model.name,
@@ -225,6 +257,8 @@ async def gateway_complete(
                     "outcome": outcome,
                     "latency_ms": attempt_ms,
                 }
+                if isinstance(exc, BadRequestError):
+                    attempt_record["error_message"] = str(exc)[:300]
                 if isinstance(exc, RateLimitedError) and exc.retry_after_s:
                     attempt_record["retry_after_s"] = exc.retry_after_s
 
@@ -305,6 +339,9 @@ async def gateway_stream(
 
     attempts: list[dict] = []
     provider_registry = get_provider_registry()
+    max_output = registry.get_route_max_output(classification.query_type)
+    effort_override = registry.get_reasoning_effort_override(classification.query_type)
+    est_input = _estimate_input_tokens(messages)
 
     last_error = None
     for idx, model in enumerate(candidates_list):
@@ -312,12 +349,11 @@ async def gateway_stream(
         if remaining < 2.0:
             break
 
+        headroom = getattr(model, "reasoning_headroom", 0)
+        est_tokens = est_input + max_output + headroom
         request_id = str(uuid.uuid4())
 
         if router and router.quota:
-            max_output = registry.get_route_max_output(classification.query_type)
-            est_input = _estimate_input_tokens(messages)
-            est_tokens = est_input + max_output
             prov_limits = provider_registry.get_limits(model.provider)
             model_limits = model.limits
             daily_tz = provider_registry.get_daily_reset_tz(model.provider)
@@ -338,9 +374,13 @@ async def gateway_stream(
         model_id = model.model_id if hasattr(model, "model_id") else model.name
         attempt_t0 = time.perf_counter()
 
+        reasoning = _build_reasoning_kwargs(model, effort_override)
+        system_prompt_mode = getattr(model, "system_prompt_mode", "system")
+
         try:
             token_gen = adapter.stream(
                 messages, model_id, timeout=min(remaining, 60),
+                reasoning=reasoning, system_prompt_mode=system_prompt_mode,
             )
 
             first_token = None
@@ -348,7 +388,10 @@ async def gateway_stream(
             try:
                 first_token = await token_gen.__anext__()
             except StopAsyncIteration:
-                pass
+                raise EmptyResponseError("Stream produced no visible tokens")
+
+            if first_token is None:
+                raise EmptyResponseError("Stream produced no visible tokens")
 
             ttft_ms = round((time.perf_counter() - peek_t0) * 1000)
 
@@ -416,12 +459,15 @@ async def gateway_stream(
 
         except Exception as exc:
             attempt_ms = round((time.perf_counter() - attempt_t0) * 1000)
-            attempts.append({
+            attempt_record = {
                 "model": model.name,
                 "provider": model.provider,
                 "outcome": type(exc).__name__,
                 "latency_ms": attempt_ms,
-            })
+            }
+            if isinstance(exc, BadRequestError):
+                attempt_record["error_message"] = str(exc)[:300]
+            attempts.append(attempt_record)
 
             if isinstance(exc, AuthError):
                 provider_registry.disable(model.provider, "auth_error")
@@ -431,8 +477,7 @@ async def gateway_stream(
             if router and router.quota:
                 await router.quota.release_tokens(
                     provider=model.provider, model_key=model.name,
-                    request_id=request_id,
-                    reserved_tokens=_estimate_input_tokens(messages) + registry.get_route_max_output(classification.query_type),
+                    request_id=request_id, reserved_tokens=est_tokens,
                 )
 
             last_error = exc

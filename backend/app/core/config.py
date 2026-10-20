@@ -32,7 +32,8 @@ class Settings(BaseSettings):
 
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     EMBEDDING_QUERY_PREFIX: str = "Represent this sentence for searching relevant passages: "
-    QDRANT_COLLECTION: str = "dsa_knowledge"
+    QDRANT_COLLECTION: str = "kb_chunks"
+    DOMAINS_CONFIG_PATH: str = "config/domains.yaml"
     CHUNK_SIZE: int = 400
     CHUNK_OVERLAP: int = 50
     TOP_K: int = 5
@@ -61,6 +62,7 @@ class Settings(BaseSettings):
     RETRY_BASE_S: float = 0.5
     RETRY_CAP_S: float = 4.0
     EWMA_ALPHA: float = 0.2
+    ENV: str = "dev"
 
 
 @lru_cache

@@ -11,6 +11,7 @@ from app.api.admin import router as admin_router
 from app.api.cache import router as cache_router
 from app.api.chat import router as chat_router
 from app.api.health import router as health_router
+from app.api.kb import router as kb_router, load_ambiguity_config
 from app.core.config import get_settings
 from app.services.anchor_matcher import AnchorMatcher
 from app.services.bm25_index import BM25Index
@@ -66,6 +67,8 @@ async def lifespan(app: FastAPI):
     count = await bm25_index.build(app.state.qdrant, settings.QDRANT_COLLECTION)
     app.state.bm25_index = bm25_index
 
+    app.state.ambiguity_config = load_ambiguity_config()
+
     breaker = CircuitBreaker(
         failure_threshold=settings.CB_FAILURE_THRESHOLD,
         cooldown_s=settings.CB_COOLDOWN_S,
@@ -104,3 +107,4 @@ app.include_router(health_router)
 app.include_router(chat_router)
 app.include_router(cache_router)
 app.include_router(admin_router)
+app.include_router(kb_router)

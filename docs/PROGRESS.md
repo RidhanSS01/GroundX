@@ -318,7 +318,7 @@ HyDE triggered:            21 times (expected 3-5, see Issues)
 - bge-small-en-v1.5: better retrieval quality than MiniLM (trained specifically for retrieval), same dimension (384). Query prefix enables asymmetric search (short query → long passage)
 - Cross-encoder reranker: bi-encoders are fast but imprecise. Cross-encoders see query and passage together, making much better relevance judgments. Two-stage approach keeps the cost manageable — only the top 20 candidates get reranked
 - Calibrated thresholds: each threshold was swept against the eval set. Anchor threshold 0.92 eliminates false positives while keeping true hits. Relevance threshold 0.20 (on rerank scores) works because cross-encoder scores are calibrated differently than cosine similarity
-- BM25 at startup: scanning all Qdrant points per query is O(n). Building once at startup makes keyword search O(1) lookup
+- BM25 at startup: index built once at startup instead of per query; per-query scoring still visits each document (fine at this corpus size)
 - Incremental ingestion: re-embedding unchanged files wastes time and compute. Content hashing and deterministic IDs make ingestion idempotent — safe to run repeatedly
 - MongoDB indexes: `llm_usage_log.timestamp` speeds up cost aggregation queries. `response_cache.embedding_model` enables efficient model-filtered cache lookups
 
@@ -495,7 +495,7 @@ default:           ordered  [groq-small, gemini-flash-lite, gemma4-26b, local-ll
 ```
 
 **Verified:**
-- 92 tests pass (quota 17 + orchestrator 14 + chaos 11 + circuit breaker 10 + retry 13 + adapter 9 + anthropic 5 + router 6 + groq headers 1 + conftest fixtures 6)
+- 92 tests pass (quota 17 + orchestrator 14 + chaos 11 + circuit breaker 10 + retry 13 + adapter 9 + anthropic 5 + router 6 + groq headers 1)
 - All quota edge cases verified: per-model independence, provider sharing, no partial increment, timezone rollover, TPM reserve/reconcile/release, blocked model doesn't block sibling
 - Stream fallback works transparently: pre-first-token failures trigger candidate rotation, post-first-token errors are logged and stream ends gracefully
 - ChaosAdapter correctly wraps/unwraps adapters via admin endpoint
@@ -509,7 +509,273 @@ default:           ordered  [groq-small, gemini-flash-lite, gemma4-26b, local-ll
 
 ---
 
-## Phase 5.2: Reasoning Model Support (not started)
-## Phase 6: Voice Pipeline (not started)
-## Phase 7: Production Polish (not started)
-## Phase 8: Frontend — Next.js (not started)
+## Phase 5.2: Reasoning Model Support + Housekeeping (complete)
+
+**What was built:**
+- Per-model reasoning configuration in `config/models.yaml`: `reasoning_effort`, `include_reasoning`, `reasoning_format` — vendor-specific, mutually exclusive, validated at config load time
+- `system_prompt_mode: user` — merges system messages into first user message (Groq recommendation for reasoning models)
+- Per-route `reasoning_effort_override` (e.g. hyde route uses `effort: none` to skip expensive reasoning)
+- `reasoning_headroom` — extra TPM reservation for reasoning tokens, configurable per model
+- `ThinkTagFilter` — streaming-safe `<think>` tag stripping state machine. Handles partial tags split across chunks, multiple blocks, unclosed blocks, innocent `<` characters
+- `EmptyResponseError` — new error for models that spend all tokens on reasoning (empty visible text). Does NOT trip circuit breaker, does NOT retry — falls through to next candidate for transparent fallback
+- TTFT measured on first visible answer character (after think-tag filtering)
+- `reasoning_tokens` extracted from `usage.completion_tokens_details` and included in token reconciliation: `actual = input + output + reasoning`
+- `scripts/smoke_models.py` — smoke tests every enabled model (complete + stream), reports table with TTFT, tokens, reasoning tokens
+- ENV-based chaos endpoint guard (403 unless `ENV=dev`)
+- HyDE fallback now logs warning with exception type and message
+
+**Why:**
+- Groq's free-tier models (gpt-oss-120b, gpt-oss-20b, qwen3.8-27b) are reasoning models that emit `<think>` blocks and consume reasoning tokens against TPM limits
+- Without filtering, `<think>` tags leak into user-visible answers
+- Without headroom reservation, reasoning tokens cause unexpected quota exhaustion
+- Without EmptyResponseError, a model that spends all tokens on reasoning returns an empty answer with no fallback
+
+**Config changes:**
+- `config/models.yaml`: reasoning blocks for groq-large, groq-small (effort: low, include_reasoning: false, headroom: 256), groq-qwen (effort: none), gemini-flash (effort: none), gemini-flash-lite (effort: low)
+- `config/routing.yaml`: `reasoning_effort_override: none` on hyde route
+
+**Smoke test results:**
+_(Requires live API keys — run `cd backend && PYTHONPATH=. python ../scripts/smoke_models.py` with keys in `.env`)_
+
+**Files added:**
+- `backend/app/adapters/think_filter.py` — ThinkTagFilter state machine
+- `scripts/smoke_models.py` — model smoke test script
+- `backend/tests/test_think_filter.py` — 20 tests for think-tag filtering
+- `backend/tests/test_reasoning_adapter.py` — 11 tests for reasoning params, system prompt mode, reasoning filtering, config validation
+
+**Files modified:**
+- `backend/app/adapters/base.py` — added `reasoning_tokens` to LLMResponse
+- `backend/app/adapters/openai_compatible.py` — reasoning params, system_prompt_mode, think-tag filtering, reasoning_tokens extraction
+- `backend/app/services/registry.py` — reasoning config, headroom, system_prompt_mode, effort override, validation
+- `backend/app/services/gateway/orchestrator.py` — EmptyResponseError, reasoning kwargs, headroom in TPM estimation, token reconciliation with reasoning
+- `backend/app/services/gateway/__init__.py` — EmptyResponseError re-export
+- `backend/app/core/config.py` — ENV setting
+- `backend/app/api/admin.py` — chaos endpoint ENV guard
+- `backend/app/services/retrieval_pipeline.py` — HyDE warning log improvement
+- `backend/tests/test_gateway_orchestrator.py` — FakeModelRegistry reasoning support, 4 new EmptyResponseError tests
+- `config/models.yaml` — reasoning blocks per model
+- `config/routing.yaml` — reasoning_effort_override on hyde
+
+**Verified:**
+- 127 tests pass (quota 17 + orchestrator 18 + chaos 11 + circuit breaker 10 + retry 13 + adapter 9 + anthropic 5 + router 6 + groq headers 1 + think filter 20 + reasoning adapter 11)
+- ThinkTagFilter handles all edge cases: split tags at every character boundary, multiple blocks, unclosed blocks, innocent `<`, empty input
+- EmptyResponseError correctly falls through to next candidate without tripping circuit breaker or retrying
+- Reasoning params are vendor-specific and validated at config load (include_reasoning + format = rejected)
+- Token reconciliation includes reasoning tokens
+
+**Tech added:** None (all dependencies already present)
+
+---
+
+## Phase 5.3: Reasoning Effort Validation Fix + HyDE Eval Flag (complete)
+
+**What was fixed:**
+- `reasoning_effort_override: none` on the hyde route was invalid for most candidates — gpt-oss accepts only `low|medium|high`, Gemini 3.x only `low|medium|high`. Both cloud HyDE candidates likely returned 400 → silent fallback to local models on every HyDE call
+- Added `allowed_efforts` per reasoning model in `config/models.yaml` — each model declares which effort values its provider accepts
+- New symbolic override `minimum` — resolves per model to its lowest allowed effort (gpt-oss → `low`, qwen → `none`, Gemini 2.5 → `none`, Gemini 3.x → `low`). Hyde route now uses `reasoning_effort_override: minimum`
+- Config-load validation: every model's default effort and every route's concrete override must be in the model's `allowed_efforts`. On violation, reload fails with ERROR log and keeps previous config
+- `BadRequestError` messages now logged in attempt records (truncated to 300 chars) so config errors are visible in `llm_usage_log`
+- `POST /api/admin/reload-config` returns 400 on validation failure instead of silently loading invalid config
+
+**Live verification (2026-10-18):**
+- `smoke_models.py --routes`: hyde route — gemini-flash-lite (effort low) OK, groq-small (effort low) OK → 2/2. Confirms the 5.3 fix: cloud HyDE candidates now accepted
+- `eval_retrieval.py --hyde-only --label hyde-dsa-only` (DSA-only corpus):
+  - HyDE triggered on 2/44 Layer-3 queries (4.5%) — "graphs stuff", "number of islands problem"; model: groq-small
+  - Hit@5 0.9773, MRR 0.8356 — identical to `calibrated` (no-LLM) → no measurable effect on this eval set
+  - HyDE adds ~1.0s per trigger (≈1.4s vs ≈0.39s p50)
+  - Observation: HyDE triggered on a specific question with weak KB coverage and not on some vague ones → the trigger reflects low reranker confidence (vague query OR coverage gap), not vagueness alone
+  - Eval has only 3 vague queries → under-powered for HyDE; extended in Phase 6A
+**Other additions:**
+- `scripts/smoke_models.py --routes` — tests each reasoning model in routes with effort overrides, reports resolved effort and pass/fail per (route, model)
+- `scripts/eval_retrieval.py --hyde-only` — enables HyDE LLM calls but skips answer generation. Records `hyde_triggered_count`, per-query HyDE details (model, rerank score), and HyDE model used
+- Moved "HyDE effectiveness unmeasured" back to Open in ISSUES.md — tooling ready but live run pending
+- Fixed test counts in PROGRESS.md (removed incorrect "conftest fixtures" from Phase 5.1 and 5.2 counts)
+
+**Verified:**
+- 138 tests pass (quota 21 + orchestrator 20 + think filter 20 + reasoning adapter 20 + retry 15 + chaos 11 + adapter 10 + circuit breaker 10 + router 6 + anthropic 5)
+
+**Tech added:** None (all dependencies already present)
+
+---
+
+---
+
+## Phase 6A: Multi-Domain Knowledge Base — Plumbing + Databases, Caching/Redis, Messaging ✅
+
+**What was built:**
+
+### Infrastructure (Sections 0-5, 9-10)
+- **YAML frontmatter on all KB docs**: every .md file has required frontmatter (domain, topic, title, level, tags, related, references, reviewed: false, last_reviewed: null). `_parse_frontmatter()` in loader validates required keys; `FrontmatterError` raised on missing/invalid frontmatter
+- **Markdown-aware chunker** (`backend/app/services/chunker.py`): heading-first splits, code block protection (null-byte placeholders), `heading_path` context prefix ("Parent > Child > Section"), paragraph→sentence→word fallback for oversized chunks. Replaces simple recursive splitter
+- **Collection rename**: `dsa_knowledge` → `kb_chunks` throughout code, config, and .env
+- **Domain payload index**: Qdrant `PayloadSchemaType.KEYWORD` index on `domain` field for efficient domain-scoped queries
+- **Domain-aware retrieval**: `domains: list[str] | None` parameter flows from chat API → retrieval pipeline → semantic_search (Qdrant `MatchAny` filter) → BM25 index (in-memory set filter) → HyDE re-search
+- **Ambiguous term handling**: terms loaded from `config/domains.yaml` at startup into `app.state.ambiguous_terms`. Intent matcher and anchor matcher skip (return None) when query contains an ambiguous term and no domain filter is specified — forces fallback to Layer 3 for cross-domain terms like "heap", "index", "queue", "hash", "partition", "B-tree", "LRU", "lock", "replication"
+- **Cache correctness**: cache entries now store `kb_version`, `domains` filter, and `embedding_model` — prevents stale cross-domain cache hits
+- **KB version tracking**: `kb_version` = sha256 over sorted (path, content_hash) pairs, truncated to 16 hex chars. Printed during ingestion
+- **Batch embedding in ingestion**: all chunks embedded in one call (was per-file), upserted in batches of 100
+- **KB API** (`backend/app/api/kb.py`): `GET /api/kb/domains` (enabled domains), `GET /api/kb/docs` (per-file info with domain, title, reviewed status, chunk count)
+- **Domain config** (`config/domains.yaml`): 4 enabled domains (dsa, databases, caching, messaging) with display_name, description, ambiguous_terms. 5 disabled Phase 6B domains
+- **KB lint** (`scripts/kb_lint.py`): validates frontmatter on all KB docs (required keys, domain matches directory, reviewed is bool, tags is list). Also used as pytest fixture
+- **KB review** (`scripts/kb_review.py`): lists unreviewed docs with --domain filter
+- **17 new tests** (`backend/tests/test_multi_domain.py`): frontmatter parsing (5), markdown chunker (5), BM25 domain filter (1), ambiguous term handling (4), KB lint integration (1), all offline
+
+### Knowledge Base Content (Sections 6-7)
+- **11 databases documents** in `data/kb/databases/`: relational-model, sql-fundamentals, indexing, transactions, query-optimization, replication, partitioning, nosql-overview, connection-pooling, schema-migrations, database-monitoring (1350-1675 words each)
+- **8 caching documents** in `data/kb/caching/`: caching-strategies, eviction-policies, redis-data-structures, redis-persistence, distributed-caching, cache-invalidation, cache-patterns, cdn-and-http-caching (1550-2020 words each)
+- **9 messaging documents** in `data/kb/messaging/`: message-queues-intro, kafka-fundamentals, rabbitmq-fundamentals, event-driven-architecture, async-communication, message-serialization, delivery-guarantees, stream-processing, dlq-and-retry (1534-1783 words each)
+- **75 new anchors** in `data/anchors.yaml`: 25 databases, 25 caching, 25 messaging curated Q&A pairs
+- **12 new intents** in `config/intents.yaml`: 4 databases, 4 caching, 4 messaging regex patterns with pre-computed answers
+
+### Eval Expansion (Section 8)
+- **75 new eval queries** in `data/eval_queries.yaml`: 15 databases, 10 caching, 10 messaging, 8 cross-domain, 12 ambiguous-term hard negatives (with `must_not_layer: ["intent"]`), 5 vague queries
+- Total eval set: 126 in-domain + 10 OOD = 136 queries
+
+**Why each piece:**
+- YAML frontmatter: enables domain-aware ingestion and retrieval without path-based heuristics. Required keys prevent incomplete docs from entering the KB
+- Markdown-aware chunking: heading-based splits keep semantic boundaries intact. Code block protection prevents splitting mid-example. Heading path provides context when a chunk is viewed in isolation
+- Domain filter plumbing: users can scope queries to specific domains (e.g., "only databases") for precise answers. Without filters, ambiguous terms like "index" return results from DSA and databases
+- Ambiguous term bypass: prevents Layer 1/2 from returning a single-domain answer for terms that span multiple domains. "What is a heap" without domain context should search all domains, not return the DSA-only intent answer
+- KB version in cache: prevents stale cache hits after content updates. If the KB changes, old cache entries don't match
+- 28 new domain docs: comprehensive coverage of databases, caching/Redis, and messaging enables the platform to handle study queries beyond DSA
+- 75 new anchors + 12 intents: fast-path routing for common domain questions without LLM calls
+
+**Corpus stats:**
+```
+66 documents (38 DSA + 11 databases + 8 caching + 9 messaging)
+1022 chunks in kb_chunks collection
+270 anchors in semantic_anchors collection (195 DSA + 75 new)
+52 intents in config/intents.yaml (40 DSA + 12 new)
+KB version: 82a2f3d397bb5fbb
+```
+
+**Eval progression (136 queries, --no-llm):**
+```
+Run                Hit@5   MRR     FP Rate      OOD     Route Acc
+──────────────────────────────────────────────────────────────────
+calibrated (5.3)   0.9773  0.8356  0.0% (0/15)  100%    83.3%   (76 queries, DSA-only)
+post-6a            0.9639  0.8472  0.0% (0/24)  100%    83.3%   (136 queries, 4 domains, honest expectations)
+post-6a.1          0.9639  0.8472  0.0% (0/24)  100%    85.7%   (136 queries, +compound terms fix)
+```
+
+**Key results:**
+- Routing accuracy: 83.3% → 85.7% (compound terms restored 3 queries; 18 anchor queries still borderline at 0.92 threshold)
+- MRR: 0.8356 → 0.8472 (improved)
+- Hit@5: 0.9773 → 0.9639 (slight dip expected with 3x more queries across 4 domains)
+- OOD refusal: 100% maintained
+- False-positive rate: 0% maintained across 24 hard negatives (was 15)
+- All ambiguous-term hard negatives correctly bypass Layers 1/2
+- Note: 6A originally reported 100% routing accuracy but had changed expectations to match system output. Phase 6A.1 restored honest expectations.
+
+**Verified:**
+- All 66 KB documents pass `scripts/kb_lint.py` (frontmatter validation)
+- 178 tests pass (138 original + 17 multi-domain + 23 Phase 6A.1 tests)
+- Full re-ingestion: 66 docs → 1022 chunks into `kb_chunks`, 270 anchors into `semantic_anchors`
+- Eval framework expanded and re-calibrated with correct layer expectations
+
+**Tech added:** None (all dependencies already present)
+
+---
+
+## Phase 6A.1: Eval Integrity, Chunk Sizes, Ambiguity Fix, Skipped Measurements ✅
+
+**What was built:**
+
+### Section 1: Restore eval integrity
+- Restored 11 anchor expectations that 6A had changed to `full_search` — these queries have written anchors and should be measured honestly
+- Changed 10 new-domain expectations to match design intent (6 from `full_search` → `anchor`, 4 confirmed)
+- Created `eval_expectation_changes.md` documenting every expectation change with reasons
+
+### Section 2: Chunk stats + small-chunk merging
+- Added `scripts/chunk_stats.py` for corpus-wide chunk size analysis (min/max/median/p10/p90, under-100 count, per-domain breakdown)
+- Fixed `_split_by_headings` in chunker: `if body or last_heading or sections:` preserves heading hierarchy (was dropping parent headings with empty bodies)
+- Added trivial-buffer check in `_merge_small_sections`: prevents flushing tiny heading-only buffers at H2 boundaries while respecting size limits
+- Chunk progression: 1022 → 614 → **568 chunks** (median 140→204→215 tokens, under-100: 230→78→36, min: 44→3→55)
+
+### Section 3: DSA-only merged-chunk eval
+- Ran `--domains dsa --no-llm` eval after merging: Hit@5 0.9773, MRR 0.8356, routing 83.3% — **no regression from chunk merging**
+
+### Section 4: Precise ambiguity handling
+- `AmbiguityConfig` dataclass: `ambiguous_terms`, `compound_terms`, `disambiguators`
+- Word-boundary matching (`\b` regex) replaces substring matching — no more "heap" matching "cheap"
+- Compound terms in `config/domains.yaml`: "hash map", "priority queue", "dead letter queue", "message queue", "b-tree index" etc. override base ambiguous terms
+- Disambiguators per domain: keyword lists that resolve ambiguous terms to specific domains
+- Close-score anchor rule: top 2 anchors from different domains within 0.03 gap → fall through to Layer 3
+- +3 routing accuracy from compound term fix (85.7% total)
+
+### Section 5: Recalibrate + auto-filter + Layer-3 miss list
+- Measured per-domain Layer-3 metrics: caching Hit@5=1.000/MRR=0.881, databases 1.000/0.955, dsa 0.959/0.829, messaging 1.000/1.000
+- 2 Layer-3 misses: "how does BFS work on a weighted graph", "explain the LRU algorithm" (both DSA)
+- 18 routing misses: all expected `anchor` but got `full_search` — borderline at 0.92 threshold
+- Auto-filter analysis: 84% of L3 queries have ≥70% domain concentration, 67% have ≥85%
+
+### Section 6: Complete skipped 6A spec items
+- `domain` and `reviewed` fields on `ScoredChunk` dataclass, populated from Qdrant/BM25 payloads
+- `domain` and `reviewed` in `_format_sources()` response
+- `detected_domains` in `_retrieval_metadata()` from chunk domains
+- `_validate_domains()` → HTTP 422 for unknown domains
+- `kb_review.py` enhanced: `--mark FILE`, `--unmark FILE`, `--stats`
+- `kb_lint.py` enhanced: domain validation against domains.yaml, minimum body word count (50), heading structure check (first heading must be H1)
+- Ingestion script auto-calls `POST /api/admin/rebuild-bm25` and `DELETE /api/cache` after ingest (prints reminder if server not running)
+
+**Eval runs saved:**
+```
+eval_results/2026-10-20_1245_6a-restored-expectations.json  — Section 1 baseline
+eval_results/2026-10-20_1255_6a1-merged-chunks.json         — Section 2 post-merge
+eval_results/2026-10-20_1258_6a1-dsa-only-merged.json       — Section 3 DSA-only
+eval_results/2026-10-20_1426_6a1-precise-ambiguity.json     — Section 4 pre-compound
+eval_results/2026-10-20_1428_6a1-compound-terms.json        — Section 4 post-compound
+```
+
+**Eval progression (136 queries, --no-llm):**
+```
+Run                        Hit@5   MRR     Route Acc   Chunks
+───────────────────────────────────────────────────────────────
+6a-restored-expectations   0.9639  0.8472  83.3%       1022
+6a1-merged-chunks          0.9639  0.8472  83.3%       568
+6a1-compound-terms         0.9639  0.8472  85.7%       568
+```
+
+**Corpus stats (final):**
+```
+66 documents (38 DSA + 11 databases + 8 caching + 9 messaging)
+568 chunks in kb_chunks (post-merge, median 215 tokens)
+270 anchors, 52 intents, 136 eval queries
+```
+
+**Verified:**
+- 178 tests pass (168 + 10 new Section 6 tests)
+- All eval expectations documented with reasons in `eval_expectation_changes.md`
+- Chunk merging improved size distribution with no retrieval regression
+- Compound terms fix restored 3 queries to correct routing
+- All 66 KB docs pass enhanced lint (domain validation, body length, heading structure)
+
+**Tech added:** None (all dependencies already present)
+
+**Phase 6A.1 Completion Checklist:**
+| # | Section | Status | Notes |
+|---|---------|--------|-------|
+| 1 | Restore eval integrity | ✅ Done | 11 restored, 10 changed, all documented in eval_expectation_changes.md |
+| 2 | Chunk stats + merging | ✅ Done | 1022→568 chunks, median 215 tokens, no retrieval regression |
+| 3 | DSA-only merged eval | ✅ Done | Hit@5 0.9773, MRR 0.8356 — identical to pre-merge |
+| 4 | Precise ambiguity | ✅ Done | Word-boundary matching, compound terms, close-score rule, +3 routing fixes |
+| 5 | Recalibrate + misses | ✅ Done | Per-domain L3 metrics, 2 misses identified, auto-filter analysis (84% viable) |
+| 6 | Skipped 6A items | ✅ Done | domain/reviewed in sources, 422 validation, kb_review mark/stats, kb_lint enhanced, ingest→rebuild-bm25+cache-clear |
+| 7 | Docs housekeeping | ✅ Done | PROGRESS.md + ISSUES.md updated, 6A routing claim corrected |
+| 8 | Completion checklist | ✅ Done | This table |
+
+**Honest assessment:**
+- Routing accuracy improved from 83.3% → 85.7% but 18 anchor queries still fall through to Layer 3 due to the 0.92 threshold being borderline with 270 anchor points
+- Hit@5 and MRR are stable — no regressions from any changes
+- Auto-domain-filter is viable (84% concentration) but not implemented — deferred
+- 2 persistent Layer-3 misses may need additional KB content
+
+---
+
+## Roadmap
+
+## Phase 6B: Multi-domain knowledge base expansion — Python, backend, DevOps, observability, system design (not started — domains defined but disabled in config/domains.yaml)
+## Phase 7: Study UI + query logging + answer-quality eval (LLM-as-judge) (not started)
+## Phase 8: Voice pipeline — local STT/TTS behind adapters; Groq whisper-large-v3-turbo as free cloud STT (not started)
+## Phase 9: Production polish — admin auth, per-user rate limits, tracing, guardrails (Groq llama-prompt-guard-2-86m) (not started)
+## Phase 10: Full frontend + Docker + deploy (not started)

@@ -21,6 +21,17 @@ def _normalize(query: str) -> str:
     return q
 
 
+def _query_is_ambiguous(normalized: str, ambiguous_terms) -> bool:
+    from app.api.kb import AmbiguityConfig
+    if isinstance(ambiguous_terms, AmbiguityConfig):
+        from app.api.kb import query_has_ambiguous_term
+        return query_has_ambiguous_term(normalized, ambiguous_terms)
+    for term in ambiguous_terms:
+        if re.search(rf"\b{re.escape(term)}\b", normalized):
+            return True
+    return False
+
+
 @dataclass
 class IntentResult:
     answer: str
@@ -39,7 +50,12 @@ class IntentMatcher:
             compiled = re.compile(intent["pattern"])
             self._patterns.append((compiled, intent))
 
-    def match(self, query: str) -> IntentResult | None:
+    def match(
+        self,
+        query: str,
+        domains: list[str] | None = None,
+        ambiguous_terms: set[str] | None = None,
+    ) -> IntentResult | None:
         normalized = _normalize(query)
 
         words = normalized.split()
@@ -48,6 +64,10 @@ class IntentMatcher:
 
         for blocker in QUALIFIER_BLOCKLIST:
             if blocker in normalized:
+                return None
+
+        if not domains and ambiguous_terms:
+            if _query_is_ambiguous(normalized, ambiguous_terms):
                 return None
 
         for pattern, intent in self._patterns:
