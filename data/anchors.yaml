@@ -1,0 +1,1425 @@
+anchors:
+  # ============================================================
+  # DATA STRUCTURE QUESTIONS (35 entries)
+  # ============================================================
+
+  # Arrays
+  - question: "What is an array and how does it store data?"
+    answer: "An array is a contiguous block of memory that stores elements of the same type at sequential addresses. Elements are accessed via index in O(1) time because the memory address is computed as base_address + index * element_size. This contiguous layout also benefits from CPU cache locality, making sequential access very fast."
+    topic: "arrays"
+    related: ["time-complexity", "strings"]
+
+  - question: "What are the time complexities of common array operations?"
+    answer: "Accessing an element by index is O(1). Searching for an element in an unsorted array is O(n). Insertion at the end (if space available) is O(1), but insertion at an arbitrary position is O(n) due to shifting. Deletion at an arbitrary position is also O(n) because elements must be shifted to fill the gap."
+    topic: "arrays"
+    related: ["time-complexity", "linked-lists"]
+
+  - question: "What is the difference between a static array and a dynamic array?"
+    answer: "A static array has a fixed size determined at creation time and cannot grow. A dynamic array (like Python's list or Java's ArrayList) automatically resizes when full, typically doubling its capacity. The doubling strategy gives amortized O(1) append time, though individual resizes cost O(n) to copy elements to the new larger buffer."
+    topic: "arrays"
+    related: ["time-complexity", "space-complexity"]
+
+  # Strings
+  - question: "Why are strings often treated as immutable in many languages?"
+    answer: "Strings are immutable in languages like Java and Python to enable safe sharing, hashing, and thread safety. Since a string's content never changes, it can be safely used as a hash map key and shared across references without defensive copying. The tradeoff is that string concatenation in a loop creates O(n) new objects, so a StringBuilder or join pattern is preferred for building strings incrementally."
+    topic: "strings"
+    related: ["hash-maps", "arrays"]
+
+  - question: "What string matching algorithms exist beyond brute force?"
+    answer: "The KMP (Knuth-Morris-Pratt) algorithm preprocesses the pattern to build a failure function, achieving O(n+m) matching time. Rabin-Karp uses rolling hash functions to compare substrings in O(1) per position on average. The Z-algorithm computes a Z-array that stores the length of the longest substring starting from each position that matches a prefix of the string, also running in O(n+m)."
+    topic: "strings"
+    related: ["arrays", "hash-maps"]
+
+  # Linked Lists
+  - question: "What is a linked list and how does it differ from an array?"
+    answer: "A linked list stores elements in nodes scattered throughout memory, where each node contains data and a pointer to the next node. Unlike arrays, linked lists allow O(1) insertion and deletion at known positions without shifting elements, but sacrifice O(1) random access since you must traverse from the head to reach the k-th element. They also use extra memory for storing pointers and lack cache locality."
+    topic: "linked-lists"
+    related: ["arrays", "time-complexity", "space-complexity"]
+
+  - question: "What is a doubly linked list and when is it useful?"
+    answer: "A doubly linked list has nodes with pointers to both the next and previous nodes, enabling traversal in both directions. This makes deletion of a known node O(1) without needing a reference to the previous node. Doubly linked lists are essential for implementing LRU caches (where the least recently used node can be removed from the tail in O(1)) and deques."
+    topic: "linked-lists"
+    related: ["queues", "hash-maps"]
+
+  - question: "How do you detect a cycle in a linked list?"
+    answer: "Floyd's cycle detection algorithm uses two pointers: a slow pointer moving one step at a time and a fast pointer moving two steps. If a cycle exists, the fast pointer will eventually meet the slow pointer inside the cycle. To find the cycle's start, reset one pointer to the head and move both at one step; they will meet at the cycle entry point. This runs in O(n) time and O(1) space."
+    topic: "linked-lists"
+    related: ["pattern-fast-slow-pointers", "two-pointers"]
+
+  # Stacks
+  - question: "What is a stack and what operations does it support?"
+    answer: "A stack is a Last-In-First-Out (LIFO) data structure supporting push (add to top), pop (remove from top), and peek (view top) operations, all in O(1) time. Stacks can be implemented using arrays or linked lists. They are fundamental to function call management (the call stack), expression evaluation, and backtracking algorithms."
+    topic: "stacks"
+    related: ["recursion-backtracking", "pattern-stack-monotonic"]
+
+  - question: "How can a stack be used to validate balanced parentheses?"
+    answer: "Push each opening bracket onto the stack. When encountering a closing bracket, check if the stack is non-empty and the top matches the corresponding opening bracket; if so, pop the top. If the stack is empty when a closing bracket appears or contains a mismatched bracket, the string is invalid. The string is valid only if the stack is empty after processing all characters. This runs in O(n) time and O(n) space."
+    topic: "stacks"
+    related: ["strings", "arrays"]
+
+  # Queues
+  - question: "What is a queue and how does it differ from a stack?"
+    answer: "A queue is a First-In-First-Out (FIFO) data structure where elements are added at the rear (enqueue) and removed from the front (dequeue), both in O(1) time. Unlike a stack's LIFO order, a queue processes elements in the order they arrive. Queues are fundamental to BFS traversal, task scheduling, and buffering in producer-consumer systems."
+    topic: "queues"
+    related: ["stacks", "graphs-traversal", "pattern-bfs-shortest-path"]
+
+  - question: "What is a priority queue and how is it typically implemented?"
+    answer: "A priority queue is an abstract data type where each element has an associated priority, and the element with the highest (or lowest) priority is dequeued first. It is most efficiently implemented using a binary heap, which provides O(log n) insertion and O(log n) extraction of the min/max element. Priority queues are used in Dijkstra's algorithm, Huffman coding, and task scheduling systems."
+    topic: "queues"
+    related: ["heaps", "graph-shortest-path", "greedy"]
+
+  - question: "What is a circular queue and why is it used?"
+    answer: "A circular queue uses a fixed-size array where the front and rear pointers wrap around using modular arithmetic, treating the array as a ring buffer. This avoids the problem of wasted space at the front that occurs in a naive array-based queue after dequeue operations. Circular queues are commonly used in OS task scheduling, network packet buffering, and streaming data processing."
+    topic: "queues"
+    related: ["arrays", "space-complexity"]
+
+  # Hash Maps
+  - question: "How does a hash map work internally?"
+    answer: "A hash map stores key-value pairs by computing a hash of the key to determine a bucket index in an underlying array. Collisions (multiple keys mapping to the same index) are handled by chaining (linked lists at each bucket) or open addressing (probing for the next empty slot). With a good hash function and load factor below ~0.75, operations average O(1) time, but degrade to O(n) in the worst case with many collisions."
+    topic: "hash-maps"
+    related: ["arrays", "linked-lists", "time-complexity"]
+
+  - question: "What is a hash collision and how is it resolved?"
+    answer: "A hash collision occurs when two distinct keys produce the same hash index. Chaining stores all colliding entries in a linked list (or balanced tree for Java 8+) at that bucket. Open addressing probes for an alternative empty slot using linear probing, quadratic probing, or double hashing. Chaining handles high load factors gracefully, while open addressing has better cache performance at low load factors."
+    topic: "hash-maps"
+    related: ["linked-lists", "trees-bst", "time-complexity"]
+
+  - question: "What is the load factor of a hash map and why does it matter?"
+    answer: "The load factor is the ratio of stored entries to the number of buckets (n/capacity). A higher load factor means more collisions and slower lookups, while a lower one wastes memory. Most implementations resize (typically doubling the array) when the load factor exceeds a threshold like 0.75, rehashing all entries into the new array. This resizing is O(n) but happens infrequently enough to give amortized O(1) per operation."
+    topic: "hash-maps"
+    related: ["arrays", "time-complexity", "space-complexity"]
+
+  # Binary Trees
+  - question: "What is a binary tree and what are its key properties?"
+    answer: "A binary tree is a hierarchical data structure where each node has at most two children, called left and right. Key properties include depth (edges from root to a node), height (edges from a node to its deepest leaf), and the fact that a complete binary tree with n nodes has height O(log n). Binary trees form the basis for BSTs, heaps, expression trees, and many divide-and-conquer algorithms."
+    topic: "trees-binary"
+    related: ["trees-bst", "heaps", "recursion-backtracking"]
+
+  - question: "What are the different ways to traverse a binary tree?"
+    answer: "Inorder traversal visits left subtree, root, then right subtree, and produces sorted output for BSTs. Preorder visits root, left, right and is useful for serializing or copying trees. Postorder visits left, right, root and is used for deletion or evaluating expression trees. Level-order (BFS) visits nodes level by level using a queue. All traversals run in O(n) time."
+    topic: "trees-binary"
+    related: ["trees-bst", "recursion-backtracking", "queues"]
+
+  - question: "What is the difference between a complete and a full binary tree?"
+    answer: "A full binary tree has every node with either zero or exactly two children. A complete binary tree has all levels fully filled except possibly the last, which is filled from left to right. A perfect binary tree is both full and complete, with exactly 2^h - 1 nodes at height h. These distinctions matter for heap implementations, which require the complete binary tree property for efficient array representation."
+    topic: "trees-binary"
+    related: ["heaps", "arrays"]
+
+  # BSTs
+  - question: "What is a binary search tree and what guarantees does it provide?"
+    answer: "A binary search tree (BST) maintains the invariant that for every node, all values in the left subtree are smaller and all values in the right subtree are larger. This enables O(log n) search, insertion, and deletion in balanced BSTs by eliminating half the remaining nodes at each step. However, a skewed BST (e.g., inserting sorted data) degrades to O(n) for all operations, behaving like a linked list."
+    topic: "trees-bst"
+    related: ["trees-binary", "binary-search", "trees-advanced"]
+
+  - question: "How does deletion work in a BST?"
+    answer: "BST deletion has three cases: a leaf node is simply removed; a node with one child is replaced by that child; a node with two children is replaced by its inorder successor (smallest node in the right subtree) or inorder predecessor (largest in the left subtree), and that replacement node is then deleted from its original position. Each case preserves the BST invariant and runs in O(h) time where h is the tree height."
+    topic: "trees-bst"
+    related: ["trees-binary", "time-complexity"]
+
+  # Advanced Trees
+  - question: "What is an AVL tree and how does it stay balanced?"
+    answer: "An AVL tree is a self-balancing BST where the height difference (balance factor) between left and right subtrees of any node is at most 1. When an insertion or deletion violates this property, the tree performs rotations (single or double) to restore balance. This guarantees O(log n) height and therefore O(log n) for search, insert, and delete operations. AVL trees are more strictly balanced than red-black trees, giving faster lookups but slightly slower insertions."
+    topic: "trees-advanced"
+    related: ["trees-bst", "time-complexity"]
+
+  - question: "What is a red-black tree and how does it compare to an AVL tree?"
+    answer: "A red-black tree is a self-balancing BST that colors nodes red or black and enforces rules ensuring no path from root to leaf is more than twice as long as any other. It guarantees O(log n) operations but allows slightly more imbalance than AVL trees, resulting in faster insertions and deletions (fewer rotations on average) but marginally slower lookups. Red-black trees are used in most standard library implementations like Java TreeMap and C++ std::map."
+    topic: "trees-advanced"
+    related: ["trees-bst", "trees-binary"]
+
+  - question: "What is a segment tree and what problems does it solve?"
+    answer: "A segment tree is a balanced binary tree built over an array to answer range queries (sum, min, max) and perform point or range updates in O(log n) time each. Each leaf represents an array element, and each internal node stores the aggregate of its children's range. Segment trees are ideal for problems requiring frequent queries and updates on array intervals, such as range sum queries with modifications."
+    topic: "trees-advanced"
+    related: ["arrays", "time-complexity", "recursion-backtracking"]
+
+  # Heaps
+  - question: "What is a heap and how is it structured?"
+    answer: "A heap is a complete binary tree satisfying the heap property: in a min-heap, every parent is smaller than or equal to its children; in a max-heap, every parent is larger. Heaps are efficiently stored in an array where the children of element at index i are at 2i+1 and 2i+2. Insertion (bubble up) and extraction of the min/max (bubble down) both take O(log n), while finding the min/max is O(1)."
+    topic: "heaps"
+    related: ["trees-binary", "arrays", "queues"]
+
+  - question: "How does heapify work and what is its time complexity?"
+    answer: "Heapify converts an unordered array into a valid heap by applying the sift-down operation starting from the last non-leaf node down to the root. Although each sift-down is O(log n), the total work is O(n) because most nodes are near the bottom and require few swaps. This O(n) build time is more efficient than inserting n elements one by one, which would cost O(n log n)."
+    topic: "heaps"
+    related: ["arrays", "time-complexity", "sorting-comparison"]
+
+  # Tries
+  - question: "What is a trie and what is it used for?"
+    answer: "A trie (prefix tree) is a tree-like data structure where each node represents a character, and paths from root to marked nodes represent stored strings. Tries enable O(m) lookup, insertion, and deletion where m is the string length, independent of how many strings are stored. They excel at prefix-based operations like autocomplete, spell checking, and IP routing tables."
+    topic: "tries"
+    related: ["strings", "hash-maps", "trees-binary"]
+
+  - question: "How does a trie compare to a hash map for string lookups?"
+    answer: "A hash map provides O(1) average-case lookup for exact matches but requires hashing the entire key each time and cannot efficiently support prefix queries. A trie supports prefix-based searches naturally and avoids hash collisions, but uses more memory due to pointer overhead per character. For workloads dominated by prefix queries or lexicographic ordering, tries are superior; for simple key-value lookups, hash maps are more space-efficient."
+    topic: "tries"
+    related: ["hash-maps", "strings", "space-complexity"]
+
+  # Graphs
+  - question: "What are the common ways to represent a graph in code?"
+    answer: "The two primary representations are adjacency matrix and adjacency list. An adjacency matrix uses an n x n boolean/weight matrix, offering O(1) edge lookup but O(n^2) space regardless of edge count. An adjacency list stores a list of neighbors for each vertex, using O(V + E) space, making it more efficient for sparse graphs. Edge lists are a third option, storing pairs of vertices, useful for algorithms like Kruskal's MST."
+    topic: "graphs-representation"
+    related: ["arrays", "linked-lists", "space-complexity"]
+
+  - question: "What is the difference between a directed and an undirected graph?"
+    answer: "In an undirected graph, edges have no direction, meaning an edge between A and B allows traversal in both directions. In a directed graph (digraph), each edge has a specific direction from source to destination. Directed graphs model one-way relationships like prerequisites, web links, or dependency chains. Undirected graphs model symmetric relationships like friendships or road networks without one-way streets."
+    topic: "graphs-representation"
+    related: ["graphs-traversal", "graph-topological-sort"]
+
+  - question: "How do BFS and DFS differ in graph traversal?"
+    answer: "BFS explores all neighbors at the current depth before moving to the next level, using a queue, and finds shortest paths in unweighted graphs. DFS explores as deep as possible along each branch before backtracking, using a stack or recursion. BFS uses O(V) space for the queue in the worst case, while DFS uses O(V) for the recursion stack. BFS is preferred for shortest paths; DFS is preferred for cycle detection, topological sorting, and exhaustive exploration."
+    topic: "graphs-traversal"
+    related: ["queues", "stacks", "pattern-bfs-shortest-path", "pattern-dfs-connected-components"]
+
+  - question: "How do you check if a graph is bipartite?"
+    answer: "A graph is bipartite if its vertices can be colored with two colors such that no adjacent vertices share the same color. This can be checked using BFS or DFS: start coloring a vertex with one color, then alternate colors for each neighbor. If a neighbor is already colored with the same color as the current vertex, the graph is not bipartite. A graph is bipartite if and only if it contains no odd-length cycles."
+    topic: "graphs-traversal"
+    related: ["pattern-bfs-shortest-path", "pattern-dfs-connected-components"]
+
+  # Disjoint Set
+  - question: "What is a disjoint set (union-find) data structure?"
+    answer: "A disjoint set (union-find) maintains a collection of non-overlapping sets, supporting two key operations: find (determine which set an element belongs to) and union (merge two sets). With path compression and union by rank optimizations, both operations run in nearly O(1) amortized time, specifically O(alpha(n)) where alpha is the inverse Ackermann function. It is used for detecting connected components, cycle detection in undirected graphs, and Kruskal's MST algorithm."
+    topic: "disjoint-set"
+    related: ["graphs-representation", "graph-mst", "pattern-dfs-connected-components"]
+
+  - question: "What are path compression and union by rank in union-find?"
+    answer: "Path compression flattens the tree structure by making every node on the find path point directly to the root, dramatically reducing future find times. Union by rank attaches the shorter tree under the root of the taller tree during union, preventing the structure from degenerating into a linked list. Together, these optimizations reduce the amortized time per operation from O(n) to O(alpha(n)), which is effectively constant for all practical input sizes."
+    topic: "disjoint-set"
+    related: ["time-complexity", "graphs-representation"]
+
+  # ============================================================
+  # ALGORITHM QUESTIONS (38 entries)
+  # ============================================================
+
+  # Sorting - Comparison
+  - question: "How does merge sort work and what is its complexity?"
+    answer: "Merge sort divides the array into two halves, recursively sorts each half, then merges the two sorted halves in O(n) time using a two-pointer merge procedure. It guarantees O(n log n) time in all cases (best, average, worst) and is stable, preserving the relative order of equal elements. The tradeoff is O(n) auxiliary space for the merge step, unlike in-place sorts like quicksort."
+    topic: "sorting-comparison"
+    related: ["recursion-backtracking", "time-complexity", "space-complexity"]
+
+  - question: "How does quicksort work and why is it often preferred in practice?"
+    answer: "Quicksort selects a pivot, partitions the array so elements smaller than the pivot come before it and larger ones come after, then recursively sorts both partitions. Its average-case time is O(n log n) with excellent cache performance and small constant factors, making it faster in practice than merge sort for most inputs. The worst case is O(n^2) when the pivot consistently selects the minimum or maximum, but randomized pivot selection makes this extremely unlikely."
+    topic: "sorting-comparison"
+    related: ["recursion-backtracking", "time-complexity", "arrays"]
+
+  - question: "What is the lower bound for comparison-based sorting?"
+    answer: "Any comparison-based sorting algorithm requires at least O(n log n) comparisons in the worst case. This is proven by the decision tree argument: sorting n elements can produce n! permutations, and a binary decision tree with n! leaves must have height at least log2(n!) = O(n log n). Algorithms like merge sort and heapsort are optimal because they match this lower bound."
+    topic: "sorting-comparison"
+    related: ["time-complexity", "sorting-non-comparison"]
+
+  - question: "How does heapsort work and what are its properties?"
+    answer: "Heapsort builds a max-heap from the array in O(n) time, then repeatedly extracts the maximum and places it at the end, shrinking the heap by one each time. It runs in O(n log n) worst-case time and sorts in-place with O(1) auxiliary space. However, it is not stable and has poor cache locality compared to quicksort, making it slower in practice despite the same asymptotic complexity."
+    topic: "sorting-comparison"
+    related: ["heaps", "time-complexity", "space-complexity"]
+
+  - question: "What is insertion sort and when is it efficient?"
+    answer: "Insertion sort builds the sorted portion one element at a time by inserting each new element into its correct position among the already-sorted elements. It runs in O(n^2) worst case but O(n) on nearly sorted data, making it ideal for small arrays or as the base case in hybrid sorts like Timsort. It is stable, in-place, and adaptive, meaning its performance improves when the input has existing order."
+    topic: "sorting-comparison"
+    related: ["arrays", "time-complexity"]
+
+  # Sorting - Non-Comparison
+  - question: "How does counting sort work and when should it be used?"
+    answer: "Counting sort counts occurrences of each value in the input, then uses prefix sums of these counts to place each element directly into its correct position in the output array. It runs in O(n + k) time where k is the range of input values, making it efficient when k is not significantly larger than n. Counting sort is stable and works well for sorting integers or objects with small integer keys, but is impractical when the range k is very large."
+    topic: "sorting-non-comparison"
+    related: ["arrays", "pattern-prefix-sum", "time-complexity"]
+
+  - question: "How does radix sort work?"
+    answer: "Radix sort processes each digit (or character) position from least significant to most significant, using a stable sub-sort (typically counting sort) at each position. For d-digit numbers in base b, it runs in O(d * (n + b)) time. Radix sort is efficient for sorting integers or fixed-length strings when d is small relative to log n, achieving linear time in many practical scenarios."
+    topic: "sorting-non-comparison"
+    related: ["sorting-comparison", "time-complexity", "strings"]
+
+  - question: "What is bucket sort and what assumptions does it make?"
+    answer: "Bucket sort distributes elements into a finite number of buckets based on their value range, sorts each bucket individually (often with insertion sort), and concatenates the results. It achieves O(n) average-case time when elements are uniformly distributed across buckets. The algorithm degrades to O(n^2) if all elements fall into the same bucket, and it requires O(n + k) space for k buckets."
+    topic: "sorting-non-comparison"
+    related: ["sorting-comparison", "time-complexity", "space-complexity"]
+
+  # Binary Search
+  - question: "How does binary search work and what are its requirements?"
+    answer: "Binary search finds a target in a sorted array by repeatedly comparing the target to the middle element and eliminating the half where the target cannot lie. It runs in O(log n) time and O(1) space for the iterative version. The array must be sorted (or exhibit a monotonic property) for binary search to work correctly."
+    topic: "binary-search"
+    related: ["arrays", "time-complexity", "pattern-binary-search-answer"]
+
+  - question: "What are common pitfalls when implementing binary search?"
+    answer: "Common pitfalls include integer overflow when computing mid as (low + high) / 2 (use low + (high - low) / 2 instead), off-by-one errors in boundary conditions (should it be low <= high or low < high?), and infinite loops from incorrect updates to low and high. The specific boundary handling depends on whether you seek the first occurrence, last occurrence, or insertion point of the target."
+    topic: "binary-search"
+    related: ["arrays", "problem-solving-approach"]
+
+  # Two Pointers
+  - question: "What is the two-pointer technique?"
+    answer: "The two-pointer technique uses two indices that traverse a data structure (typically a sorted array or linked list) to solve problems in O(n) time instead of O(n^2). Common variants include pointers starting from opposite ends moving inward (pair sum), both starting from the beginning with different speeds (fast-slow), or one pointer per sorted array for merging. The technique works when the problem has a monotonic relationship between pointer positions."
+    topic: "two-pointers"
+    related: ["arrays", "linked-lists", "sorting-comparison"]
+
+  - question: "How do you use two pointers to find a pair with a given sum in a sorted array?"
+    answer: "Place one pointer at the start and one at the end of the sorted array. If the sum of the pointed elements equals the target, you found a pair. If the sum is too small, move the left pointer right to increase it; if too large, move the right pointer left to decrease it. This converges in O(n) time because each step eliminates at least one candidate, and the sorted order guarantees no valid pairs are skipped."
+    topic: "two-pointers"
+    related: ["arrays", "binary-search", "sorting-comparison"]
+
+  # Sliding Window
+  - question: "What is the sliding window technique?"
+    answer: "The sliding window technique maintains a window (contiguous subarray or substring) defined by two pointers that slide across the input, expanding or contracting to satisfy a condition. It reduces brute-force O(n^2) or O(n^3) solutions to O(n) by reusing computation from the previous window position. It is applicable when the problem involves finding an optimal contiguous subarray/substring satisfying some constraint."
+    topic: "sliding-window"
+    related: ["arrays", "strings", "two-pointers"]
+
+  - question: "What is the difference between fixed-size and variable-size sliding windows?"
+    answer: "A fixed-size sliding window maintains a window of constant width k, sliding one position at a time and updating the aggregate (sum, max, count) incrementally in O(1) per step. A variable-size sliding window expands the right pointer until a condition is violated, then contracts from the left to restore validity. Fixed-size windows solve problems like maximum sum of k consecutive elements; variable-size windows solve problems like shortest subarray with sum >= target."
+    topic: "sliding-window"
+    related: ["arrays", "two-pointers", "pattern-prefix-sum"]
+
+  # Recursion and Backtracking
+  - question: "What is recursion and when should it be used?"
+    answer: "Recursion is a technique where a function calls itself with a smaller subproblem, combined with a base case to terminate. It is natural for problems with recursive structure like tree traversals, divide-and-conquer algorithms, and generating permutations/combinations. Every recursive solution uses O(d) call stack space where d is the maximum recursion depth, and some recursive solutions can be converted to iterative ones using an explicit stack."
+    topic: "recursion-backtracking"
+    related: ["stacks", "trees-binary", "dynamic-programming-intro"]
+
+  - question: "What is backtracking and how does it differ from brute force?"
+    answer: "Backtracking is a refined brute-force approach that builds solutions incrementally and abandons (prunes) partial solutions as soon as they are determined to be invalid, avoiding exploration of the entire search space. It uses recursion to explore choices and undoes each choice after exploring its subtree. While brute force examines all possible combinations, backtracking's pruning can dramatically reduce the effective search space, though worst-case complexity may remain exponential."
+    topic: "recursion-backtracking"
+    related: ["dynamic-programming-intro", "problem-solving-approach"]
+
+  - question: "How do you generate all subsets of an array using backtracking?"
+    answer: "At each recursive step, decide whether to include or exclude the current element, branching into two paths. The base case adds the current subset to the result when all elements have been considered. This generates all 2^n subsets in O(2^n) time. Alternatively, iterate through elements and at each position choose to include it and recurse on remaining elements, generating subsets incrementally."
+    topic: "recursion-backtracking"
+    related: ["arrays", "bit-manipulation", "time-complexity"]
+
+  # Dynamic Programming
+  - question: "What is dynamic programming and when is it applicable?"
+    answer: "Dynamic programming (DP) solves problems by breaking them into overlapping subproblems and storing their results to avoid redundant computation. It applies when a problem has optimal substructure (optimal solution is built from optimal sub-solutions) and overlapping subproblems (same subproblems are solved multiple times). DP transforms exponential recursive solutions into polynomial-time ones by trading space for time through memoization (top-down) or tabulation (bottom-up)."
+    topic: "dynamic-programming-intro"
+    related: ["recursion-backtracking", "time-complexity", "space-complexity"]
+
+  - question: "What is the difference between memoization and tabulation in DP?"
+    answer: "Memoization (top-down) adds caching to a recursive solution, computing and storing subproblem results on demand during recursion. Tabulation (bottom-up) fills a table iteratively from the smallest subproblems up, eliminating recursion overhead. Memoization is easier to implement and only computes needed subproblems, while tabulation avoids stack overflow risks and often allows space optimization by keeping only the most recent rows of the table."
+    topic: "dynamic-programming-intro"
+    related: ["recursion-backtracking", "space-complexity"]
+
+  - question: "How does the 0/1 knapsack DP pattern work?"
+    answer: "The 0/1 knapsack problem decides for each item whether to include it or not to maximize value without exceeding a weight capacity. The DP state dp[i][w] represents the maximum value using items 1..i with capacity w. The recurrence is dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight[i]] + value[i]). This runs in O(n * W) time and can be space-optimized to a single 1D array by iterating capacity in reverse."
+    topic: "dynamic-programming-patterns"
+    related: ["dynamic-programming-intro", "space-complexity", "greedy"]
+
+  - question: "What is the longest common subsequence (LCS) DP pattern?"
+    answer: "LCS finds the longest subsequence common to two strings. The DP state dp[i][j] stores the LCS length of the first i characters of string A and first j characters of string B. If characters match, dp[i][j] = dp[i-1][j-1] + 1; otherwise, dp[i][j] = max(dp[i-1][j], dp[i][j-1]). The algorithm runs in O(m*n) time and space, with space reducible to O(min(m,n)) if only the length is needed."
+    topic: "dynamic-programming-patterns"
+    related: ["dynamic-programming-intro", "strings", "two-pointers"]
+
+  - question: "How does the coin change DP problem work?"
+    answer: "Given coin denominations and a target amount, dp[i] represents the minimum coins needed to make amount i. Initialize dp[0] = 0 and all others to infinity. For each amount from 1 to target, try each coin c: dp[i] = min(dp[i], dp[i-c] + 1) if i >= c. This unbounded knapsack variant runs in O(amount * num_coins) time. The problem illustrates why greedy fails (e.g., coins {1, 3, 4} for amount 6: greedy gives 4+1+1 but optimal is 3+3)."
+    topic: "dynamic-programming-patterns"
+    related: ["dynamic-programming-intro", "greedy"]
+
+  # Greedy
+  - question: "What is a greedy algorithm and when does it work?"
+    answer: "A greedy algorithm makes the locally optimal choice at each step, hoping to find the global optimum. It works when the problem has the greedy choice property (a locally optimal choice leads to a globally optimal solution) and optimal substructure. Greedy algorithms are typically simpler and faster than DP but do not work for all optimization problems. Proving correctness often requires an exchange argument or showing the greedy stays ahead."
+    topic: "greedy"
+    related: ["dynamic-programming-intro", "problem-solving-approach"]
+
+  - question: "How does the activity selection problem demonstrate the greedy approach?"
+    answer: "The activity selection problem chooses the maximum number of non-overlapping activities. The greedy strategy sorts activities by end time and greedily selects the next activity that starts after the previously selected one ends. This works because choosing the earliest-ending activity leaves the most room for subsequent activities. The algorithm runs in O(n log n) due to sorting and is provably optimal via an exchange argument."
+    topic: "greedy"
+    related: ["sorting-comparison", "pattern-merge-intervals"]
+
+  # Graph Shortest Path
+  - question: "How does Dijkstra's algorithm find shortest paths?"
+    answer: "Dijkstra's algorithm finds the shortest path from a single source to all other vertices in a weighted graph with non-negative edge weights. It maintains a priority queue of vertices by tentative distance, always expanding the closest unvisited vertex and relaxing its neighbors. With a binary heap, it runs in O((V + E) log V) time. It fails with negative edge weights because it assumes a shorter path cannot be found through an already-visited vertex."
+    topic: "graph-shortest-path"
+    related: ["heaps", "queues", "graphs-traversal"]
+
+  - question: "How does Bellman-Ford differ from Dijkstra's algorithm?"
+    answer: "Bellman-Ford handles negative edge weights by relaxing all edges V-1 times, running in O(V * E) time. It can also detect negative weight cycles: if any edge can still be relaxed after V-1 iterations, a negative cycle exists. While slower than Dijkstra's O((V+E) log V) for non-negative weights, Bellman-Ford is necessary when negative weights are present and is simpler to implement."
+    topic: "graph-shortest-path"
+    related: ["graphs-traversal", "dynamic-programming-intro"]
+
+  - question: "What is the Floyd-Warshall algorithm used for?"
+    answer: "Floyd-Warshall computes shortest paths between all pairs of vertices in O(V^3) time and O(V^2) space. It works by progressively considering each vertex as a potential intermediate point: dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]) for each intermediate vertex k. It handles negative weights (but not negative cycles) and is ideal for dense graphs or when all-pairs shortest paths are needed."
+    topic: "graph-shortest-path"
+    related: ["dynamic-programming-intro", "graphs-representation"]
+
+  # MST
+  - question: "What is a minimum spanning tree and how is it found?"
+    answer: "A minimum spanning tree (MST) of a weighted, connected, undirected graph is a subset of edges that connects all vertices with the minimum total edge weight and no cycles. Kruskal's algorithm sorts edges by weight and greedily adds the smallest edge that does not form a cycle (using union-find), running in O(E log E). Prim's algorithm grows the MST from a starting vertex using a priority queue, running in O((V + E) log V)."
+    topic: "graph-mst"
+    related: ["disjoint-set", "heaps", "greedy"]
+
+  - question: "How does Kruskal's algorithm differ from Prim's algorithm for MST?"
+    answer: "Kruskal's sorts all edges by weight and processes them globally using union-find to avoid cycles, making it edge-centric and better for sparse graphs. Prim's grows the MST from a single vertex using a priority queue of adjacent edges, making it vertex-centric and better for dense graphs. Both produce valid MSTs with the same total weight but may select different edges. Kruskal's runs in O(E log E) while Prim's runs in O((V + E) log V) with a binary heap."
+    topic: "graph-mst"
+    related: ["disjoint-set", "heaps", "greedy", "sorting-comparison"]
+
+  # Topological Sort
+  - question: "What is topological sorting and when is it used?"
+    answer: "Topological sorting produces a linear ordering of vertices in a directed acyclic graph (DAG) such that for every directed edge u -> v, vertex u appears before v. It is used for task scheduling, build dependency resolution, course prerequisite ordering, and evaluating formulas in spreadsheets. A topological ordering exists if and only if the graph has no directed cycles."
+    topic: "graph-topological-sort"
+    related: ["graphs-traversal", "graphs-representation", "queues"]
+
+  - question: "How does Kahn's algorithm perform topological sort?"
+    answer: "Kahn's algorithm uses BFS: start by enqueueing all vertices with in-degree 0. Dequeue a vertex, add it to the result, and decrement the in-degree of all its neighbors; enqueue any neighbor whose in-degree becomes 0. If the result contains all vertices, the ordering is valid; otherwise, a cycle exists. It runs in O(V + E) time and naturally detects cycles, making it practical for both sorting and cycle detection in directed graphs."
+    topic: "graph-topological-sort"
+    related: ["queues", "graphs-traversal"]
+
+  # Bit Manipulation
+  - question: "What are common bit manipulation operations and their uses?"
+    answer: "Key operations include AND (&) to check or clear bits, OR (|) to set bits, XOR (^) to toggle bits or find unique elements, left shift (<<) for multiplication by powers of 2, and right shift (>>) for division by powers of 2. The expression n & (n-1) clears the lowest set bit and is used to count set bits. The expression n & (-n) isolates the lowest set bit, useful in Binary Indexed Trees."
+    topic: "bit-manipulation"
+    related: ["arrays", "time-complexity"]
+
+  - question: "How does XOR help find the single non-duplicate element in an array?"
+    answer: "XOR has the properties that a ^ a = 0, a ^ 0 = a, and it is commutative and associative. XORing all elements in an array where every element appears twice except one will cancel out all pairs, leaving only the unique element. This runs in O(n) time and O(1) space. The same principle extends to finding two unique elements by partitioning based on a differing bit position."
+    topic: "bit-manipulation"
+    related: ["arrays", "hash-maps", "space-complexity"]
+
+  # ============================================================
+  # PATTERN / TECHNIQUE QUESTIONS (35 entries)
+  # ============================================================
+
+  # Frequency Counting
+  - question: "What is the frequency counting pattern?"
+    answer: "Frequency counting uses a hash map (or fixed-size array for known character sets) to count occurrences of each element. This transforms problems requiring O(n^2) pairwise comparisons into O(n) solutions by building a count map in one pass and querying it. It is foundational for anagram detection, finding duplicates, majority element, and checking if two strings are permutations of each other."
+    topic: "pattern-frequency-counting"
+    related: ["hash-maps", "arrays", "strings"]
+
+  - question: "How do you check if two strings are anagrams using frequency counting?"
+    answer: "Build a frequency map of characters in the first string, then decrement counts while iterating through the second string. If all counts return to zero, the strings are anagrams. Alternatively, use a single array of size 26 for lowercase English letters, incrementing for one string and decrementing for the other. This runs in O(n) time and O(1) space (constant alphabet size), much better than the O(n log n) sorting approach."
+    topic: "pattern-frequency-counting"
+    related: ["hash-maps", "strings", "sorting-comparison"]
+
+  - question: "How does frequency counting help find the majority element?"
+    answer: "A hash map approach counts each element's frequency in O(n) time and O(n) space, then returns the element with count > n/2. Boyer-Moore voting algorithm is more space-efficient: maintain a candidate and counter, incrementing when the current element matches the candidate and decrementing otherwise, resetting the candidate when the counter hits zero. The final candidate is the majority element in O(n) time and O(1) space, assuming one exists."
+    topic: "pattern-frequency-counting"
+    related: ["hash-maps", "arrays", "space-complexity"]
+
+  # Prefix Sum
+  - question: "What is the prefix sum technique?"
+    answer: "The prefix sum technique precomputes cumulative sums where prefix[i] is the sum of elements from index 0 to i-1. Any subarray sum from index l to r can then be computed in O(1) as prefix[r+1] - prefix[l]. The precomputation takes O(n) time and space, but enables answering unlimited range sum queries in constant time each, making it ideal for problems with many range queries on a static array."
+    topic: "pattern-prefix-sum"
+    related: ["arrays", "time-complexity", "sliding-window"]
+
+  - question: "How do you find the number of subarrays with a given sum using prefix sums?"
+    answer: "Compute running prefix sums and use a hash map to count how many times each prefix sum has occurred. At each index, the number of subarrays ending here with target sum equals the count of (current_prefix_sum - target) in the map. This works because if prefix[j] - prefix[i] = target, then the subarray from i+1 to j sums to the target. The algorithm runs in O(n) time and O(n) space."
+    topic: "pattern-prefix-sum"
+    related: ["hash-maps", "arrays", "pattern-frequency-counting"]
+
+  - question: "Can prefix sums be extended to 2D arrays?"
+    answer: "Yes, a 2D prefix sum matrix where prefix[i][j] stores the sum of all elements in the rectangle from (0,0) to (i-1,j-1) enables O(1) submatrix sum queries using inclusion-exclusion. Building the matrix takes O(m*n) time and space. Querying sum of rectangle (r1,c1) to (r2,c2) is prefix[r2+1][c2+1] - prefix[r1][c2+1] - prefix[r2+1][c1] + prefix[r1][c1]. This is essential for problems involving many rectangular region queries."
+    topic: "pattern-prefix-sum"
+    related: ["arrays", "dynamic-programming-intro", "time-complexity"]
+
+  # Fast-Slow Pointers
+  - question: "What is the fast-slow pointer (tortoise and hare) technique?"
+    answer: "The fast-slow pointer technique uses two pointers moving at different speeds through a sequence. The slow pointer moves one step at a time while the fast pointer moves two steps. If a cycle exists, they will eventually meet inside the cycle. Beyond cycle detection, this technique finds the middle of a linked list (when fast reaches the end, slow is at the middle) and detects cycles in sequences defined by functions."
+    topic: "pattern-fast-slow-pointers"
+    related: ["linked-lists", "two-pointers", "arrays"]
+
+  - question: "How can fast-slow pointers find the start of a cycle?"
+    answer: "After detecting a meeting point using fast and slow pointers, reset one pointer to the start of the sequence while keeping the other at the meeting point. Then advance both pointers one step at a time; they will meet at the cycle's entry point. This works because the distance from the start to the cycle entry equals the distance from the meeting point to the cycle entry traveling around the cycle. This is the basis of Floyd's algorithm."
+    topic: "pattern-fast-slow-pointers"
+    related: ["linked-lists", "two-pointers"]
+
+  - question: "How do you find the middle node of a linked list using fast-slow pointers?"
+    answer: "Initialize slow and fast pointers at the head. Move slow one node forward and fast two nodes forward in each iteration. When fast reaches the end (null or the last node), slow will be at the middle node. For even-length lists, this finds either the first or second middle node depending on the loop condition. This approach runs in O(n) time with a single pass and O(1) space, avoiding the need to count nodes first."
+    topic: "pattern-fast-slow-pointers"
+    related: ["linked-lists", "two-pointers"]
+
+  # Merge Intervals
+  - question: "How does the merge intervals pattern work?"
+    answer: "Sort intervals by start time, then iterate through them maintaining a merged result. For each interval, if it overlaps with the last merged interval (its start <= the last merged interval's end), extend the last merged interval's end to the max of both ends. Otherwise, add the current interval as a new entry. Sorting takes O(n log n) and merging takes O(n), for O(n log n) total. This pattern applies to calendar scheduling, time range consolidation, and genomic data processing."
+    topic: "pattern-merge-intervals"
+    related: ["sorting-comparison", "arrays", "greedy"]
+
+  - question: "How do you insert a new interval into a sorted list of non-overlapping intervals?"
+    answer: "Iterate through existing intervals, adding all intervals that end before the new interval starts. Then merge all overlapping intervals with the new one by updating the start to the minimum and end to the maximum of overlapping ranges. Finally, add remaining intervals that start after the merged interval ends. This runs in O(n) time for sorted input and is a key variation of the merge intervals pattern."
+    topic: "pattern-merge-intervals"
+    related: ["arrays", "binary-search", "greedy"]
+
+  - question: "How do you find the minimum number of meeting rooms needed?"
+    answer: "Extract all start and end times separately, sort them, then use a two-pointer sweep: advance through events chronologically, incrementing a counter for starts and decrementing for ends, tracking the maximum concurrent meetings. Alternatively, use a min-heap of end times: for each meeting, if the earliest ending room is free, reuse it (pop and push new end time); otherwise, allocate a new room. Both approaches run in O(n log n) time."
+    topic: "pattern-merge-intervals"
+    related: ["sorting-comparison", "heaps", "greedy"]
+
+  # Monotonic Stack
+  - question: "What is a monotonic stack and what problems does it solve?"
+    answer: "A monotonic stack maintains elements in strictly increasing or decreasing order by popping elements that violate the monotonic property when a new element is pushed. It efficiently finds the next greater element, next smaller element, or largest rectangle in histogram in O(n) time. The key insight is that each element is pushed and popped at most once, giving amortized O(1) per operation despite the inner while loop."
+    topic: "pattern-stack-monotonic"
+    related: ["stacks", "arrays", "time-complexity"]
+
+  - question: "How does the next greater element problem use a monotonic stack?"
+    answer: "Iterate through the array from right to left, maintaining a stack of elements in decreasing order. For each element, pop all stack elements that are smaller or equal; the new top (if the stack is non-empty) is the next greater element. Push the current element onto the stack. Each element is pushed and popped at most once, giving O(n) total time. This avoids the naive O(n^2) approach of scanning right for each element."
+    topic: "pattern-stack-monotonic"
+    related: ["stacks", "arrays"]
+
+  - question: "How does the largest rectangle in histogram use a monotonic stack?"
+    answer: "Maintain an increasing monotonic stack of bar indices. When a bar shorter than the stack top is encountered, pop the top bar and compute its rectangle area using the current index and the new stack top as boundaries. Push each bar's index once and pop it when a shorter bar limits its rightward extension. This finds the largest rectangle in O(n) time because each bar is pushed and popped exactly once."
+    topic: "pattern-stack-monotonic"
+    related: ["stacks", "arrays", "dynamic-programming-patterns"]
+
+  # BFS Shortest Path
+  - question: "Why does BFS find the shortest path in unweighted graphs?"
+    answer: "BFS explores all vertices at distance d before any vertex at distance d+1, guaranteeing that the first time a vertex is visited, it is reached via the shortest path. The queue ensures FIFO processing order, so vertices discovered earlier (at smaller distances) are processed first. For weighted graphs, this property breaks down because a path with fewer edges may have greater total weight, requiring Dijkstra's or Bellman-Ford instead."
+    topic: "pattern-bfs-shortest-path"
+    related: ["graphs-traversal", "queues", "graph-shortest-path"]
+
+  - question: "How do you use BFS to find the shortest path in a grid?"
+    answer: "Start from the source cell, enqueue it with distance 0, and mark it visited. Dequeue cells in FIFO order, exploring all valid unvisited neighbors (typically 4-directional) and enqueuing them with distance + 1. The first time the destination is reached, the distance is the shortest path length. For path reconstruction, store the parent of each cell and trace back from the destination. This runs in O(rows * cols) time."
+    topic: "pattern-bfs-shortest-path"
+    related: ["queues", "graphs-traversal", "arrays"]
+
+  - question: "What is multi-source BFS and when is it used?"
+    answer: "Multi-source BFS initializes the queue with multiple starting points instead of one, computing the shortest distance from any source to every cell simultaneously. Each source is enqueued with distance 0, and BFS proceeds normally. This solves problems like finding the distance of each cell to the nearest source (e.g., nearest 0 in a binary matrix or rotting oranges) in O(V + E) time without running separate BFS from each source."
+    topic: "pattern-bfs-shortest-path"
+    related: ["queues", "graphs-traversal"]
+
+  # DFS Connected Components
+  - question: "How does DFS find connected components in a graph?"
+    answer: "Iterate through all vertices; for each unvisited vertex, run a DFS that marks all reachable vertices as visited and assigns them the same component label. Each DFS call discovers one complete connected component. The total work across all DFS calls is O(V + E) since each vertex and edge is processed exactly once. This same approach counts the number of connected components, which equals the number of DFS calls initiated from the outer loop."
+    topic: "pattern-dfs-connected-components"
+    related: ["graphs-traversal", "disjoint-set", "graphs-representation"]
+
+  - question: "How do you count islands in a 2D grid using DFS?"
+    answer: "Iterate through each cell in the grid. When an unvisited land cell is found, increment the island count and run DFS to mark all connected land cells as visited (exploring 4 or 8 neighbors depending on connectivity). Each DFS call discovers one complete island. The algorithm runs in O(rows * cols) time since each cell is visited at most once, and uses O(rows * cols) space in the worst case for the recursion stack."
+    topic: "pattern-dfs-connected-components"
+    related: ["graphs-traversal", "recursion-backtracking", "arrays"]
+
+  - question: "How does DFS detect cycles in graphs?"
+    answer: "In an undirected graph, a cycle exists if DFS encounters a visited vertex that is not the parent of the current vertex. In a directed graph, maintain three states: unvisited, in-progress (on the current DFS path), and completed. A cycle exists if DFS reaches an in-progress vertex, indicating a back edge. The three-state approach runs in O(V + E) time and is the basis for determining if a directed graph is a DAG."
+    topic: "pattern-dfs-connected-components"
+    related: ["graphs-traversal", "graph-topological-sort", "recursion-backtracking"]
+
+  # Binary Search on Answer
+  - question: "What is the binary search on answer technique?"
+    answer: "Binary search on answer applies binary search not to an array but to the space of possible answers. You define a search range for the answer value, check if a given value is feasible (using a greedy or linear scan), and narrow the range based on feasibility. This works when the feasibility function is monotonic: if answer x is feasible, then all values more permissive than x are also feasible. It reduces optimization problems to decision problems."
+    topic: "pattern-binary-search-answer"
+    related: ["binary-search", "greedy", "problem-solving-approach"]
+
+  - question: "How do you use binary search on answer to minimize the maximum split sum?"
+    answer: "Given an array to split into k subarrays, binary search on the maximum allowed subarray sum. For each candidate maximum, greedily check if the array can be split into at most k parts where no part exceeds the candidate. The search range is [max(array), sum(array)]. The feasibility check is O(n), and binary search over the answer space is O(n * log(sum - max)), converting an NP-hard looking partition problem into an efficient solution."
+    topic: "pattern-binary-search-answer"
+    related: ["binary-search", "greedy", "arrays"]
+
+  - question: "What problems are good candidates for binary search on answer?"
+    answer: "Problems where you need to minimize a maximum or maximize a minimum are classic candidates, such as allocating pages, splitting arrays, placing cows at maximum distance, or finding the minimum capacity for shipping. The key indicator is a monotonic feasibility property: if a certain answer value works, all less restrictive values also work. The check function is usually a greedy linear scan validating whether the candidate answer is achievable."
+    topic: "pattern-binary-search-answer"
+    related: ["binary-search", "greedy", "problem-solving-approach"]
+
+  # ============================================================
+  # COMPLEXITY / ANALYSIS QUESTIONS (35 entries)
+  # ============================================================
+
+  # Time Complexity
+  - question: "What is Big-O notation and what does it represent?"
+    answer: "Big-O notation describes the upper bound on an algorithm's growth rate as input size approaches infinity, ignoring constant factors and lower-order terms. O(n^2) means the running time grows at most quadratically with input size. It captures worst-case asymptotic behavior, allowing comparison of algorithms independently of hardware or implementation details. Common classes from fast to slow are O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n), O(n!)."
+    topic: "time-complexity"
+    related: ["space-complexity", "problem-solving-approach"]
+
+  - question: "What is the difference between Big-O, Big-Omega, and Big-Theta?"
+    answer: "Big-O gives the upper bound (worst case grows no faster than this). Big-Omega gives the lower bound (best case grows at least this fast). Big-Theta gives a tight bound (grows at exactly this rate asymptotically). For example, comparison-based sorting is Omega(n log n) (lower bound), merge sort is O(n log n) (upper bound), and merge sort is Theta(n log n) (tight bound since its best and worst cases match). In practice, Big-O is most commonly used."
+    topic: "time-complexity"
+    related: ["sorting-comparison", "problem-solving-approach"]
+
+  - question: "How do you analyze the time complexity of nested loops?"
+    answer: "For independent nested loops, multiply the iteration counts: two nested loops of n iterations each give O(n^2). For dependent nested loops like a triangular loop (inner loop runs from i to n), sum the work: n + (n-1) + ... + 1 = n(n+1)/2 = O(n^2). For loops where the inner count depends logarithmically on the outer (e.g., halving), the total may be O(n log n). Always sum the actual work done rather than assuming multiplication."
+    topic: "time-complexity"
+    related: ["arrays", "problem-solving-approach"]
+
+  - question: "What is the time complexity of recursive algorithms?"
+    answer: "Recursive time complexity is analyzed using recurrence relations. For divide-and-conquer, the Master Theorem solves T(n) = aT(n/b) + O(n^d): if d < log_b(a), T(n) = O(n^(log_b(a))); if d = log_b(a), T(n) = O(n^d * log n); if d > log_b(a), T(n) = O(n^d). For example, merge sort has T(n) = 2T(n/2) + O(n), giving O(n log n). For non-standard recurrences, draw the recursion tree and sum work at each level."
+    topic: "time-complexity"
+    related: ["recursion-backtracking", "sorting-comparison"]
+
+  - question: "What is amortized time complexity?"
+    answer: "Amortized analysis computes the average time per operation over a worst-case sequence of operations, even though individual operations may be expensive. For example, dynamic array append is O(1) amortized because the costly O(n) resize happens only every n insertions. Three methods exist: aggregate analysis (total cost / operations), accounting (assign credits), and potential (define a potential function). Amortized analysis differs from average-case analysis because it guarantees the average over all sequences, not just expected sequences."
+    topic: "time-complexity"
+    related: ["arrays", "hash-maps", "stacks"]
+
+  - question: "What is the time complexity of common operations on a hash map?"
+    answer: "Average-case: insertion O(1), lookup O(1), deletion O(1). Worst-case (when all keys hash to the same bucket): insertion O(n), lookup O(n), deletion O(n). With a good hash function and load factor management (resizing), worst-case scenarios are extremely rare. Java 8+ converts long chains to balanced trees (O(log n) worst case per bucket). Resizing the table itself is O(n) but is amortized across insertions."
+    topic: "time-complexity"
+    related: ["hash-maps", "trees-bst"]
+
+  - question: "How does the time complexity of tree operations depend on balance?"
+    answer: "In a balanced BST (AVL, red-black), the height is O(log n), making search, insert, and delete all O(log n). In an unbalanced BST, the worst case is a linear chain with height O(n), degrading all operations to O(n). Self-balancing trees guarantee O(log n) by performing rotations after modifications. This is why self-balancing trees are used in standard library implementations rather than plain BSTs."
+    topic: "time-complexity"
+    related: ["trees-bst", "trees-advanced"]
+
+  - question: "What is the time complexity of BFS and DFS on a graph?"
+    answer: "Both BFS and DFS visit every vertex and examine every edge exactly once (in a directed graph) or twice (in an undirected graph), giving O(V + E) time complexity for adjacency list representation. For adjacency matrix representation, checking all possible neighbors for each vertex takes O(V^2) regardless of actual edges. The choice between BFS and DFS does not affect time complexity but affects the order of exploration and space usage."
+    topic: "time-complexity"
+    related: ["graphs-traversal", "space-complexity", "graphs-representation"]
+
+  - question: "Why is O(n log n) considered efficient for sorting?"
+    answer: "O(n log n) is the theoretical lower bound for comparison-based sorting, proven by the decision tree argument. Since sorting requires at least this much work, algorithms achieving O(n log n) are asymptotically optimal. In practice, log n grows very slowly (log2 of 1 billion is about 30), so n log n is close to linear. Non-comparison sorts like counting sort can beat this bound under specific conditions, but require constraints on input type."
+    topic: "time-complexity"
+    related: ["sorting-comparison", "sorting-non-comparison"]
+
+  - question: "How do you recognize O(2^n) and O(n!) complexities in algorithms?"
+    answer: "O(2^n) typically arises when an algorithm makes two recursive calls per element, such as generating all subsets or naive recursive Fibonacci without memoization. O(n!) arises when generating all permutations or solving brute-force TSP. Both are exponential and impractical for large inputs: 2^30 is about 10^9 (borderline) and 20! exceeds 2*10^18. Recognizing these patterns helps identify when DP or pruning is needed to reduce complexity."
+    topic: "time-complexity"
+    related: ["recursion-backtracking", "dynamic-programming-intro"]
+
+  # Space Complexity
+  - question: "What is space complexity and how is it measured?"
+    answer: "Space complexity measures the total memory an algorithm uses as a function of input size, including both auxiliary space (extra memory beyond the input) and input space. Auxiliary space is often more informative: merge sort uses O(n) auxiliary space while heapsort uses O(1). Space complexity includes memory for data structures, recursion stack depth, and any temporary storage. When analyzing recursive algorithms, include the O(d) stack frames where d is the maximum recursion depth."
+    topic: "space-complexity"
+    related: ["time-complexity", "recursion-backtracking"]
+
+  - question: "What is the space complexity of common sorting algorithms?"
+    answer: "Merge sort uses O(n) auxiliary space for the temporary merge array. Quicksort uses O(log n) average-case space for the recursion stack (O(n) worst case without tail-call optimization). Heapsort uses O(1) auxiliary space since it sorts in-place. Counting sort uses O(n + k) space for the output array and count array. Insertion sort and selection sort use O(1) auxiliary space. These space differences often drive the choice between sorting algorithms."
+    topic: "space-complexity"
+    related: ["sorting-comparison", "sorting-non-comparison", "stacks"]
+
+  - question: "How does the recursion stack contribute to space complexity?"
+    answer: "Each recursive call adds a stack frame containing local variables, parameters, and the return address. The maximum recursion depth determines the stack space: O(n) for linear recursion like linked list traversal, O(log n) for balanced divide-and-conquer like merge sort, and O(n) for unbalanced recursion. Stack overflow occurs when depth exceeds the system limit (typically ~10,000 frames). Converting recursion to iteration with an explicit stack can help manage memory."
+    topic: "space-complexity"
+    related: ["recursion-backtracking", "stacks", "linked-lists"]
+
+  - question: "What does in-place mean for an algorithm?"
+    answer: "An in-place algorithm uses O(1) auxiliary space (or O(log n) for stack-based operations), modifying the input data structure directly rather than creating a proportional copy. Quicksort and heapsort are in-place sorting algorithms, while merge sort typically is not. In-place algorithms save memory but may sacrifice stability or simplicity. Note that 'in-place' refers to auxiliary space only; the input itself still occupies O(n) space."
+    topic: "space-complexity"
+    related: ["sorting-comparison", "arrays"]
+
+  - question: "How do you optimize space complexity in dynamic programming?"
+    answer: "When a DP recurrence depends only on the previous row (or a constant number of previous states), you can reduce space from O(n*m) to O(m) by keeping only the current and previous rows. For the 0/1 knapsack, iterating capacity in reverse allows using a single 1D array. For Fibonacci, only two variables are needed instead of an array. These optimizations trade re-computability for space but do not affect time complexity."
+    topic: "space-complexity"
+    related: ["dynamic-programming-intro", "dynamic-programming-patterns"]
+
+  - question: "What is the space-time tradeoff?"
+    answer: "Many algorithms can trade space for time or vice versa. Hash maps use O(n) space to achieve O(1) lookups instead of O(n) linear search. Prefix sum arrays use O(n) space to answer range queries in O(1) instead of O(n). Caching/memoization uses O(n) space to avoid recomputing subproblems. Conversely, in-place algorithms save space at the cost of more complex logic or slower performance. The optimal tradeoff depends on the problem's constraints."
+    topic: "space-complexity"
+    related: ["time-complexity", "hash-maps", "dynamic-programming-intro"]
+
+  - question: "What is the space complexity of BFS vs DFS?"
+    answer: "BFS stores all vertices at the current frontier level in a queue, requiring O(V) space in the worst case (e.g., a star graph or a wide tree). DFS uses stack space proportional to the maximum depth, which is O(V) in the worst case but O(log V) for balanced trees. For trees, DFS typically uses less memory (O(height)) than BFS (O(width)), and the widest level can be up to V/2 in a complete binary tree."
+    topic: "space-complexity"
+    related: ["graphs-traversal", "queues", "stacks"]
+
+  - question: "How does tail recursion optimization affect space complexity?"
+    answer: "Tail recursion occurs when the recursive call is the last operation in a function, allowing the compiler to reuse the current stack frame instead of creating a new one. This converts O(n) stack space to O(1). However, many languages (including Java and Python) do not implement tail call optimization. In such languages, manually converting tail-recursive functions to iterative loops achieves the same space savings."
+    topic: "space-complexity"
+    related: ["recursion-backtracking", "time-complexity"]
+
+  # ============================================================
+  # COMPARISON / TRADEOFF QUESTIONS (33 entries)
+  # ============================================================
+
+  - question: "When should you use an array vs a linked list?"
+    answer: "Use arrays when you need fast random access (O(1) by index), cache-friendly iteration, or a fixed/known size. Use linked lists when you need frequent insertions/deletions at arbitrary positions without shifting elements, or when the size is highly dynamic. In practice, arrays and dynamic arrays are preferred in most cases because CPU cache locality makes sequential access much faster, and the O(n) shift cost is offset by hardware-level optimizations."
+    topic: "arrays"
+    related: ["linked-lists", "time-complexity"]
+
+  - question: "When should you use a hash map vs a BST?"
+    answer: "Hash maps provide O(1) average-case operations and are ideal for unordered key lookups, counting, and grouping. BSTs (typically balanced) provide O(log n) operations but maintain keys in sorted order, supporting range queries, in-order traversal, and finding min/max efficiently. Use a BST when you need ordered operations; use a hash map when you only need fast lookup and insertion without ordering requirements."
+    topic: "hash-maps"
+    related: ["trees-bst", "time-complexity"]
+
+  - question: "When should you use a stack vs a queue?"
+    answer: "Use a stack (LIFO) when you need to process the most recently added item first, such as function call management, undo operations, expression evaluation, or DFS traversal. Use a queue (FIFO) when you need to process items in the order they arrive, such as BFS traversal, task scheduling, or buffering requests. The choice directly reflects whether the problem requires depth-first or breadth-first processing order."
+    topic: "stacks"
+    related: ["queues", "graphs-traversal"]
+
+  - question: "How do you choose between merge sort and quicksort?"
+    answer: "Quicksort is generally faster in practice due to better cache performance and smaller constant factors, sorting in-place with O(log n) expected auxiliary space. Merge sort guarantees O(n log n) worst-case time and is stable, making it preferred for linked lists (where cache locality does not matter) and when stability is required. For data that does not fit in memory, merge sort's sequential access pattern is ideal for external sorting."
+    topic: "sorting-comparison"
+    related: ["time-complexity", "space-complexity", "linked-lists"]
+
+  - question: "What are the tradeoffs between DFS and BFS for graph traversal?"
+    answer: "BFS guarantees shortest paths in unweighted graphs and explores level by level, but requires O(V) space for the queue (proportional to the graph's width). DFS uses space proportional to depth and is simpler to implement recursively, but does not guarantee shortest paths. Use BFS for shortest path, nearest neighbor, and level-order problems. Use DFS for cycle detection, topological sorting, path existence, and problems requiring exhaustive exploration."
+    topic: "graphs-traversal"
+    related: ["pattern-bfs-shortest-path", "pattern-dfs-connected-components", "space-complexity"]
+
+  - question: "When should you use Dijkstra's vs Bellman-Ford?"
+    answer: "Use Dijkstra's when all edge weights are non-negative, as it is faster at O((V+E) log V) with a binary heap. Use Bellman-Ford when negative edge weights exist (Dijkstra produces incorrect results with negative weights) or when you need to detect negative cycles. For dense graphs with non-negative weights, Dijkstra with a Fibonacci heap achieves O(V^2 + E). If the graph is a DAG, topological sort with relaxation is even faster at O(V + E)."
+    topic: "graph-shortest-path"
+    related: ["heaps", "graph-topological-sort"]
+
+  - question: "When should you use greedy vs dynamic programming?"
+    answer: "Use greedy when the problem has the greedy choice property, meaning local optimal choices lead to a global optimum (e.g., activity selection, Huffman coding). Use DP when locally optimal choices do not guarantee a global optimum and you need to explore all subproblems (e.g., 0/1 knapsack, edit distance). Greedy is simpler and faster but correct only for specific problem structures. When in doubt, DP is the safer choice; you can then check if a greedy solution exists."
+    topic: "greedy"
+    related: ["dynamic-programming-intro", "problem-solving-approach"]
+
+  - question: "How do adjacency matrix and adjacency list compare for graph representation?"
+    answer: "An adjacency matrix uses O(V^2) space and offers O(1) edge lookup, but wastes space for sparse graphs and makes neighbor iteration O(V). An adjacency list uses O(V + E) space and provides efficient neighbor iteration, making it ideal for sparse graphs and most graph algorithms. For dense graphs (E close to V^2), the matrix is space-comparable and simpler to implement. Matrix is also better for algorithms like Floyd-Warshall that access all vertex pairs."
+    topic: "graphs-representation"
+    related: ["space-complexity", "graph-shortest-path"]
+
+  - question: "When should you use a heap vs a sorted array for priority operations?"
+    answer: "A heap provides O(log n) insertion and extraction but O(n) search, while a sorted array provides O(1) min/max access but O(n) insertion (shifting elements). Use a heap when insertions and extractions are frequent and interspersed (like in Dijkstra's algorithm). Use a sorted array when you insert all elements first and then only extract, or when you need random access to the k-th element."
+    topic: "heaps"
+    related: ["arrays", "sorting-comparison", "time-complexity"]
+
+  - question: "How do you choose between a trie and a hash map for string problems?"
+    answer: "Use a trie when the problem involves prefix operations (autocomplete, prefix matching, longest common prefix), lexicographic ordering, or when many strings share common prefixes (tries share storage for common prefixes). Use a hash map when you only need exact match lookups without prefix operations, as it is more space-efficient for random strings. Tries use more memory per entry due to child pointers but provide structural advantages for prefix-based queries."
+    topic: "tries"
+    related: ["hash-maps", "strings"]
+
+  - question: "When should you use union-find vs DFS for connected components?"
+    answer: "DFS computes connected components in O(V + E) time and can provide component labels in one pass, making it ideal for static graphs. Union-find is better for dynamic graphs where edges are added incrementally and you need to query connectivity on-the-fly, as each union and find operation is nearly O(1) amortized. Union-find also handles the offline problem of processing edges and checking connectivity without rebuilding the graph."
+    topic: "disjoint-set"
+    related: ["pattern-dfs-connected-components", "graphs-representation"]
+
+  - question: "What are the tradeoffs between iterative and recursive approaches?"
+    answer: "Recursive solutions are often more intuitive for problems with recursive structure (trees, divide-and-conquer, backtracking) but use O(d) stack space and risk stack overflow for deep recursion. Iterative solutions avoid stack overflow, use explicit control flow, and can be more efficient (no function call overhead), but are often harder to write for naturally recursive problems. Every recursive algorithm can be converted to iterative using an explicit stack."
+    topic: "recursion-backtracking"
+    related: ["stacks", "space-complexity"]
+
+  - question: "When should you use a deque (double-ended queue) vs a regular queue?"
+    answer: "A regular queue supports FIFO operations (enqueue at rear, dequeue at front). A deque allows O(1) insertion and removal at both ends, making it suitable for sliding window maximum/minimum problems (monotonic deque), palindrome checking, and work-stealing schedulers. If you only need one-ended insertion, a simple queue suffices and has less overhead."
+    topic: "queues"
+    related: ["stacks", "sliding-window", "pattern-stack-monotonic"]
+
+  - question: "How does a binary search tree compare to a hash set for membership testing?"
+    answer: "A hash set provides O(1) average-case membership testing with O(n) space, while a BST provides O(log n) testing if balanced. Hash sets are faster for pure membership queries, but BSTs maintain sorted order, supporting in-order iteration, range queries, and finding the floor/ceiling of a value. Use a hash set for fast unordered lookups; use a BST (typically a balanced one like TreeSet) when ordering matters."
+    topic: "trees-bst"
+    related: ["hash-maps", "binary-search"]
+
+  - question: "When should you use a segment tree vs a binary indexed tree (Fenwick tree)?"
+    answer: "A Fenwick tree supports point updates and prefix queries (thus range sum queries) in O(log n) with a simpler implementation and smaller constant factors than a segment tree. A segment tree is more versatile, supporting arbitrary range queries (min, max, gcd), range updates with lazy propagation, and non-invertible operations. Use a Fenwick tree for prefix-sum-like queries and a segment tree for more complex range operations."
+    topic: "trees-advanced"
+    related: ["pattern-prefix-sum", "arrays"]
+
+  - question: "How do top-down (memoized) and bottom-up (tabulated) DP compare?"
+    answer: "Top-down DP is easier to write (add caching to the recursive solution) and computes only necessary subproblems, but has recursion overhead and stack limits. Bottom-up DP eliminates recursion, enables space optimization (keeping only needed rows), and avoids stack overflow, but requires understanding the subproblem ordering. For most interview problems, either approach is fine; bottom-up is generally preferred in production for its predictable memory usage."
+    topic: "dynamic-programming-intro"
+    related: ["recursion-backtracking", "space-complexity"]
+
+  - question: "When should you use counting sort vs comparison sort?"
+    answer: "Counting sort runs in O(n + k) time but requires knowing the range k of input values and uses O(k) extra space, making it impractical when k is much larger than n. It beats comparison sorts (which have an O(n log n) lower bound) when k = O(n). Use counting sort for small integer keys (like ages, grades, or ASCII characters); use comparison-based sorts for general-purpose sorting with arbitrary keys or large value ranges."
+    topic: "sorting-non-comparison"
+    related: ["sorting-comparison", "time-complexity", "space-complexity"]
+
+  - question: "What are the tradeoffs between AVL trees and red-black trees?"
+    answer: "AVL trees are more strictly balanced (height difference <= 1), giving faster lookups but requiring more rotations during insertions and deletions. Red-black trees allow slightly more imbalance (path lengths within a 2:1 ratio), resulting in fewer rotations on modification but marginally slower searches. In practice, red-black trees are preferred for general-purpose implementations (Java TreeMap, C++ std::map) because modifications are more common than pure lookups."
+    topic: "trees-advanced"
+    related: ["trees-bst", "time-complexity"]
+
+  - question: "How do you decide between O(n) space and O(1) space solutions?"
+    answer: "When memory is abundant and the time improvement is significant, O(n) space solutions are preferred for their simplicity and speed (e.g., hash maps for two-sum). When working with embedded systems, very large inputs, or when the problem explicitly constrains space, O(1) solutions are necessary even if they increase code complexity or slightly worsen time. In interviews, start with the clearer O(n) solution and optimize space if asked."
+    topic: "space-complexity"
+    related: ["time-complexity", "problem-solving-approach"]
+
+  - question: "When should you use a min-heap vs a max-heap?"
+    answer: "Use a min-heap when you need quick access to the smallest element, such as in Dijkstra's algorithm or finding the k largest elements (maintain a min-heap of size k). Use a max-heap when you need the largest element, such as in heapsort or finding the k smallest elements. Many languages only provide a min-heap; a max-heap can be simulated by negating values or using a custom comparator."
+    topic: "heaps"
+    related: ["queues", "graph-shortest-path", "sorting-comparison"]
+
+  - question: "How do sliding window and two-pointer techniques differ?"
+    answer: "Two-pointer is the broader technique using two indices to traverse a data structure, while sliding window is a specific two-pointer pattern where both pointers move in the same direction maintaining a contiguous subarray/substring. Two pointers moving from opposite ends (like in pair-sum on sorted arrays) is not a sliding window. Sliding window problems typically involve optimizing a contiguous range, while general two-pointer problems may involve non-contiguous elements."
+    topic: "sliding-window"
+    related: ["two-pointers", "arrays", "strings"]
+
+  - question: "When is BFS better than DFS for tree traversal?"
+    answer: "BFS (level-order) is better when you need to process nodes level by level, find the minimum depth, or solve problems involving level-specific operations like zigzag traversal or connecting nodes at the same level. DFS is better for problems requiring path exploration from root to leaf (path sum, diameter), checking subtree properties, or when the tree is very wide (DFS uses less memory). For serialization and deserialization, both work but BFS often produces more compact representations."
+    topic: "trees-binary"
+    related: ["graphs-traversal", "queues", "recursion-backtracking"]
+
+  - question: "How do Kruskal's and Prim's MST algorithms compare in practice?"
+    answer: "Kruskal's is better for sparse graphs since it operates on sorted edges and uses union-find, running in O(E log E). Prim's is better for dense graphs with a Fibonacci heap, running in O(E + V log V). For simple implementations, Kruskal's is easier to code with a sort and union-find. If the graph is represented as an adjacency list and is sparse, Kruskal's is typically preferred. Both always produce an MST with the same total weight, though potentially different edges."
+    topic: "graph-mst"
+    related: ["sorting-comparison", "disjoint-set", "heaps"]
+
+  # ============================================================
+  # "WHEN TO USE" / PRACTICAL QUESTIONS (24 entries)
+  # ============================================================
+
+  - question: "How do you identify that a problem requires a hash map?"
+    answer: "Use a hash map when you need to count frequencies, check for duplicates, group elements, or look up complements (like in two-sum). Key indicators are needing O(1) lookups, tracking seen elements, or mapping relationships between values. If the problem asks about pairs, subsets with a target property, or counting occurrences, a hash map is likely part of the solution. Problems mentioning 'constant time lookup' or 'without sorting' also hint at hash maps."
+    topic: "problem-solving-approach"
+    related: ["hash-maps", "pattern-frequency-counting"]
+
+  - question: "How do you identify that a problem requires dynamic programming?"
+    answer: "DP is indicated when the problem asks for an optimal value (minimum, maximum, count of ways), has overlapping subproblems (the same subproblem is solved multiple times), and exhibits optimal substructure (the optimal solution contains optimal solutions to subproblems). Common patterns include problems solvable by recurrence relations where brute force would be exponential. If you can write a recursive solution with repeated states, it is likely a DP problem."
+    topic: "problem-solving-approach"
+    related: ["dynamic-programming-intro", "recursion-backtracking"]
+
+  - question: "How do you identify that a problem can use a sliding window?"
+    answer: "Look for problems involving contiguous subarrays or substrings that ask for the minimum/maximum length or value satisfying a constraint. Key phrases include 'longest substring with at most k distinct characters,' 'minimum window containing all characters,' or 'maximum sum subarray of size k.' The constraint should be monotonic: expanding the window can only make it harder or easier to satisfy, and shrinking reverses the effect."
+    topic: "problem-solving-approach"
+    related: ["sliding-window", "two-pointers", "strings"]
+
+  - question: "How do you recognize when to use binary search?"
+    answer: "Binary search applies whenever the search space is monotonically ordered: sorted arrays, answer spaces where feasibility transitions from true to false (or vice versa), or any setting where you can eliminate half the candidates based on a condition. Beyond explicit sorted array searches, binary search can find boundaries (first/last occurrence), optimize answers (binary search on answer), and search in rotated sorted arrays. The key requirement is a decidable predicate that partitions the space."
+    topic: "problem-solving-approach"
+    related: ["binary-search", "pattern-binary-search-answer"]
+
+  - question: "When should you use a stack in algorithm problems?"
+    answer: "Use a stack when the problem involves matching or nesting (parentheses validation, HTML tags), processing in reverse order (reverse a sequence, undo operations), or maintaining a monotonic relationship (next greater element, histogram areas). DFS traversal can use an explicit stack instead of recursion. If a problem requires processing elements where the most recent unresolved element matters most, a stack is the right choice."
+    topic: "problem-solving-approach"
+    related: ["stacks", "pattern-stack-monotonic", "recursion-backtracking"]
+
+  - question: "How do you decide which graph algorithm to use?"
+    answer: "For shortest path in unweighted graphs, use BFS. For shortest path with non-negative weights, use Dijkstra's. For negative weights, use Bellman-Ford. For all-pairs shortest paths, use Floyd-Warshall. For minimum spanning tree, use Kruskal's (sparse) or Prim's (dense). For topological ordering, use Kahn's BFS or DFS. For connected components, use DFS/BFS or union-find. For cycle detection, use DFS with coloring (directed) or union-find (undirected)."
+    topic: "problem-solving-approach"
+    related: ["graphs-traversal", "graph-shortest-path", "graph-mst", "graph-topological-sort"]
+
+  - question: "How do you identify when to use a greedy approach?"
+    answer: "Greedy algorithms work when making the locally optimal choice at each step leads to the globally optimal solution. Look for problems involving scheduling, interval selection, or optimization where sorting by one criterion and greedily choosing gives the best result. Test by checking if a greedy choice never needs to be revised. If a counterexample shows greedy fails, switch to DP. Common greedy problems include activity selection, Huffman coding, fractional knapsack, and minimum platforms."
+    topic: "problem-solving-approach"
+    related: ["greedy", "dynamic-programming-intro", "sorting-comparison"]
+
+  - question: "When should you use a trie instead of other string data structures?"
+    answer: "Use a trie when the problem involves prefix matching (autocomplete, search suggestions), dictionary word lookups with shared prefixes, counting words with a given prefix, or longest common prefix queries. If the problem only requires exact string matching, a hash set is simpler and more space-efficient. If the problem requires fuzzy matching or edit distance, a trie can help but may need augmentation."
+    topic: "problem-solving-approach"
+    related: ["tries", "hash-maps", "strings"]
+
+  - question: "How do you choose between a tree and a hash table for a lookup table?"
+    answer: "Use a hash table (hash map/set) when you need the fastest possible lookups and insertions and do not care about ordering. Use a balanced BST (TreeMap/TreeSet) when you need sorted keys, range queries, or ordered iteration. The hash table is almost always faster (O(1) vs O(log n)) but the tree provides ordering guarantees. For concurrent access, lock-free hash maps or concurrent skip lists may be appropriate."
+    topic: "problem-solving-approach"
+    related: ["hash-maps", "trees-bst", "time-complexity"]
+
+  - question: "How do you identify problems suitable for the two-pointer technique?"
+    answer: "Two-pointer works on sorted arrays or sequences where you need to find pairs satisfying a condition (pair sum, three sum), remove duplicates in-place, partition elements (Dutch national flag), or merge sorted arrays. The key insight is that pointer movement eliminates a portion of the search space based on a monotonic condition. If the problem requires checking all pairs (O(n^2)) and the data is or can be sorted, two pointers likely reduces it to O(n)."
+    topic: "problem-solving-approach"
+    related: ["two-pointers", "arrays", "sorting-comparison"]
+
+  - question: "When should you use backtracking?"
+    answer: "Use backtracking when the problem requires generating all valid configurations (permutations, combinations, subsets, n-queens, sudoku solving) or finding any valid configuration in a constrained search space. Backtracking is appropriate when constraints allow early pruning of invalid branches, reducing the effective search space below the brute-force bound. If the problem has overlapping subproblems, consider converting the backtracking solution to DP."
+    topic: "problem-solving-approach"
+    related: ["recursion-backtracking", "dynamic-programming-intro"]
+
+  - question: "How do you know when a problem requires bit manipulation?"
+    answer: "Bit manipulation is useful when the problem involves power-of-two patterns, subsets (each subset can be represented as a bitmask), toggling states, finding unique elements among duplicates (XOR), or when extreme space efficiency is needed. Problems asking to solve something without arithmetic operators, find the single number, or work with binary representations directly suggest bit manipulation. Bitmask DP uses integers as compact set representations."
+    topic: "problem-solving-approach"
+    related: ["bit-manipulation", "dynamic-programming-patterns"]
+
+  - question: "When is the prefix sum technique the right approach?"
+    answer: "Use prefix sums when you need to answer multiple range sum queries on a static array, find subarrays with a given sum, or compute cumulative statistics efficiently. The technique is ideal when the array does not change between queries (static); for dynamic arrays with updates, a Fenwick tree or segment tree is more appropriate. Prefix sums also extend to 2D grids for submatrix sum queries and can be combined with hash maps for subarray sum counting."
+    topic: "problem-solving-approach"
+    related: ["pattern-prefix-sum", "arrays", "hash-maps"]
+
+  - question: "How do you identify when union-find is the right data structure?"
+    answer: "Use union-find when the problem involves grouping elements into sets, checking if elements belong to the same group, or merging groups incrementally. Classic indicators include problems mentioning connected components in dynamic graphs, earliest time events become connected, redundant connections, or whether adding an edge creates a cycle. Kruskal's MST algorithm and accounts merge problems are canonical union-find applications."
+    topic: "problem-solving-approach"
+    related: ["disjoint-set", "graphs-representation", "graph-mst"]
+
+  - question: "How do you approach a problem you have never seen before?"
+    answer: "Start by understanding the problem constraints (input size hints at acceptable complexity). Identify the core operation (search, sort, optimize, count, generate). Check if the problem has recursive structure (DP, divide-and-conquer), a greedy property, or can be modeled as a graph. Try small examples by hand to spot patterns. Consider which data structures enable efficient operations for what is needed. Begin with a brute-force solution, then optimize using the identified patterns and constraints."
+    topic: "problem-solving-approach"
+    related: ["time-complexity", "dynamic-programming-intro", "greedy"]
+
+  - question: "How do input constraints help you choose an algorithm?"
+    answer: "Input size directly constrains acceptable complexity: n <= 10 allows O(n!), n <= 20 allows O(2^n), n <= 500 allows O(n^3), n <= 10^4 allows O(n^2), n <= 10^6 allows O(n log n), and n <= 10^8 allows O(n). If n is 10^5 and the problem requires searching, O(n^2) brute force will time out but O(n log n) with sorting and binary search will work. Always compute the total operations and check they stay under ~10^8 per second as a rough guideline."
+    topic: "problem-solving-approach"
+    related: ["time-complexity", "problem-solving-approach"]
+
+  - question: "When should you use a monotonic deque instead of a monotonic stack?"
+    answer: "A monotonic deque is used in sliding window maximum/minimum problems where you need to efficiently track the extremum within a fixed-size window as it slides across the array. Unlike a monotonic stack which only removes from one end, a deque removes from both ends: expired elements from the front and smaller/larger elements from the back when a new element enters. This gives O(n) time for the entire array, with each element added and removed at most once."
+    topic: "problem-solving-approach"
+    related: ["pattern-stack-monotonic", "sliding-window", "queues"]
+
+  - question: "How do you identify when a problem is a graph problem in disguise?"
+    answer: "Many problems are graph problems without being explicitly stated as such. Problems involving states and transitions (word ladder, open the lock), grids with movement, dependencies or prerequisites, network connectivity, or transformation sequences can be modeled as graphs. If the problem asks for shortest transformation, minimum steps, or reachability between states, model each state as a node and each valid transition as an edge, then apply BFS or DFS."
+    topic: "problem-solving-approach"
+    related: ["graphs-traversal", "pattern-bfs-shortest-path", "pattern-dfs-connected-components"]
+
+  - question: "When should you use a heap to solve a problem?"
+    answer: "Use a heap when you repeatedly need the smallest or largest element from a dynamically changing collection. Common applications include the k-th largest/smallest element (maintain a heap of size k), merge k sorted lists (min-heap of list heads), median maintenance (two heaps), and any algorithm requiring a priority queue (Dijkstra, Prim). If you only need the final sorted order without intermediate access, sorting is simpler than heap operations."
+    topic: "problem-solving-approach"
+    related: ["heaps", "queues", "sorting-comparison"]
+
+  # ============================================================
+  # ADDITIONAL ENTRIES TO REACH ~200
+  # ============================================================
+
+  - question: "How does binary search work on a rotated sorted array?"
+    answer: "In a rotated sorted array like [4,5,6,7,0,1,2], one half is always sorted. At each step, check which half is sorted by comparing arr[low] with arr[mid]. If the target is within the sorted half's range, search there; otherwise search the other half. This maintains O(log n) time. The key insight is that even after rotation, at least one half around any midpoint must be sorted."
+    topic: "binary-search"
+    related: ["arrays", "pattern-binary-search-answer"]
+
+  - question: "What is the lower bound and upper bound in binary search?"
+    answer: "Lower bound finds the first position where arr[i] >= target, and upper bound finds the first position where arr[i] > target. These variants handle duplicates in sorted arrays. Lower bound uses the condition arr[mid] < target to move left pointer, while upper bound uses arr[mid] <= target. The difference between upper and lower bound gives the count of occurrences of the target."
+    topic: "binary-search"
+    related: ["arrays", "sorting-comparison"]
+
+  - question: "How do you implement two pointers on a sorted array for pair sum?"
+    answer: "Place one pointer at the start and another at the end of the sorted array. If their sum equals the target, you found a pair. If the sum is too small, move the left pointer right to increase it. If too large, move the right pointer left to decrease it. This works because sorted order guarantees moving left increases and moving right decreases the sum. Time is O(n), space is O(1), compared to O(n) space with a hash set."
+    topic: "two-pointers"
+    related: ["arrays", "hash-maps"]
+
+  - question: "What is the difference between two pointers and sliding window?"
+    answer: "Two pointers is a general technique where two indices move through data based on conditions — they can move toward each other (pair sum), in the same direction (fast-slow), or independently. Sliding window is a specific form of two pointers where both move in the same direction maintaining a contiguous subarray/substring. The window expands by moving the right pointer and shrinks by moving the left pointer. All sliding window problems use two pointers, but not all two pointer problems are sliding windows."
+    topic: "two-pointers"
+    related: ["sliding-window", "arrays", "strings"]
+
+  - question: "How do you find all anagrams of a pattern in a string?"
+    answer: "Use a fixed-size sliding window of length equal to the pattern. Maintain a frequency count of characters in the current window and compare it with the pattern's frequency count. When the window slides, add the new character and remove the leftmost character from the count. If the counts match, the window is an anagram. This runs in O(n) time where n is the string length, using O(1) space since the alphabet size is fixed."
+    topic: "strings"
+    related: ["sliding-window", "hash-maps", "pattern-frequency-counting"]
+
+  - question: "How do you check if a string is a valid palindrome?"
+    answer: "Use two pointers starting from both ends of the string, moving inward. Compare characters at each pointer — if they match, continue; if they don't, the string is not a palindrome. Skip non-alphanumeric characters for the 'valid palindrome' variant. Time is O(n), space is O(1). For palindrome substrings, expand from center technique works in O(n^2) time. Manacher's algorithm solves longest palindromic substring in O(n)."
+    topic: "strings"
+    related: ["two-pointers", "arrays"]
+
+  - question: "What is the difference between an AVL tree and a Red-Black tree?"
+    answer: "Both are self-balancing BSTs but differ in balancing strictness. AVL trees maintain a height difference of at most 1 between subtrees, giving O(log n) guaranteed height. Red-Black trees allow up to 2x height difference using color rules, making them slightly less balanced but with fewer rotations on insert/delete. AVL is better for read-heavy workloads (faster lookups), Red-Black is better for write-heavy workloads (fewer rebalancing operations). Java's TreeMap and C++'s std::map use Red-Black trees."
+    topic: "trees-advanced"
+    related: ["trees-bst"]
+
+  - question: "How do you reverse a linked list iteratively?"
+    answer: "Use three pointers: prev (starts null), curr (starts at head), and next. At each step: save next = curr.next, reverse the link with curr.next = prev, then advance prev = curr and curr = next. After the loop, prev points to the new head. Time is O(n), space is O(1). This is one of the most common interview questions and forms the basis for reversing sublists, palindrome checking, and reorder list problems."
+    topic: "linked-lists"
+    related: ["pattern-fast-slow-pointers"]
+
+  - question: "How do you merge two sorted linked lists?"
+    answer: "Use a dummy head node and a tail pointer. Compare the heads of both lists, attach the smaller node to tail, advance that list's pointer and the tail pointer. Repeat until one list is exhausted, then attach the remaining list. Time is O(n+m), space is O(1) for iterative. This is the building block for merge sort on linked lists and the merge K sorted lists problem (which uses a min-heap of K list heads)."
+    topic: "linked-lists"
+    related: ["sorting-comparison", "heaps"]
+
+  - question: "What is a circular queue and when is it used?"
+    answer: "A circular queue uses a fixed-size array with front and rear pointers that wrap around using modulo arithmetic. When rear reaches the end, it wraps to the beginning if space is available. This avoids the wasted space problem of a linear queue where dequeued positions can't be reused. Used in: OS task scheduling, buffering (ring buffers for I/O), network packet handling, and the BFS implementation when memory is constrained."
+    topic: "queues"
+    related: ["arrays", "pattern-bfs-shortest-path"]
+
+  - question: "How does a segment tree work?"
+    answer: "A segment tree is a binary tree where each node stores aggregate information (sum, min, max) for a range of array elements. Leaf nodes represent individual elements, and internal nodes represent the merge of their children's ranges. It supports both range queries and point updates in O(log n) time. Building the tree takes O(n). Segment trees are used for range sum queries, range minimum queries, and problems requiring both updates and queries on intervals."
+    topic: "trees-advanced"
+    related: ["arrays", "pattern-prefix-sum"]
+
+  - question: "What is a Fenwick tree and how does it differ from a segment tree?"
+    answer: "A Fenwick tree (Binary Indexed Tree) supports prefix sum queries and point updates in O(log n) time, like a segment tree, but uses only a flat array of size n instead of 4n. It uses bit manipulation — the lowest set bit determines each node's range. Fenwick trees are simpler to implement but less flexible: they handle prefix operations (sum, XOR) but can't directly answer arbitrary range min/max queries without modification. Use Fenwick for prefix sums, segment tree for general range queries."
+    topic: "trees-advanced"
+    related: ["bit-manipulation", "pattern-prefix-sum"]
+
+  - question: "How do you validate if a binary tree is a valid BST?"
+    answer: "Pass a valid range (min, max) down to each node. The root can be any value, but the left child must be less than the parent and the right child must be greater. Recursively check left subtree with (min, parent.val) and right subtree with (parent.val, max). A common mistake is only checking immediate parent-child relationship instead of the full range constraint. Alternatively, inorder traversal of a valid BST produces strictly increasing values."
+    topic: "trees-bst"
+    related: ["trees-binary", "recursion-backtracking"]
+
+  - question: "What is the difference between inorder, preorder, and postorder traversal?"
+    answer: "These are DFS traversals of a binary tree differing in when the root is processed. Inorder (left, root, right) produces sorted output for BSTs. Preorder (root, left, right) is used to serialize/copy trees — the first element is always the root. Postorder (left, right, root) is used for deletion (process children before parent) and expression evaluation. All three are O(n) time and O(h) space where h is the tree height."
+    topic: "trees-binary"
+    related: ["trees-bst", "recursion-backtracking"]
+
+  - question: "How does Kahn's algorithm for topological sort work?"
+    answer: "Kahn's algorithm uses BFS with in-degree tracking. First, compute in-degree for every node. Add all nodes with in-degree 0 to a queue. While the queue isn't empty, dequeue a node, add it to the result, and decrement in-degree of all its neighbors. If any neighbor's in-degree reaches 0, add it to the queue. If the result contains fewer nodes than the graph, a cycle exists. Time is O(V+E), used for course scheduling, build systems, and dependency resolution."
+    topic: "graph-topological-sort"
+    related: ["graphs-traversal", "queues"]
+
+  - question: "How does the Floyd-Warshall algorithm find all-pairs shortest paths?"
+    answer: "Floyd-Warshall uses dynamic programming with a 3D concept compressed to 2D. For each intermediate vertex k, check if path i→k→j is shorter than direct path i→j. The recurrence is dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]). Three nested loops over all vertices give O(V^3) time and O(V^2) space. It handles negative weights (but not negative cycles) and finds shortest paths between all pairs simultaneously."
+    topic: "graph-shortest-path"
+    related: ["dynamic-programming-intro", "graphs-representation"]
+
+  - question: "How do you detect a negative weight cycle in a graph?"
+    answer: "Run Bellman-Ford algorithm: relax all edges V-1 times (where V is vertex count). After V-1 iterations, all shortest paths are finalized. Then do one more pass over all edges — if any edge can still be relaxed (distance decreases), a negative weight cycle exists. This works because shortest paths in a graph with V vertices have at most V-1 edges; if relaxation still improves after V-1 rounds, a cycle is reducing the path infinitely."
+    topic: "graph-shortest-path"
+    related: ["graphs-traversal", "dynamic-programming-intro"]
+
+  - question: "How does the cut property prove MST correctness?"
+    answer: "The cut property states: for any cut (partition of vertices into two sets), the minimum weight edge crossing the cut must be in the MST. Both Kruskal's and Prim's algorithms implicitly use this property. Kruskal's considers edges in order of weight and adds them if they cross a cut (connect different components). Prim's grows a tree by always adding the minimum weight edge crossing the cut between the tree and the remaining vertices."
+    topic: "graph-mst"
+    related: ["disjoint-set", "greedy"]
+
+  - question: "How do you count set bits in an integer?"
+    answer: "The most efficient method uses Brian Kernighan's algorithm: repeatedly clear the lowest set bit with n = n & (n-1) and count iterations. Each operation removes exactly one set bit, so it runs in O(k) where k is the number of set bits. The expression n & (n-1) works because subtracting 1 flips all bits from the rightmost set bit onward, and AND with the original clears just that bit. Built-in functions like popcount are even faster on modern hardware."
+    topic: "bit-manipulation"
+    related: ["arrays"]
+
+  - question: "How do you use XOR to find the duplicate number in an array?"
+    answer: "If an array has numbers 1 to n with one number appearing twice, XOR all array elements together with XOR of 1 to n. Since XOR of a number with itself is 0 and XOR with 0 is the number itself, all pairs cancel out leaving only the duplicate. This uses O(1) space and O(n) time. For finding a single unique element where all others appear twice, XOR all elements — the result is the unique element. This works because XOR is commutative and associative."
+    topic: "bit-manipulation"
+    related: ["arrays", "hash-maps"]
+
+  - question: "How does the greedy approach solve the activity selection problem?"
+    answer: "Sort activities by finish time. Select the first activity, then for each subsequent activity, select it only if its start time is >= the finish time of the last selected activity. This greedy choice is optimal because choosing the activity that finishes earliest leaves maximum room for future activities. Time is O(n log n) for sorting. This is the foundational greedy problem and extends to interval scheduling, meeting rooms, and job scheduling."
+    topic: "greedy"
+    related: ["pattern-merge-intervals", "sorting-comparison"]
+
+  - question: "When does greedy fail and you need dynamic programming instead?"
+    answer: "Greedy fails when the locally optimal choice doesn't lead to the globally optimal solution. Classic example: coin change with denominations [1, 3, 4] and target 6. Greedy picks 4+1+1=3 coins, but optimal is 3+3=2 coins. Greedy works when the problem has the greedy choice property (local optimum leads to global optimum) and optimal substructure. When you're unsure, try constructing a counterexample. If you find one, use DP instead."
+    topic: "greedy"
+    related: ["dynamic-programming-intro", "dynamic-programming-patterns"]
+
+  - question: "What is the 0/1 knapsack problem and how is it solved with DP?"
+    answer: "Given items with weights and values and a capacity limit, maximize total value without exceeding capacity. Each item is either taken or not (0/1). The DP state is dp[i][w] = max value using first i items with capacity w. Recurrence: dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight[i]] + value[i]). Time is O(n*W), space can be optimized to O(W) using a single row. This is the template for many DP problems: subset sum, partition equal subset, coin change."
+    topic: "dynamic-programming-patterns"
+    related: ["dynamic-programming-intro", "recursion-backtracking"]
+
+  - question: "How do you solve the longest common subsequence problem?"
+    answer: "Use a 2D DP table where dp[i][j] represents the LCS length of the first i characters of string A and first j characters of string B. If A[i-1] == B[j-1], dp[i][j] = dp[i-1][j-1] + 1. Otherwise, dp[i][j] = max(dp[i-1][j], dp[i][j-1]). Time and space are O(m*n). To reconstruct the actual subsequence, backtrack from dp[m][n]. Space can be optimized to O(min(m,n)) if only the length is needed."
+    topic: "dynamic-programming-patterns"
+    related: ["strings", "dynamic-programming-intro"]
+
+  - question: "What is the edit distance problem and its DP solution?"
+    answer: "Edit distance (Levenshtein distance) is the minimum number of insert, delete, or replace operations to transform one string into another. dp[i][j] represents the edit distance between the first i chars of word1 and first j chars of word2. If chars match, dp[i][j] = dp[i-1][j-1]. Otherwise, dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) for delete, insert, and replace respectively. Time and space are O(m*n)."
+    topic: "dynamic-programming-patterns"
+    related: ["strings", "dynamic-programming-intro"]
+
+  - question: "How do you solve the coin change problem with DP?"
+    answer: "Given coin denominations and a target amount, find the minimum number of coins needed. dp[i] represents the minimum coins needed for amount i. Initialize dp[0]=0 and all others to infinity. For each amount from 1 to target, try each coin: dp[amount] = min(dp[amount], dp[amount-coin]+1) if amount >= coin. Time is O(amount * num_coins), space is O(amount). If dp[target] is still infinity, the amount can't be made. For counting ways, use dp[amount] += dp[amount-coin]."
+    topic: "dynamic-programming-patterns"
+    related: ["greedy", "dynamic-programming-intro"]
+
+  - question: "How does the sliding window technique find the longest substring without repeating characters?"
+    answer: "Maintain a window [left, right] and a hash set of characters in the current window. Expand right: if the new character isn't in the set, add it and update the max length. If it is, shrink from left by removing characters from the set until the duplicate is removed. Each character is added and removed at most once, so time is O(n). This is the classic variable-size sliding window: expand until invalid, shrink until valid again."
+    topic: "sliding-window"
+    related: ["strings", "hash-maps", "two-pointers"]
+
+  - question: "How do you solve the minimum window substring problem?"
+    answer: "Use a variable sliding window. Maintain a frequency map of the target characters and a counter for how many are satisfied. Expand right to include more characters, decrementing needs. When all characters are covered (counter matches), try shrinking from left to find the minimum valid window, incrementing needs back. Track the smallest valid window found. Time is O(n) since each pointer traverses the string once. This combines sliding window with frequency counting."
+    topic: "sliding-window"
+    related: ["strings", "hash-maps", "pattern-frequency-counting"]
+
+  - question: "What are the different types of recursion?"
+    answer: "Head recursion processes after the recursive call (standard). Tail recursion processes before the call, with the recursive call as the last operation — compilers can optimize this to iteration (tail call optimization). Tree recursion makes multiple recursive calls per function (like Fibonacci), leading to exponential time without memoization. Mutual recursion involves functions calling each other. For interviews, understand tail recursion for optimization and tree recursion for recognizing DP opportunities."
+    topic: "recursion-backtracking"
+    related: ["dynamic-programming-intro", "trees-binary"]
+
+  - question: "How do you generate all subsets of a given set?"
+    answer: "Two approaches: (1) Backtracking: at each element, decide to include or exclude it. This builds a recursion tree of depth n with 2^n leaves. (2) Bit manipulation: iterate from 0 to 2^n - 1, where each number's binary representation indicates which elements to include. Both produce 2^n subsets in O(2^n * n) time. Backtracking is more flexible for adding constraints (like subset sum), while bit manipulation is more concise for simple enumeration."
+    topic: "recursion-backtracking"
+    related: ["bit-manipulation", "dynamic-programming-intro"]
+
+  - question: "What is counting sort and when does it beat comparison sorts?"
+    answer: "Counting sort counts occurrences of each value in a count array, then reconstructs the sorted output from the counts. Time is O(n+k) where k is the range of values. It beats O(n log n) comparison sorts when k is small relative to n. Constraints: works only on integers or values that can be mapped to integers, and needs O(k) extra space. Used as a subroutine in radix sort and when values are within a known small range."
+    topic: "sorting-non-comparison"
+    related: ["sorting-comparison", "arrays"]
+
+  - question: "What is radix sort and how does it achieve linear time?"
+    answer: "Radix sort processes digits one at a time, from least significant to most significant, using a stable sort (usually counting sort) at each digit. For d digits with k possible values per digit, time is O(d * (n+k)). For fixed-width integers, d and k are constants, making it effectively O(n). It's stable and works well for fixed-length strings and integers. The key requirement is that the intermediate sort must be stable, otherwise digit ordering is destroyed."
+    topic: "sorting-non-comparison"
+    related: ["sorting-comparison", "strings"]
+
+  - question: "How does a hash map handle collisions?"
+    answer: "Two main strategies: (1) Chaining: each bucket holds a linked list of entries that hash to the same index. Lookup traverses the list — O(1) average with a good hash function, O(n) worst case if all keys collide. (2) Open addressing: on collision, probe for the next empty slot using linear probing, quadratic probing, or double hashing. Open addressing has better cache performance but degrades as load factor increases. Both strategies rehash when load factor exceeds a threshold (typically 0.75)."
+    topic: "hash-maps"
+    related: ["linked-lists", "arrays"]
+
+  - question: "What is the load factor of a hash map and why does it matter?"
+    answer: "Load factor is the ratio of stored elements to table size (n/capacity). As load factor increases, collisions become more frequent, degrading O(1) operations toward O(n). Most implementations rehash when load factor exceeds 0.75 — creating a new table with double the capacity and reinserting all elements. This rehash is O(n) but happens rarely enough that amortized insert remains O(1). Lower load factor means faster lookups but more wasted memory."
+    topic: "hash-maps"
+    related: ["arrays", "time-complexity"]
+
+  - question: "How does the number of islands problem work?"
+    answer: "Given a 2D grid of 1s (land) and 0s (water), count distinct islands. For each unvisited land cell, start a DFS or BFS that marks all connected land cells as visited (flood fill). Each time you start a new traversal, increment the island count. Time is O(rows * cols) since each cell is visited once. This is the template for all grid-based connected component problems: surrounded regions, max area of island, and pacific atlantic water flow."
+    topic: "pattern-dfs-connected-components"
+    related: ["graphs-traversal", "pattern-bfs-shortest-path"]
+
+  - question: "How does BFS solve the word ladder problem?"
+    answer: "Word ladder asks for the shortest transformation sequence from a start word to an end word, changing one letter at a time, with each intermediate word in a dictionary. Model as a graph: each word is a node, edges connect words differing by one letter. BFS from the start word finds the shortest path. To efficiently find neighbors, try all 26 letter substitutions at each position rather than comparing against all dictionary words. Time is O(n * m * 26) where n is dictionary size and m is word length."
+    topic: "pattern-bfs-shortest-path"
+    related: ["graphs-traversal", "strings", "hash-maps"]
+
+  - question: "How does the daily temperatures problem use a monotonic stack?"
+    answer: "For each day, find how many days until a warmer temperature. Use a stack storing indices of days with unresolved answers. Iterate through temperatures: while the stack is non-empty and current temperature is warmer than the temperature at the stack's top index, pop it and compute the difference in indices. Push the current index. The stack maintains a decreasing sequence of temperatures. Each element is pushed and popped at most once, giving O(n) time."
+    topic: "pattern-stack-monotonic"
+    related: ["stacks", "arrays"]
+
+  - question: "How do you solve subarray sum equals K using prefix sums?"
+    answer: "Maintain a running prefix sum and a hash map counting occurrences of each prefix sum seen so far. For each position, check if (current_prefix_sum - k) exists in the map — if so, there are that many subarrays ending here with sum k. Initialize the map with {0: 1} to handle subarrays starting from index 0. Time is O(n), space is O(n). This is the standard technique for subarray sum problems and extends to subarray sum divisible by K."
+    topic: "pattern-prefix-sum"
+    related: ["hash-maps", "arrays"]
+
+  - question: "How does Floyd's cycle detection algorithm find the start of a cycle?"
+    answer: "Phase 1: slow pointer moves 1 step, fast moves 2 steps. If they meet, a cycle exists. Phase 2: reset one pointer to head, keep the other at the meeting point, and move both at speed 1. They meet at the cycle's start. The math: if the non-cycle portion is length a and they meet k steps into the cycle of length c, then fast traveled a+k+c and slow traveled a+k. Since fast goes twice as far: a+k+c = 2(a+k), so c = a+k, meaning a = c-k — both pointers reach the cycle start simultaneously."
+    topic: "pattern-fast-slow-pointers"
+    related: ["linked-lists", "graphs-traversal"]
+
+  - question: "How do you merge overlapping intervals?"
+    answer: "Sort intervals by start time. Initialize result with the first interval. For each subsequent interval, if it overlaps with the last result interval (start <= last.end), merge by extending last.end = max(last.end, current.end). Otherwise, add the current interval to result. Time is O(n log n) for sorting plus O(n) for merging. This pattern applies to meeting rooms, insert interval, and interval list intersections."
+    topic: "pattern-merge-intervals"
+    related: ["sorting-comparison", "arrays"]
+
+  - question: "What is the largest rectangle in histogram problem?"
+    answer: "Find the largest rectangular area possible in a histogram. Use a monotonic stack storing indices in increasing height order. For each bar: while the stack top has greater height, pop it — the popped bar's rectangle extends from the current stack top to the current index. The width is (current_index - stack_top - 1). Push the current index. Process remaining stack entries similarly. Time is O(n). This extends to maximal rectangle in a binary matrix by treating each row as a histogram."
+    topic: "pattern-stack-monotonic"
+    related: ["stacks", "arrays", "dynamic-programming-patterns"]
+
+  - question: "How do you solve the Koko eating bananas problem with binary search on the answer?"
+    answer: "Koko must eat all n piles of bananas within h hours at speed k bananas/hour. Binary search on k: the minimum speed is 1, maximum is max(piles). For each candidate speed, compute total hours needed (sum of ceil(pile/k) for each pile). If hours <= h, try a smaller speed (search left); otherwise try larger (search right). Time is O(n * log(max_pile)). This template applies to any minimize-the-maximum or maximize-the-minimum problem with a monotonic feasibility check."
+    topic: "pattern-binary-search-answer"
+    related: ["binary-search", "arrays"]
+
+  - question: "What is the meeting rooms II problem and how do you solve it?"
+    answer: "Find the minimum number of conference rooms needed for a set of meeting intervals. Sort meetings by start time. Use a min-heap to track end times of ongoing meetings. For each meeting, if its start time >= heap minimum (earliest ending meeting), pop that meeting (room freed). Push the current meeting's end time. The heap size at any point is the number of concurrent meetings needed. The maximum heap size is the answer. Time is O(n log n)."
+    topic: "pattern-merge-intervals"
+    related: ["heaps", "sorting-comparison", "greedy"]
+
+  - question: "How do you check if a graph is bipartite?"
+    answer: "A graph is bipartite if vertices can be colored with two colors such that no edge connects same-colored vertices. Use BFS or DFS: start coloring an unvisited vertex with color 0, then assign the opposite color to all its neighbors. If a neighbor already has the same color as the current vertex, the graph is not bipartite. Process all connected components. Time is O(V+E). Bipartite graphs are equivalent to graphs with no odd-length cycles."
+    topic: "pattern-dfs-connected-components"
+    related: ["graphs-traversal", "pattern-bfs-shortest-path"]
+
+  - question: "How do you apply binary search to find the kth smallest element in a sorted matrix?"
+    answer: "In a matrix where each row and column is sorted, binary search on the value space between matrix[0][0] and matrix[n-1][n-1]. For each candidate value mid, count how many elements are <= mid by traversing from the bottom-left corner: move right if element <= mid, up if greater. If count >= k, search lower half; otherwise search upper half. Time is O(n * log(max-min)). This is binary search on the answer space applied to a 2D structure."
+    topic: "pattern-binary-search-answer"
+    related: ["binary-search", "arrays"]
+
+  - question: "What is amortized analysis and how does it apply to dynamic arrays?"
+    answer: "Amortized analysis computes the average cost per operation over a worst-case sequence, not the average case. For dynamic arrays: most appends are O(1), but when capacity is full, resizing copies all n elements — O(n). With doubling strategy, after n appends starting from size 1, total copy cost is 1+2+4+...+n = 2n-1. So amortized cost per append is O(2n/n) = O(1). This differs from average-case analysis because it guarantees the bound for any input sequence."
+    topic: "time-complexity"
+    related: ["arrays", "space-complexity"]
+
+  - question: "How do you analyze the time complexity of recursive algorithms?"
+    answer: "Draw the recursion tree and count total work. For divide-and-conquer, use the Master Theorem: T(n) = aT(n/b) + O(n^d). Compare log_b(a) with d: if log_b(a) > d, T(n) = O(n^(log_b(a))); if equal, T(n) = O(n^d * log n); if less, T(n) = O(n^d). For example, merge sort has a=2, b=2, d=1: log_2(2)=1=d, so O(n log n). For non-standard recurrences, draw the tree and sum work at each level."
+    topic: "time-complexity"
+    related: ["recursion-backtracking", "sorting-comparison"]
+
+  - question: "What is the space-time tradeoff in algorithm design?"
+    answer: "Many algorithms can trade memory for speed or vice versa. Hash maps use O(n) extra space to achieve O(1) lookups instead of O(n) linear scan. DP memoization uses O(n) or O(n^2) space to avoid exponential recomputation. Sorting uses O(n) space (merge sort) for stability vs O(1) (heapsort) without. Prefix sum arrays use O(n) space for O(1) range queries vs O(n) per query with no preprocessing. The right tradeoff depends on constraints — memory is usually cheaper than time."
+    topic: "space-complexity"
+    related: ["time-complexity", "dynamic-programming-intro", "hash-maps"]
+
+  - question: "How do you optimize DP space from O(n^2) to O(n)?"
+    answer: "When the DP recurrence only depends on the previous row (like knapsack, LCS, edit distance), keep only two rows: current and previous. After processing each row, swap them. For problems where dp[i] depends only on dp[i-1] in a 1D array, iterate backwards to avoid overwriting values you still need. This reduces space from O(n*m) to O(min(n,m)) while maintaining O(n*m) time. The key insight is identifying which previous states each cell actually needs."
+    topic: "space-complexity"
+    related: ["dynamic-programming-patterns", "dynamic-programming-intro"]
+
+  # ============================================================
+  # DATABASE QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What are the ACID properties in databases?"
+    answer: "ACID stands for Atomicity (transactions are all-or-nothing), Consistency (transactions move the database from one valid state to another), Isolation (concurrent transactions don't interfere with each other), and Durability (committed changes survive crashes). Together they guarantee reliable transaction processing. Most relational databases provide ACID; NoSQL databases often relax some properties for performance."
+    topic: "transactions"
+    related: ["replication", "partitioning"]
+
+  - question: "What is a B-tree index and how does it work?"
+    answer: "A B-tree is a self-balancing tree where each node can have multiple children and keys. In databases, B-tree indexes store sorted keys in pages that match disk block sizes, minimizing I/O. Each internal node contains keys and pointers to children; leaf nodes contain the actual data pointers. Lookups, inserts, and deletes are O(log n). B+ trees (the common variant) store all data in leaf nodes linked together, supporting efficient range scans."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "What are database isolation levels?"
+    answer: "SQL defines four isolation levels: Read Uncommitted (can see uncommitted changes from other transactions — dirty reads), Read Committed (only sees committed data — prevents dirty reads), Repeatable Read (consistent reads within a transaction — prevents non-repeatable reads), and Serializable (full isolation — prevents phantom reads). Higher isolation reduces concurrency. Most databases default to Read Committed; PostgreSQL's Repeatable Read uses MVCC snapshots."
+    topic: "transactions"
+    related: ["sql-fundamentals", "relational-model"]
+
+  - question: "What is database normalization?"
+    answer: "Normalization organizes tables to reduce data redundancy. 1NF: atomic values (no lists in cells). 2NF: no partial dependencies (every non-key column depends on the full primary key). 3NF: no transitive dependencies (non-key columns don't depend on other non-key columns). BCNF further requires every determinant be a candidate key. Normalization reduces anomalies but may require joins for queries — denormalization trades redundancy for read performance."
+    topic: "relational-model"
+    related: ["sql-fundamentals", "query-optimization"]
+
+  - question: "What is the difference between SQL JOIN types?"
+    answer: "INNER JOIN returns rows where both tables match. LEFT JOIN returns all rows from the left table plus matched rows from the right (NULL for non-matches). RIGHT JOIN is the opposite. FULL OUTER JOIN returns all rows from both tables. CROSS JOIN produces the cartesian product. Most queries use INNER or LEFT JOINs. The join condition in ON determines which rows match."
+    topic: "sql-fundamentals"
+    related: ["query-optimization", "relational-model"]
+
+  - question: "When should you use a composite index vs separate indexes?"
+    answer: "Use a composite index when queries frequently filter or sort on multiple columns together — the index covers the query with a single B-tree traversal. Column order matters: put the most selective column first (or the one used in equality conditions). Separate indexes work for single-column queries and can be combined via bitmap index scans, but are slower than a composite for multi-column lookups."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "How does MVCC work in databases?"
+    answer: "Multi-Version Concurrency Control keeps multiple versions of each row. Readers see a consistent snapshot without blocking writers. Each transaction sees data as of its start time. In PostgreSQL, updated rows create new versions (tuples) while old versions are kept until no transaction needs them. VACUUM reclaims dead tuples. MVCC avoids read-write locks, improving concurrency at the cost of storage overhead and vacuum maintenance."
+    topic: "transactions"
+    related: ["query-optimization", "indexing"]
+
+  - question: "What is database sharding and when do you need it?"
+    answer: "Sharding (horizontal partitioning) splits data across multiple database instances, each holding a subset of rows. You need it when a single database can't handle your data volume, write throughput, or when you need geographic locality. Hash sharding distributes evenly but makes range queries expensive. Range sharding supports range queries but can create hotspots. Key challenges: cross-shard queries, rebalancing, and maintaining referential integrity."
+    topic: "partitioning"
+    related: ["replication", "nosql-overview"]
+
+  - question: "What is database replication and what are the types?"
+    answer: "Replication copies data across multiple database servers for high availability, read scaling, and fault tolerance. Single-leader: one primary handles writes, replicas serve reads (PostgreSQL streaming replication). Multi-leader: multiple nodes accept writes, must resolve conflicts (CockroachDB). Leaderless: any node accepts reads/writes, uses quorum (Cassandra). Trade-off: more replicas = better read throughput and availability, but replication lag introduces consistency challenges."
+    topic: "replication"
+    related: ["partitioning", "transactions"]
+
+  - question: "How do you read a database query execution plan?"
+    answer: "EXPLAIN (or EXPLAIN ANALYZE for actual execution) shows the optimizer's plan. Key things to look for: Seq Scan vs Index Scan (sequential scan means no useful index), estimated vs actual rows (large differences indicate stale statistics), nested loops vs hash/merge joins (nested loops are slow for large joins), and Sort operations (indicate missing indexes for ORDER BY). Start reading from the innermost operation outward. High cost operations are optimization targets."
+    topic: "query-optimization"
+    related: ["indexing", "sql-fundamentals"]
+
+  - question: "What is the CAP theorem?"
+    answer: "The CAP theorem states a distributed system can provide at most two of three guarantees: Consistency (all reads return the latest write), Availability (every request gets a response), and Partition tolerance (system works despite network failures). Since network partitions are inevitable in distributed systems, you effectively choose between CP (consistent but may be unavailable during partitions) and AP (available but may return stale data). CA is only possible in single-node systems."
+    topic: "nosql-overview"
+    related: ["replication", "partitioning"]
+
+  - question: "When should you use NoSQL instead of a relational database?"
+    answer: "Consider NoSQL when: you need flexible schemas (document stores like MongoDB), very high write throughput (wide-column stores like Cassandra), simple key-value lookups at massive scale (Redis, DynamoDB), or you're modeling relationships that are hard to express in tables (graph databases like Neo4j). Stick with relational when you need transactions across multiple tables, complex joins, or strong consistency. Many modern architectures use both."
+    topic: "nosql-overview"
+    related: ["relational-model", "partitioning"]
+
+  - question: "What is a covering index?"
+    answer: "A covering index includes all columns needed by a query, so the database can answer the query entirely from the index without accessing the main table (heap). This eliminates random I/O to fetch rows, dramatically speeding up reads. In PostgreSQL, use INCLUDE to add non-key columns: CREATE INDEX idx ON orders(customer_id) INCLUDE (total, status). The trade-off is larger index size and slower writes."
+    topic: "indexing"
+    related: ["query-optimization", "sql-fundamentals"]
+
+  - question: "What are window functions in SQL?"
+    answer: "Window functions perform calculations across a set of rows related to the current row, without collapsing rows like GROUP BY. Common functions: ROW_NUMBER (assign unique row numbers), RANK/DENSE_RANK (rank with/without gaps for ties), LAG/LEAD (access previous/next row values), SUM/AVG OVER (running aggregates). The PARTITION BY clause divides rows into groups, ORDER BY defines the window order. Window functions are evaluated after WHERE, GROUP BY, and HAVING."
+    topic: "sql-fundamentals"
+    related: ["query-optimization", "relational-model"]
+
+  - question: "What is connection pooling and why does it matter?"
+    answer: "Opening a database connection involves TCP handshake, authentication, and memory allocation — typically 10-50ms and several MB per connection. Connection pooling maintains a pool of reusable connections. When your app needs a connection, it borrows from the pool; when done, it returns it instead of closing. This reduces connection overhead from per-request to per-server. Tools: PgBouncer for PostgreSQL, HikariCP for Java. Pool size should match your database's max concurrent query capacity."
+    topic: "connection-pooling"
+    related: ["query-optimization", "database-monitoring"]
+
+  - question: "How do you do zero-downtime schema migrations?"
+    answer: "Use the expand-contract pattern: (1) Expand — add new columns/tables without removing old ones, make them nullable or with defaults. (2) Migrate — backfill data into new structures, deploy code that reads/writes both old and new. (3) Contract — once all code uses new structures, remove old columns. Never rename or remove columns in a single deployment. Add indexes CONCURRENTLY to avoid locking. Tools: Flyway, Alembic, gh-ost for MySQL online ALTER."
+    topic: "schema-migrations"
+    related: ["connection-pooling", "database-monitoring"]
+
+  - question: "What database metrics should you monitor?"
+    answer: "Key metrics: QPS (queries per second) and latency percentiles (p50, p95, p99) for performance; connection count and pool utilization; replication lag for replicas; cache/buffer hit ratio (should be >99%); disk I/O and WAL write rate; slow query count; lock wait time; dead tuple ratio (PostgreSQL). Use pg_stat_statements for per-query stats. Alert on: replication lag >1s, p99 latency spike, connection saturation, disk space below 20%."
+    topic: "database-monitoring"
+    related: ["connection-pooling", "query-optimization"]
+
+  - question: "What is the N+1 query problem?"
+    answer: "The N+1 problem occurs when code fetches a list of N items, then makes one additional query per item to load related data. Example: loading 100 orders then querying the customer for each — 101 queries instead of 2. Fix with JOIN or subquery to load everything in one query, or use batch loading (WHERE customer_id IN (...)). ORMs often cause this with lazy loading; use eager loading (SQLAlchemy's joinedload, Django's select_related)."
+    topic: "query-optimization"
+    related: ["sql-fundamentals", "connection-pooling"]
+
+  - question: "What is a database transaction log (WAL)?"
+    answer: "The Write-Ahead Log records all changes before they're applied to data files. This ensures durability — if the database crashes after writing to the WAL but before flushing data files, it can replay the WAL on recovery. WAL also enables replication (replicas replay the leader's WAL) and point-in-time recovery. The trade-off is additional disk writes, but sequential WAL writes are much faster than random data page writes."
+    topic: "transactions"
+    related: ["replication", "database-monitoring"]
+
+  - question: "What is eventual consistency?"
+    answer: "Eventual consistency means that if no new updates are made, all replicas will eventually converge to the same value. It's weaker than strong consistency (reads always see the latest write) but allows higher availability and lower latency. Common in distributed databases (Cassandra, DynamoDB) and caching systems. Applications must handle stale reads — use versioning, last-write-wins, or read-your-writes consistency where needed."
+    topic: "replication"
+    related: ["nosql-overview", "partitioning"]
+
+  - question: "What is a hash index and when to use it over a B-tree?"
+    answer: "A hash index uses a hash function to map keys directly to data locations, giving O(1) lookups for exact equality queries. However, it cannot support range queries, sorting, or partial key matches. B-tree indexes are more versatile: they support equality, range, prefix, and sorted output. Use hash indexes only when you exclusively need equality lookups and want maximum read performance for that pattern. PostgreSQL supports hash indexes but B-tree is usually preferred."
+    topic: "indexing"
+    related: ["query-optimization", "nosql-overview"]
+
+  - question: "How do you handle replication lag?"
+    answer: "Replication lag means replicas are behind the leader. Strategies: read-your-writes consistency (route user's reads to the leader for recently written data), monotonic reads (pin a user to one replica so they never see time going backwards), synchronous replication for critical reads (slower writes but zero lag on select replicas). Monitor lag; if it grows, check replica hardware, long-running queries, or network issues."
+    topic: "replication"
+    related: ["database-monitoring", "transactions"]
+
+  - question: "What are common SQL query anti-patterns?"
+    answer: "SELECT * (fetches unnecessary columns, prevents covering indexes). Functions on indexed columns in WHERE (e.g., WHERE YEAR(created_at) = 2024 — use range instead). Implicit type casting (comparing varchar to int). Missing LIMIT on large result sets. NOT IN with nullable columns (use NOT EXISTS). Correlated subqueries where a JOIN works. ORDER BY on non-indexed columns with LIMIT. Using OFFSET for pagination (use keyset pagination instead)."
+    topic: "query-optimization"
+    related: ["indexing", "sql-fundamentals"]
+
+  - question: "What is a partial index?"
+    answer: "A partial index covers only rows matching a WHERE condition. Example: CREATE INDEX idx_active_users ON users(email) WHERE active = true. This creates a smaller, faster index because it excludes inactive users. Useful when queries consistently filter on the same condition and most data doesn't match. Reduces index storage and maintenance overhead compared to a full index."
+    topic: "indexing"
+    related: ["query-optimization", "database-monitoring"]
+
+  - question: "What is the difference between horizontal and vertical partitioning?"
+    answer: "Horizontal partitioning (sharding) splits rows across multiple tables or servers — each partition has the same columns but different rows. Vertical partitioning splits columns — frequently accessed columns in one table, rarely accessed in another. Horizontal scales writes and data size. Vertical reduces I/O by keeping hot columns together. They can be combined: shard rows across servers, then vertically partition within each shard."
+    topic: "partitioning"
+    related: ["replication", "query-optimization"]
+
+  # ============================================================
+  # CACHING QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What is cache-aside (lazy loading) pattern?"
+    answer: "In cache-aside, the application checks the cache first. On a cache miss, it reads from the database, stores the result in cache, then returns it. On write, the application updates the database and invalidates (or updates) the cache entry. Pros: only caches data that's actually requested, resilient to cache failures. Cons: initial request is always a cache miss, potential for stale data if invalidation fails. Most common caching pattern."
+    topic: "caching-strategies"
+    related: ["cache-invalidation", "cache-patterns"]
+
+  - question: "What is the difference between write-through and write-behind caching?"
+    answer: "Write-through: every write goes to both the cache and database synchronously. Data is always consistent but writes are slower (two writes per operation). Write-behind (write-back): writes go to cache only; a background process asynchronously flushes to the database. Writes are faster but risk data loss if the cache fails before flushing. Write-behind batches database writes, reducing load. Choose based on your consistency vs performance requirements."
+    topic: "caching-strategies"
+    related: ["cache-invalidation", "distributed-caching"]
+
+  - question: "How does LRU eviction work?"
+    answer: "Least Recently Used (LRU) eviction removes the entry that hasn't been accessed for the longest time when the cache is full. Typically implemented with a hash map (O(1) lookup) plus a doubly linked list (O(1) removal and insertion). On access, move the entry to the head of the list. On eviction, remove from the tail. LRU works well when recent accesses predict future accesses. Variants: LRU-K considers the K-th most recent access time."
+    topic: "eviction-policies"
+    related: ["caching-strategies", "cache-patterns"]
+
+  - question: "When should you use LFU vs LRU eviction?"
+    answer: "LRU (Least Recently Used) evicts the oldest-accessed entry — good when access patterns are temporally clustered (recent items are likely accessed again). LFU (Least Frequently Used) evicts the entry with the fewest total accesses — good when some items are consistently popular regardless of recency. LFU can keep stale popular items; solutions include aging (decaying frequency over time) or windowed LFU. Redis supports both: allkeys-lru and allkeys-lfu."
+    topic: "eviction-policies"
+    related: ["caching-strategies", "redis-data-structures"]
+
+  - question: "What Redis data structures should I use and when?"
+    answer: "Strings: simple key-value, counters, serialized objects. Lists: queues, recent items. Sets: unique collections, tagging, intersections. Sorted Sets: leaderboards, rate limiting, priority queues. Hashes: objects with fields (user profiles). Streams: event logs, message queues. HyperLogLog: approximate cardinality counting. Bitmaps: boolean flags per user. Choose based on access pattern — Redis commands are optimized for each type."
+    topic: "redis-data-structures"
+    related: ["caching-strategies", "eviction-policies"]
+
+  - question: "What is consistent hashing and why is it used?"
+    answer: "Consistent hashing maps both keys and cache servers onto a ring (hash space). Each key is served by the next server clockwise on the ring. When a server is added or removed, only keys between it and the previous server are remapped — roughly 1/N of keys instead of rehashing everything. This minimizes cache invalidation during scaling. Virtual nodes improve balance by mapping each server to multiple positions on the ring."
+    topic: "distributed-caching"
+    related: ["cache-invalidation", "redis-data-structures"]
+
+  - question: "What is cache invalidation and why is it hard?"
+    answer: "Cache invalidation ensures the cache doesn't serve stale data after the source of truth changes. It's notoriously hard because: (1) you must know which cache entries are affected by a write, (2) race conditions between concurrent reads and writes can cache stale values, (3) distributed caches need coordinated invalidation across nodes. Common approaches: TTL (time-based expiry), event-driven (publish invalidation events on writes), versioned keys. Phil Karlton's quote: 'There are only two hard things in CS: cache invalidation and naming things.'"
+    topic: "cache-invalidation"
+    related: ["caching-strategies", "distributed-caching"]
+
+  - question: "What is a cache stampede and how do you prevent it?"
+    answer: "A cache stampede happens when a popular key expires and many concurrent requests all miss the cache simultaneously, hitting the database with identical queries. Prevention strategies: (1) Locking — only one request regenerates the cache, others wait. (2) Probabilistic early expiration — requests randomly refresh the cache before TTL expires. (3) Background refresh — a separate process regenerates entries before expiry. (4) Never-expire with async updates. The stampede is also called the 'thundering herd' or 'dog-pile' effect."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is Redis persistence and which mode should I use?"
+    answer: "Redis offers two persistence modes: RDB (periodic snapshots — compact, fast to load, but can lose data since last snapshot) and AOF (append-only file logging every write — more durable but larger, slower recovery). Hybrid mode (Redis 4.0+) combines both: AOF rewrite uses RDB format then appends new commands. For caching: RDB or no persistence. For data that must survive restarts: AOF with everysec fsync or hybrid. For absolute durability: AOF with always fsync (slower)."
+    topic: "redis-persistence"
+    related: ["distributed-caching", "redis-data-structures"]
+
+  - question: "What is the difference between Redis Cluster and Redis Sentinel?"
+    answer: "Sentinel provides high availability for single-master setups: it monitors the master, detects failure, promotes a replica, and notifies clients. No data sharding — all data fits on one node. Redis Cluster provides both sharding and HA: data is split across multiple masters (16384 hash slots), each with replicas for failover. Use Sentinel when your data fits on one server; use Cluster when you need to scale beyond a single node's memory."
+    topic: "distributed-caching"
+    related: ["redis-persistence", "redis-data-structures"]
+
+  - question: "How does HTTP caching work?"
+    answer: "HTTP caching uses headers to control what's cached, where, and for how long. Cache-Control: max-age=3600 (cache for 1 hour), no-cache (revalidate every time), no-store (never cache), public/private (CDN vs browser only). ETag provides content-based validation — the server returns a hash; the client sends If-None-Match on subsequent requests, getting 304 Not Modified if unchanged. Vary header specifies which request headers affect the cached response (e.g., Vary: Accept-Encoding)."
+    topic: "cdn-and-http-caching"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is a CDN and how does it improve performance?"
+    answer: "A Content Delivery Network distributes content across geographically distributed edge servers. Users are routed to the nearest edge via DNS-based or anycast routing. The edge serves cached content directly, reducing latency (no round-trip to the origin) and origin server load. CDNs work best for static assets (images, JS, CSS) and cacheable API responses. Cache busting (versioned URLs like script.v2.js) ensures clients get updated content after deployments."
+    topic: "cdn-and-http-caching"
+    related: ["cache-invalidation", "distributed-caching"]
+
+  - question: "What is stale-while-revalidate?"
+    answer: "Stale-while-revalidate serves the cached (possibly stale) response immediately while asynchronously fetching a fresh copy in the background. The next request gets the updated version. HTTP supports this via Cache-Control: max-age=60, stale-while-revalidate=30 (serve stale for up to 30s past expiry while revalidating). This gives users instant responses while keeping data reasonably fresh. Useful for data that changes periodically but doesn't need real-time freshness."
+    topic: "cache-invalidation"
+    related: ["cdn-and-http-caching", "cache-patterns"]
+
+  - question: "What is multi-tier caching?"
+    answer: "Multi-tier caching uses multiple cache layers: L1 (in-process/local memory — fastest, smallest), L2 (distributed cache like Redis — shared across instances), L3 (CDN edge — for HTTP responses). Each tier handles misses from the layer above. Benefits: L1 eliminates network calls for hot keys, L2 shares state across app instances, L3 absorbs read traffic before it hits your servers. Challenge: invalidation must cascade through all tiers."
+    topic: "cache-patterns"
+    related: ["distributed-caching", "cdn-and-http-caching"]
+
+  - question: "How do you estimate cache memory requirements?"
+    answer: "Calculate: (number of unique keys) × (average value size + key size + overhead per entry). Redis overhead is ~80 bytes per key. For 1 million entries with 1KB values: ~1M × (1024 + 50 + 80) ≈ 1.1 GB. Add 20-30% fragmentation overhead. Use maxmemory to cap usage and set an eviction policy. Monitor actual usage with INFO MEMORY. Consider compression for large values and hash encoding for small objects."
+    topic: "eviction-policies"
+    related: ["redis-data-structures", "distributed-caching"]
+
+  - question: "What is request coalescing in caching?"
+    answer: "Request coalescing (also called request deduplication or single-flighting) combines multiple concurrent requests for the same key into a single backend fetch. When a cache miss occurs, the first request starts the fetch; subsequent requests for the same key wait for the result instead of triggering their own fetches. This prevents the database from being hit with N identical queries. Libraries: Go's singleflight, Python's cachetools with locks."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "What is cache warming?"
+    answer: "Cache warming (priming) pre-populates the cache before traffic arrives. Useful after deployments, cache restarts, or new region launches when the cache is cold. Strategies: replay recent production queries, populate known hot keys from a database scan, or use a background job that queries popular pages. Without warming, initial traffic hits the database directly, potentially causing load spikes. Some systems warm by shadowing production traffic to the new cache."
+    topic: "caching-strategies"
+    related: ["cache-patterns", "distributed-caching"]
+
+  - question: "What TTL should I set for my cache?"
+    answer: "TTL depends on how stale your data can be. Real-time data (stock prices): 1-5 seconds. User session data: 30-60 minutes. API responses: 1-15 minutes. Static content: hours to days. Product catalog: 5-60 minutes. Choose the longest TTL your users can tolerate — longer TTLs mean higher hit rates and less database load. Consider different TTLs for different data types. Add jitter (random variation) to prevent synchronized expiry and stampedes."
+    topic: "eviction-policies"
+    related: ["cache-invalidation", "caching-strategies"]
+
+  - question: "How does Redis Sorted Set enable rate limiting?"
+    answer: "Use a sorted set where each member is a unique request ID and the score is the timestamp. For each request: (1) ZREMRANGEBYSCORE to remove entries older than the window, (2) ZCARD to count remaining entries, (3) if under limit, ZADD the new request. This sliding window approach is more accurate than fixed windows. Redis's MULTI/EXEC or Lua scripts make it atomic. Sorted sets automatically handle ordering and range cleanup."
+    topic: "redis-data-structures"
+    related: ["distributed-caching", "cache-patterns"]
+
+  - question: "What is the probabilistic early expiration technique?"
+    answer: "Probabilistic early expiration randomly regenerates cache entries before their TTL expires. Each cache access computes: should_refresh = random() < (current_time - fetch_time) / (ttl * beta). As the entry ages, the probability of refresh increases. Early requests regenerate the cache before expiry, preventing stampedes at TTL boundaries. The beta parameter (typically 0.5-1.0) controls how aggressively entries are refreshed. Also known as XFetch or probabilistic cache refreshing."
+    topic: "cache-patterns"
+    related: ["cache-invalidation", "eviction-policies"]
+
+  # ============================================================
+  # MESSAGING QUESTIONS (25 entries)
+  # ============================================================
+
+  - question: "What is a message queue and why use one?"
+    answer: "A message queue is middleware that accepts messages from producers and delivers them to consumers asynchronously. Benefits: decouples services (producer doesn't need to know about consumers), buffers load spikes (queue absorbs bursts), enables retry on failure, and allows independent scaling of producers and consumers. Use cases: order processing, email sending, data pipeline ingestion, cross-service communication. Trade-off: adds operational complexity and latency."
+    topic: "message-queues-intro"
+    related: ["async-communication", "delivery-guarantees"]
+
+  - question: "What is the difference between at-most-once, at-least-once, and exactly-once delivery?"
+    answer: "At-most-once: fire and forget — message may be lost but never duplicated. Fast but unreliable. At-least-once: message is retried until acknowledged — no loss but may be duplicated. Most common; consumers must be idempotent. Exactly-once: each message is processed exactly one time. Very expensive — typically achieved through idempotent processing + deduplication (at-least-once underneath) or transactional messaging. Kafka supports exactly-once via idempotent producers and transactional consumers."
+    topic: "delivery-guarantees"
+    related: ["message-queues-intro", "kafka-fundamentals"]
+
+  - question: "How do Kafka topics, partitions, and consumer groups work?"
+    answer: "A Kafka topic is a named stream of messages. Topics are split into partitions — ordered, immutable sequences of messages. Partitions enable parallelism: each partition is consumed by exactly one consumer in a consumer group. Multiple consumer groups can independently read the same topic. Messages within a partition are ordered by offset. Consumer groups track progress via committed offsets. More partitions = more parallelism, but also more overhead and potential for rebalancing."
+    topic: "kafka-fundamentals"
+    related: ["message-queues-intro", "stream-processing"]
+
+  - question: "What is the difference between Kafka and RabbitMQ?"
+    answer: "Kafka is a distributed log — messages are persisted and replayed by offset. It excels at high-throughput event streaming, log aggregation, and event sourcing. Messages aren't deleted after consumption. RabbitMQ is a traditional message broker — messages are routed via exchanges to queues and deleted after acknowledgment. It excels at complex routing (topic, headers), RPC patterns, and guaranteed delivery. Use Kafka for event streaming/replay; RabbitMQ for task queues and routing."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is event sourcing?"
+    answer: "Event sourcing stores the full history of state changes as a sequence of immutable events rather than just the current state. To get the current state, replay all events. Benefits: complete audit trail, ability to rebuild state at any point in time, natural fit for event-driven architectures. Challenges: event schema evolution, eventual consistency, and query complexity (solved by CQRS — maintaining separate read models). Example: instead of storing account_balance = 500, store 'deposited 1000', 'withdrew 500'."
+    topic: "event-driven-architecture"
+    related: ["kafka-fundamentals", "delivery-guarantees"]
+
+  - question: "What is CQRS?"
+    answer: "Command Query Responsibility Segregation separates the write model (handles commands that change state) from the read model (handles queries that return data). The write model is optimized for consistency and validation; the read model is optimized for query performance (denormalized, pre-computed). Events from the write side asynchronously update read models. Benefits: independent scaling of reads and writes, optimized data models for each. Trade-off: eventual consistency between models and operational complexity."
+    topic: "event-driven-architecture"
+    related: ["message-queues-intro", "delivery-guarantees"]
+
+  - question: "What is the saga pattern?"
+    answer: "The saga pattern manages distributed transactions across multiple services without two-phase commit. Each step has a compensating action that undoes its effect. Two types: Choreography (each service emits events that trigger the next step) and Orchestration (a central coordinator directs the sequence). If step 3 of 5 fails, compensating actions for steps 2 and 1 are executed. Example: order saga — reserve inventory, charge payment, ship; if payment fails, release inventory."
+    topic: "event-driven-architecture"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "What is the outbox pattern?"
+    answer: "The outbox pattern ensures reliable message publishing in conjunction with database changes. Instead of writing to the database and publishing to a message broker (which can fail independently), write both the business data and the outbound message to the same database in one transaction. A separate process (CDC or poller) reads the outbox table and publishes to the broker. This guarantees that messages are published if and only if the database transaction committed."
+    topic: "delivery-guarantees"
+    related: ["event-driven-architecture", "kafka-fundamentals"]
+
+  - question: "What is a dead-letter queue?"
+    answer: "A dead-letter queue (DLQ) is where messages go after failing processing a maximum number of times. Instead of retrying indefinitely (blocking the queue) or dropping messages (data loss), failed messages are moved to the DLQ for manual inspection and reprocessing. DLQs help identify bugs, data issues, and integration failures. Best practices: alert on DLQ depth, include failure reason metadata, provide tooling to replay DLQ messages back to the original queue."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "How do you implement idempotent message processing?"
+    answer: "Idempotency ensures processing a message multiple times has the same effect as processing it once. Strategies: (1) Deduplication — store processed message IDs and skip duplicates. (2) Idempotent operations — use SET instead of INCREMENT, UPSERT instead of INSERT. (3) Version checks — only process if message version > current version. (4) Idempotency keys — client-generated unique IDs for each logical operation. The deduplication store needs TTL to avoid unbounded growth."
+    topic: "delivery-guarantees"
+    related: ["dlq-and-retry", "message-queues-intro"]
+
+  - question: "What are RabbitMQ exchanges and how do they route messages?"
+    answer: "RabbitMQ uses exchanges to route messages to queues. Direct exchange: routes by exact routing key match. Fanout exchange: broadcasts to all bound queues (pub/sub). Topic exchange: routes by routing key patterns with wildcards (*.error, audit.#). Headers exchange: routes by message header attributes. Default exchange: routes by queue name. Producers publish to exchanges, consumers subscribe to queues, and bindings connect exchanges to queues with routing rules."
+    topic: "rabbitmq-fundamentals"
+    related: ["message-queues-intro", "async-communication"]
+
+  - question: "What is the difference between pub/sub and point-to-point messaging?"
+    answer: "Point-to-point: each message is consumed by exactly one consumer (competing consumers pattern). Used for task distribution — work is divided among workers. Implemented with queues. Pub/sub: each message is delivered to all subscribers. Used for notifications, event broadcasting, and fan-out. Implemented with topics or fanout exchanges. Many systems support both: Kafka consumer groups (point-to-point within group, pub/sub across groups), RabbitMQ exchanges."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is backpressure in messaging systems?"
+    answer: "Backpressure is a mechanism for slow consumers to signal fast producers to slow down, preventing queue overflow and out-of-memory conditions. Implementations: RabbitMQ's prefetch limit (only deliver N unacknowledged messages), Kafka consumer lag monitoring (consumers fall behind), TCP flow control, and application-level rate limiting. Without backpressure, fast producers can overwhelm consumers, causing unbounded queue growth, increased latency, and eventual system failure."
+    topic: "async-communication"
+    related: ["message-queues-intro", "dlq-and-retry"]
+
+  - question: "What is Kafka log compaction?"
+    answer: "Log compaction is a retention policy where Kafka keeps the latest value for each key instead of deleting old messages by time. The log is periodically cleaned: for each key, only the most recent message is retained. This is useful for maintaining the latest state — like a changelog or snapshot. Example: user profile updates — compaction keeps only the latest profile for each user_id. Compacted topics work well as event stores and as Kafka Streams state backing."
+    topic: "kafka-fundamentals"
+    related: ["event-driven-architecture", "stream-processing"]
+
+  - question: "What is schema evolution in messaging?"
+    answer: "Schema evolution handles changes to message formats over time without breaking producers or consumers. Backward compatibility: new schema can read old data (add optional fields). Forward compatibility: old schema can read new data (ignore unknown fields). Full compatibility: both directions. Avro with a Schema Registry is the gold standard — schemas are versioned, and compatibility is enforced on registration. Protobuf also handles evolution well via field numbers. JSON has no built-in evolution support."
+    topic: "message-serialization"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What is stream processing and how does it differ from batch?"
+    answer: "Stream processing handles data continuously as it arrives, providing low-latency results. Batch processing collects data over a period and processes it all at once. Stream processing uses windowing (tumbling, sliding, session) to group events. Challenges: out-of-order events, late arrivals, exactly-once semantics. Tools: Kafka Streams (library), Apache Flink (framework), Apache Spark Structured Streaming. Use stream for real-time dashboards, alerting, and event-driven apps; batch for analytics and ML training."
+    topic: "stream-processing"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What are windowing strategies in stream processing?"
+    answer: "Tumbling windows: fixed-size, non-overlapping time intervals (e.g., count events per minute). Hopping windows: fixed-size but overlapping (10-minute window every 5 minutes — each event appears in two windows). Sliding windows: triggered by events, cover the period between two events. Session windows: dynamic size based on activity — close after an inactivity gap. Choose based on your use case: tumbling for regular reporting, sliding for moving averages, session for user activity analysis."
+    topic: "stream-processing"
+    related: ["kafka-fundamentals", "event-driven-architecture"]
+
+  - question: "What is the difference between webhooks and polling?"
+    answer: "Polling: the client repeatedly asks the server for updates at regular intervals. Simple to implement but wastes resources when there's nothing new, and adds latency equal to the polling interval. Webhooks (push): the server calls a client-provided URL when an event occurs. More efficient (no wasted requests), real-time delivery, but requires the client to expose an HTTP endpoint, handle retries, and manage out-of-order delivery. For bidirectional real-time: use WebSockets or SSE."
+    topic: "async-communication"
+    related: ["message-queues-intro", "event-driven-architecture"]
+
+  - question: "What is the transactional outbox pattern?"
+    answer: "The transactional outbox ensures atomicity between database writes and message publishing. Write business data and a message record to the database in the same transaction. A separate outbox relay process reads uncommitted messages and publishes them to the broker, then marks them as sent. This avoids the dual-write problem (database succeeds but message publish fails, or vice versa). Can use Change Data Capture (Debezium) instead of polling for lower latency."
+    topic: "delivery-guarantees"
+    related: ["event-driven-architecture", "kafka-fundamentals"]
+
+  - question: "How do you handle poison pill messages?"
+    answer: "A poison pill is a message that consistently causes consumer failures — the consumer crashes, the message is redelivered, and the cycle repeats. Solutions: (1) Limit retries — after N failures, move to a dead-letter queue. (2) Circuit breaker — stop consuming if failure rate exceeds a threshold. (3) Skip-and-log — log the problematic message and advance the offset. (4) Quarantine queue — separate queue for manual review. Always include failure context (stack trace, attempt count) when routing to DLQ."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "message-queues-intro"]
+
+  - question: "What is consumer lag in Kafka?"
+    answer: "Consumer lag is the difference between the latest offset in a partition and the consumer group's committed offset — it measures how far behind the consumer is. High lag means the consumer can't keep up with the producer's write rate. Monitor with: kafka-consumer-groups.sh --describe, Burrow, or JMX metrics. Fix by: adding more consumers (up to partition count), increasing consumer throughput (batch processing, async I/O), or increasing partition count."
+    topic: "kafka-fundamentals"
+    related: ["stream-processing", "dlq-and-retry"]
+
+  - question: "What is the competing consumers pattern?"
+    answer: "Competing consumers have multiple consumers reading from the same queue, each processing different messages. This distributes work and enables horizontal scaling. The broker ensures each message is delivered to only one consumer. Ordering guarantees depend on the system: RabbitMQ doesn't guarantee order with competing consumers, Kafka guarantees order within a partition (so partition count limits parallelism). Use for CPU-intensive tasks, I/O-bound operations, or any work that can be parallelized."
+    topic: "message-queues-intro"
+    related: ["kafka-fundamentals", "rabbitmq-fundamentals"]
+
+  - question: "What is message acknowledgment and why is it important?"
+    answer: "Acknowledgment (ack) tells the broker that a consumer has successfully processed a message. Without acks, the broker doesn't know if the consumer received and processed the message. RabbitMQ: consumer sends ack after processing; unacked messages are redelivered on consumer failure. Kafka: consumer commits offset after processing; uncommitted offsets are re-consumed on restart. Ack before processing = at-most-once; ack after processing = at-least-once. Never ack on receive — ack on completion."
+    topic: "delivery-guarantees"
+    related: ["rabbitmq-fundamentals", "kafka-fundamentals"]
+
+  - question: "What is the difference between Protobuf and Avro?"
+    answer: "Both are binary serialization formats smaller and faster than JSON. Protobuf (Google): uses .proto files, field numbers for evolution, no schema needed for reading (self-describing with field numbers). Avro (Apache): schema required for both reading and writing, schema stored separately (Schema Registry), better for schema evolution and Hadoop ecosystems. Protobuf is more common in gRPC and microservices. Avro is preferred in Kafka/data pipeline ecosystems. Both support backward/forward compatibility."
+    topic: "message-serialization"
+    related: ["kafka-fundamentals", "async-communication"]
+
+  - question: "What is exponential backoff for message retries?"
+    answer: "Exponential backoff increases the delay between retry attempts: 1s, 2s, 4s, 8s, etc. This prevents overwhelming a failing downstream service with rapid retries. Add jitter (random variation) to prevent synchronized retries from multiple consumers. Formula: delay = min(base * 2^attempt + random_jitter, max_delay). Set a maximum retry count to eventually route to a DLQ. Example: base=1s, max=60s, max_retries=5 gives delays of ~1s, ~2s, ~4s, ~8s, ~16s before DLQ."
+    topic: "dlq-and-retry"
+    related: ["delivery-guarantees", "async-communication"]

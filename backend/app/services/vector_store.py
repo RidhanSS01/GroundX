@@ -1,5 +1,5 @@
 from qdrant_client import AsyncQdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
+from qdrant_client.models import Distance, PayloadSchemaType, PointStruct, VectorParams
 
 
 async def ensure_collection(
@@ -17,6 +17,11 @@ async def ensure_collection(
                 distance=Distance.COSINE,
             ),
         )
+    await client.create_payload_index(
+        collection_name=collection_name,
+        field_name="domain",
+        field_schema=PayloadSchemaType.KEYWORD,
+    )
 
 
 async def upsert_chunks(

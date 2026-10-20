@@ -1,20 +1,31 @@
 routing:
   simple_factual:
-    primary: gemma2:2b
-    fallback: llama3.2
+    policy: fastest
+    max_output_tokens: 600
+    candidates: [groq-small, gemini-flash-lite, gemma4-26b, local-gemma, local-llama]
 
   complex_reasoning:
-    primary: mistral
-    fallback: llama3.2
+    policy: ordered
+    max_output_tokens: 1024
+    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
 
   code_generation:
-    primary: mistral
-    fallback: llama3.2
+    policy: ordered
+    max_output_tokens: 1024
+    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
 
   comparison:
-    primary: mistral
-    fallback: llama3.2
+    policy: ordered
+    max_output_tokens: 1024
+    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
+
+  hyde:
+    policy: fastest
+    max_output_tokens: 300
+    reasoning_effort_override: minimum
+    candidates: [gemini-flash-lite, groq-small, local-gemma, local-llama]
 
   default:
-    primary: llama3.2
-    fallback: mistral
+    policy: ordered
+    max_output_tokens: 1024
+    candidates: [groq-small, gemini-flash-lite, gemma4-26b, local-llama, local-mistral]

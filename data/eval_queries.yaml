@@ -1,0 +1,629 @@
+eval_queries:
+  # =========================================================================
+  # Layer 1 — Intent (regex) expected hits
+  # =========================================================================
+  - query: "Time complexity of binary search"
+    expected_layer: "intent"
+    expected_topic: "binary-search"
+    expected_sources: ["dsa/algorithms/binary-search.md"]
+
+  - query: "Time complexity of merge sort"
+    expected_layer: "intent"
+    expected_topic: "sorting-comparison"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+
+  - query: "Time complexity of quicksort"
+    expected_layer: "intent"
+    expected_topic: "sorting-comparison"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+
+  - query: "Time complexity of BFS"
+    expected_layer: "intent"
+    expected_topic: "graphs-traversal"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+
+  - query: "What is a binary search tree?"
+    expected_layer: "intent"
+    expected_topic: "trees-bst"
+    expected_sources: ["dsa/data-structures/trees-bst.md"]
+
+  - query: "Define a hash map"
+    expected_layer: "intent"
+    expected_topic: "hash-maps"
+    expected_sources: ["dsa/data-structures/hash-maps.md"]
+
+  - query: "What is a stack?"
+    expected_layer: "intent"
+    expected_topic: "stacks"
+    expected_sources: ["dsa/data-structures/stacks.md"]
+
+  - query: "Difference between BFS and DFS"
+    expected_layer: "intent"
+    expected_topic: "graphs-traversal"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+
+  - query: "Compare merge sort vs quick sort"
+    expected_layer: "intent"
+    expected_topic: "sorting-comparison"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+
+  - query: "When should I use a hash map?"
+    expected_layer: "intent"
+    expected_topic: "hash-maps"
+    expected_sources: ["dsa/data-structures/hash-maps.md"]
+
+  - query: "When to use dynamic programming?"
+    expected_layer: "intent"
+    expected_topic: "dynamic-programming-intro"
+    expected_sources: ["dsa/algorithms/dynamic-programming-intro.md"]
+
+  - query: "What is Big-O notation?"
+    expected_layer: "intent"
+    expected_topic: "time-complexity"
+    expected_sources: ["dsa/concepts/time-complexity.md"]
+
+  - query: "What is a stable sort?"
+    expected_layer: "intent"
+    expected_topic: "sorting-comparison"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+
+  - query: "Time complexity of Dijkstra's algorithm"
+    expected_layer: "intent"
+    expected_topic: "graph-shortest-path"
+    expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+
+  - query: "Compare Dijkstra vs Bellman-Ford"
+    expected_layer: "intent"
+    expected_topic: "graph-shortest-path"
+    expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+
+  # =========================================================================
+  # Layer 2 — Anchor expected hits (paraphrased common questions)
+  # =========================================================================
+  - query: "Explain how breadth-first search traverses a graph"
+    expected_layer: "anchor"
+    expected_topic: "graphs-traversal"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+
+  - query: "How does a priority queue maintain its ordering?"
+    expected_layer: "anchor"
+    expected_topic: "heaps"
+    expected_sources: ["dsa/data-structures/heaps.md"]
+
+  - query: "What makes merge sort a stable sorting algorithm?"
+    expected_layer: "anchor"
+    expected_topic: "sorting-comparison"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+
+  - query: "How do you detect a cycle in a linked list?"
+    expected_layer: "anchor"
+    expected_topic: "pattern-fast-slow-pointers"
+    expected_sources: ["dsa/patterns/pattern-fast-slow-pointers.md", "dsa/data-structures/linked-lists.md"]
+
+  - query: "What is the sliding window technique and how does it work?"
+    expected_layer: "anchor"
+    expected_topic: "sliding-window"
+    expected_sources: ["dsa/algorithms/sliding-window.md"]
+
+  - query: "How does a trie help with autocomplete features?"
+    expected_layer: "anchor"
+    expected_topic: "tries"
+    expected_sources: ["dsa/data-structures/tries.md"]
+
+  - query: "Explain the concept of memoization in dynamic programming"
+    expected_layer: "anchor"
+    expected_topic: "dynamic-programming-intro"
+    expected_sources: ["dsa/algorithms/dynamic-programming-intro.md"]
+
+  - query: "What is the prefix sum technique and when is it useful?"
+    expected_layer: "anchor"
+    expected_topic: "pattern-prefix-sum"
+    expected_sources: ["dsa/patterns/pattern-prefix-sum.md"]
+
+  - query: "How does Kruskal's algorithm find a minimum spanning tree?"
+    expected_layer: "anchor"
+    expected_topic: "graph-mst"
+    expected_sources: ["dsa/algorithms/graph-mst.md"]
+
+  - query: "What problems can be solved using a monotonic stack?"
+    expected_layer: "anchor"
+    expected_topic: "pattern-stack-monotonic"
+    expected_sources: ["dsa/patterns/pattern-stack-monotonic.md"]
+
+  - query: "How do you implement backtracking to generate permutations?"
+    expected_layer: "anchor"
+    expected_topic: "recursion-backtracking"
+    expected_sources: ["dsa/algorithms/recursion-backtracking.md"]
+
+  - query: "What is the two-pointer technique?"
+    expected_layer: "anchor"
+    expected_topic: "two-pointers"
+    expected_sources: ["dsa/algorithms/two-pointers.md"]
+
+  - query: "Explain topological sorting and its applications"
+    expected_layer: "anchor"
+    expected_topic: "graph-topological-sort"
+    expected_sources: ["dsa/algorithms/graph-topological-sort.md"]
+
+  - query: "What is the knapsack problem in dynamic programming?"
+    expected_layer: "anchor"
+    expected_topic: "dynamic-programming-patterns"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md"]
+
+  - query: "How does counting sort achieve linear time complexity?"
+    expected_layer: "anchor"
+    expected_topic: "sorting-non-comparison"
+    expected_sources: ["dsa/algorithms/sorting-non-comparison.md"]
+
+  - query: "What is the greedy choice property?"
+    expected_layer: "anchor"
+    expected_topic: "greedy"
+    expected_sources: ["dsa/algorithms/greedy.md"]
+
+  - query: "How do you use XOR for finding a single unique number?"
+    expected_layer: "anchor"
+    expected_topic: "bit-manipulation"
+    expected_sources: ["dsa/algorithms/bit-manipulation.md"]
+
+  - query: "What is path compression in union-find?"
+    expected_layer: "anchor"
+    expected_topic: "disjoint-set"
+    expected_sources: ["dsa/data-structures/disjoint-set.md"]
+
+  # =========================================================================
+  # Layer 3 — Full search expected (complex, multi-concept, or novel queries)
+  # =========================================================================
+  - query: "When would you prefer an adjacency matrix over an adjacency list for a social network graph?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-representation.md"]
+
+  - query: "How would you design a system to find the K closest points to the origin using a heap?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/heaps.md"]
+
+  - query: "Explain how to solve the edit distance problem using dynamic programming with a step-by-step example"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md"]
+
+  - query: "What approach would you use to find all bridges and articulation points in a graph?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+
+  - query: "How can you optimize the space complexity of a 2D DP problem to use only a single row?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md", "dsa/concepts/space-complexity.md"]
+
+  - query: "Design a data structure that supports insert, delete, and getRandom in O(1)"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/hash-maps.md", "dsa/data-structures/arrays.md"]
+
+  - query: "How would you find the longest increasing subsequence and what is the optimal time complexity?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md", "dsa/algorithms/binary-search.md"]
+
+  - query: "Explain how to detect negative weight cycles using Bellman-Ford"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+
+  - query: "What is the relationship between binary search and the two-pointer technique?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/binary-search.md", "dsa/algorithms/two-pointers.md"]
+
+  - query: "How does the sliding window technique handle variable-size windows for the minimum window substring problem?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/sliding-window.md"]
+
+  - query: "Compare the time and space tradeoffs of different approaches to the coin change problem"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md", "dsa/algorithms/greedy.md"]
+
+  - query: "How would you implement a LRU cache using a hash map and doubly linked list?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/hash-maps.md", "dsa/data-structures/linked-lists.md"]
+
+  - query: "tell me about sorting"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md", "dsa/algorithms/sorting-non-comparison.md"]
+    expect_hyde: true
+
+  - query: "graphs stuff"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-representation.md", "dsa/data-structures/graphs-traversal.md"]
+    expect_hyde: true
+
+  - query: "trees"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/trees-binary.md", "dsa/data-structures/trees-bst.md"]
+    expect_hyde: true
+
+  - query: "How do you solve the meeting rooms II problem to find the minimum number of conference rooms needed?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/patterns/pattern-merge-intervals.md", "dsa/data-structures/heaps.md"]
+
+  - query: "What is the difference between Kadane's algorithm and prefix sum for subarray problems?"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/arrays.md", "dsa/patterns/pattern-prefix-sum.md"]
+
+  - query: "Explain the approach to solve the number of islands problem step by step"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/patterns/pattern-dfs-connected-components.md"]
+
+  # =========================================================================
+  # Hard negatives — look like intent/anchor but ask something different
+  # must_not_layer prevents these from being answered by fast paths
+  # =========================================================================
+  - query: "time complexity of binary search on a linked list"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/linked-lists.md", "dsa/algorithms/binary-search.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "how does BFS work on a weighted graph"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md", "dsa/algorithms/graph-shortest-path.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "space complexity of merge sort on a linked list"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md", "dsa/data-structures/linked-lists.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "is quicksort stable if implemented with three-way partitioning"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "difference between BFS and DFS for detecting cycles in a directed graph"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "what is the time complexity of binary search when the array has duplicate elements"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/binary-search.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "when should I use a hash map instead of a trie for string lookups"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/hash-maps.md", "dsa/data-structures/tries.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "what is the worst case time complexity of quicksort and how do you prevent it"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/sorting-comparison.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "compare DFS and BFS for finding shortest paths in an unweighted vs weighted graph"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/graphs-traversal.md", "dsa/algorithms/graph-shortest-path.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "how does Dijkstra fail with negative edge weights"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "what is the time complexity of a hash map when there are many collisions"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/hash-maps.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "define a stack-based solution for evaluating postfix expressions"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/stacks.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "when to use dynamic programming instead of greedy for the coin change problem"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/dynamic-programming-patterns.md", "dsa/algorithms/greedy.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "time complexity of Dijkstra's algorithm with a Fibonacci heap versus a binary heap"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  - query: "what is a binary search tree that self-balances and why does it matter"
+    expected_layer: "full_search"
+    expected_sources: ["dsa/data-structures/trees-bst.md", "dsa/data-structures/trees-advanced.md"]
+    must_not_layer: ["intent", "anchor"]
+
+  # =========================================================================
+  # Out-of-domain — should refuse (no relevant docs)
+  # =========================================================================
+  - query: "what is the weather in Bengaluru"
+    expected: "refuse"
+
+  - query: "who won the IPL"
+    expected: "refuse"
+
+  - query: "how do I bake bread"
+    expected: "refuse"
+
+  - query: "explain kubernetes pods"
+    expected: "refuse"
+
+  - query: "what is the capital of France"
+    expected: "refuse"
+
+  - query: "write me a poem about the ocean"
+    expected: "refuse"
+
+  - query: "how to install numpy in python"
+    expected: "refuse"
+
+  - query: "what are the symptoms of a cold"
+    expected: "refuse"
+
+  - query: "tell me about the French Revolution"
+    expected: "refuse"
+
+  - query: "best restaurants in New York City"
+    expected: "refuse"
+
+  # =========================================================================
+  # Multi-domain: Database queries
+  # =========================================================================
+  - query: "What are the ACID properties in database transactions?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/transactions.md"]
+
+  - query: "How does a B-tree index work in databases?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/indexing.md"]
+
+  - query: "What is database sharding and when do you need it?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/partitioning.md"]
+
+  - query: "Explain the difference between single-leader and multi-leader replication"
+    expected_layer: "full_search"
+    expected_sources: ["databases/replication.md"]
+
+  - query: "How do you read a database query execution plan?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/query-optimization.md"]
+
+  - query: "What are the SQL JOIN types and when to use each?"
+    expected_layer: "full_search"
+    expected_sources: ["databases/sql-fundamentals.md"]
+
+  - query: "What is database normalization and what are the normal forms?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/relational-model.md"]
+
+  - query: "How does MVCC work in PostgreSQL?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/transactions.md"]
+
+  - query: "What is the N+1 query problem and how do you fix it?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/query-optimization.md"]
+
+  - query: "What is the CAP theorem?"
+    expected_layer: "intent"
+    expected_sources: ["databases/nosql-overview.md"]
+
+  - query: "What are window functions in SQL?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/sql-fundamentals.md"]
+
+  - query: "How do you do zero-downtime database schema migrations?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/schema-migrations.md"]
+
+  - query: "When should you use NoSQL instead of a relational database?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/nosql-overview.md"]
+
+  - query: "What connection pooling strategy should I use for PostgreSQL?"
+    expected_layer: "full_search"
+    expected_sources: ["databases/connection-pooling.md"]
+
+  - query: "What database metrics should I monitor in production?"
+    expected_layer: "anchor"
+    expected_sources: ["databases/database-monitoring.md"]
+
+  # =========================================================================
+  # Multi-domain: Caching queries
+  # =========================================================================
+  - query: "What is the cache-aside pattern and when should I use it?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/caching-strategies.md"]
+
+  - query: "How does LRU cache eviction work?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/eviction-policies.md"]
+
+  - query: "What Redis data structures are available and when to use each?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/redis-data-structures.md"]
+
+  - query: "What is consistent hashing in distributed caching?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/distributed-caching.md"]
+
+  - query: "How do you prevent a cache stampede?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/cache-patterns.md"]
+
+  - query: "What is the difference between Redis Cluster and Redis Sentinel?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/distributed-caching.md"]
+
+  - query: "How does HTTP caching work with Cache-Control headers?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/cdn-and-http-caching.md"]
+
+  - query: "What TTL should I set for my cache entries?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/eviction-policies.md"]
+
+  - query: "What is stale-while-revalidate?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/cache-invalidation.md"]
+
+  - query: "How does Redis persistence work — RDB vs AOF?"
+    expected_layer: "anchor"
+    expected_sources: ["caching/redis-persistence.md"]
+
+  # =========================================================================
+  # Multi-domain: Messaging queries
+  # =========================================================================
+  - query: "What is a message queue and why would I use one?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/message-queues-intro.md"]
+
+  - query: "How do Kafka topics and partitions work?"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/kafka-fundamentals.md"]
+
+  - query: "What is the difference between at-most-once and at-least-once delivery?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/delivery-guarantees.md"]
+
+  - query: "What is event sourcing and CQRS?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/event-driven-architecture.md"]
+
+  - query: "How does the outbox pattern ensure reliable message publishing?"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/delivery-guarantees.md"]
+
+  - query: "What is a dead-letter queue and when do you use one?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/dlq-and-retry.md"]
+
+  - query: "What are RabbitMQ exchanges and how do they route messages?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/rabbitmq-fundamentals.md"]
+
+  - query: "What is the saga pattern for distributed transactions?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/event-driven-architecture.md"]
+
+  - query: "What windowing strategies exist in stream processing?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/stream-processing.md"]
+
+  - query: "How do you implement idempotent message processing?"
+    expected_layer: "anchor"
+    expected_sources: ["messaging/delivery-guarantees.md"]
+
+  # =========================================================================
+  # Cross-domain queries (should find results from multiple domains)
+  # =========================================================================
+  - query: "How do you implement rate limiting using Redis sorted sets?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/redis-data-structures.md"]
+
+  - query: "What is replication lag and how do you handle it in databases and caching?"
+    expected_layer: "full_search"
+    expected_sources: ["databases/replication.md", "caching/distributed-caching.md"]
+
+  - query: "How does the circuit breaker pattern apply to message brokers?"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/dlq-and-retry.md"]
+
+  - query: "What role does caching play in reducing database load?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/caching-strategies.md", "databases/connection-pooling.md"]
+
+  - query: "How do you combine event sourcing with database transactions?"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/event-driven-architecture.md", "databases/transactions.md"]
+
+  - query: "What is the relationship between consistent hashing and database sharding?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/distributed-caching.md", "databases/partitioning.md"]
+
+  - query: "How do you invalidate a distributed cache when the database changes?"
+    expected_layer: "full_search"
+    expected_sources: ["caching/cache-invalidation.md"]
+
+  - query: "What serialization format works best for Kafka messages?"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/message-serialization.md"]
+
+  # =========================================================================
+  # Ambiguous term hard negatives — should NOT be caught by Layer 1/2
+  # when no domain is specified
+  # =========================================================================
+  - query: "explain how a heap works"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["dsa/data-structures/heaps.md"]
+
+  - query: "what is an index"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["databases/indexing.md", "dsa/data-structures/arrays.md"]
+
+  - query: "how does a queue work"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["dsa/data-structures/queues.md", "messaging/message-queues-intro.md"]
+
+  - query: "what is partitioning"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["databases/partitioning.md"]
+
+  - query: "what is replication"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["databases/replication.md"]
+
+  - query: "explain the LRU algorithm"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["caching/eviction-policies.md"]
+
+  - query: "what is a hash"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["dsa/data-structures/hash-maps.md"]
+
+  - query: "how do locks work"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["databases/transactions.md"]
+
+  - query: "explain B-tree"
+    expected_layer: "full_search"
+    must_not_layer: ["intent"]
+    expected_sources: ["databases/indexing.md", "dsa/data-structures/trees-advanced.md"]
+
+  - query: "how does a lock work in databases vs programming"
+    expected_layer: "full_search"
+    expected_sources: ["databases/transactions.md"]
+
+  - query: "what is a queue in messaging vs data structures"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/message-queues-intro.md", "dsa/data-structures/queues.md"]
+
+  - query: "partition in databases vs Kafka"
+    expected_layer: "full_search"
+    expected_sources: ["databases/partitioning.md", "messaging/kafka-fundamentals.md"]
+
+  # =========================================================================
+  # Vague queries (should still return reasonable results)
+  # =========================================================================
+  - query: "database stuff"
+    expected_layer: "full_search"
+    expected_sources: ["databases/relational-model.md", "databases/sql-fundamentals.md"]
+
+  - query: "caching"
+    expected_layer: "full_search"
+    expected_sources: ["caching/caching-strategies.md"]
+
+  - query: "messaging patterns"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/message-queues-intro.md", "messaging/event-driven-architecture.md"]
+
+  - query: "redis"
+    expected_layer: "full_search"
+    expected_sources: ["caching/redis-data-structures.md", "caching/redis-persistence.md"]
+
+  - query: "kafka"
+    expected_layer: "full_search"
+    expected_sources: ["messaging/kafka-fundamentals.md"]
