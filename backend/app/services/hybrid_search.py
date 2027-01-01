@@ -20,6 +20,7 @@ class ScoredChunk:
     reviewed: bool = False
     heading_path: str = ""
     via_xref: bool = False                    # admitted through a `related:` link, not the main search
+    via_diversity: bool = False               # swapped in because its file was missing from the top results
 
 
 STOP_WORDS = frozenset({

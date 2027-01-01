@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     XREF_ENABLED: bool = False                # cross-reference resolution over `related:` links
     XREF_SCORE_THRESHOLD: float = 0.35        # min rerank score for a related chunk to be admitted
     XREF_MAX_ADDED: int = 2                   # cap on related chunks admitted per query
+    # Same swap rule, but from files already in the reranked candidates: no links, no extra search.
+    FILE_DIVERSITY_ENABLED: bool = False
+    FILE_DIVERSITY_SCORE_THRESHOLD: float = 0.35
+    FILE_DIVERSITY_MAX_ADDED: int = 2
     SECTION_EXPANSION_ENABLED: bool = False   # give the model the full H2 section instead of the chunk
     SECTION_MAX_TOKENS: int = 600             # larger sections are not expanded
     SECTION_CONTEXT_MAX_TOKENS: int = 2000    # no further expansion once a query's context would exceed this
