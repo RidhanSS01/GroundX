@@ -154,6 +154,15 @@ Deep content here with the specifics we're looking for.
         deep_chunks = [c for c in chunks if "Deep content" in c.text]
         assert len(deep_chunks) > 0
         assert "Sub Section" in deep_chunks[0].text or "Deep Section" in deep_chunks[0].text
+        assert deep_chunks[0].metadata["heading_path"].endswith("Deep Section")
+        assert deep_chunks[0].metadata["heading_path"].startswith("Main Title")
+
+    def test_heading_path_in_metadata_matches_text_prefix(self):
+        content = "# Title\n\n## Part A\n\n" + "alpha " * 250 + "\n\n## Part B\n\n" + "beta " * 250
+        chunks = chunk_document(content, {"filename": "t.md"}, chunk_size=200, chunk_overlap=0)
+        for c in chunks:
+            assert c.metadata["heading_path"], c.text[:40]
+            assert f"[{c.metadata['heading_path']}]" in c.text
 
     def test_metadata_passed_through(self):
         content = "# Title\n\nSome content."
@@ -736,3 +745,103 @@ title: "Bad Heading"
         errors = lint_file(str(doc_dir / "badhead.md"), expected_domain="dsa")
         has_heading_error = any("H1" in e for e in errors)
         assert has_heading_error
+
+
+# ─── Anchor domain payload (close-score rule depends on it) ────────
+
+def _scripts_on_path():
+    import sys
+    scripts = os.path.join(os.path.dirname(__file__), "..", "..", "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+
+
+class TestAnchorDomainPayload:
+    def test_payload_carries_domain_from_kb_topic(self):
+        _scripts_on_path()
+        from ingest_anchors import build_anchor_payload
+        payload = build_anchor_payload(
+            {"question": "q?", "answer": "a", "topic": "indexing", "related": []},
+            {"indexing": "databases"}, "hash", "model",
+        )
+        assert payload["domain"] == "databases"
+        assert payload["topic"] == "indexing"
+
+    def test_unknown_topic_is_rejected(self):
+        _scripts_on_path()
+        from ingest_anchors import build_anchor_payload
+        with pytest.raises(ValueError, match="no KB doc"):
+            build_anchor_payload(
+                {"question": "q?", "answer": "a", "topic": "nope"}, {}, "h", "m",
+            )
+
+    def test_every_real_anchor_topic_maps_to_one_kb_domain(self):
+        _scripts_on_path()
+        from ingest_anchors import build_anchor_payload, load_topic_domains
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        kb_root = os.path.join(root, "data", "kb")
+        anchors_path = os.path.join(root, "data", "anchors.yaml")
+        if not (os.path.isdir(kb_root) and os.path.isfile(anchors_path)):
+            pytest.skip("KB or anchors not found")
+        topic_domains = load_topic_domains(kb_root)
+        with open(anchors_path) as f:
+            anchors = yaml.safe_load(f)["anchors"]
+        domains = set()
+        for a in anchors:
+            domains.add(build_anchor_payload(a, topic_domains, "h", "m")["domain"])
+        assert {"dsa", "databases", "caching", "messaging"} <= domains
+
+    @pytest.mark.asyncio
+    async def test_close_score_rule_fires_on_real_payload_shape(self):
+        """The rule needs `domain` in the payload; build it the way ingestion does."""
+        _scripts_on_path()
+        from unittest.mock import AsyncMock, MagicMock
+        from ingest_anchors import build_anchor_payload
+
+        topic_domains = {"heaps": "dsa", "indexing": "databases"}
+        p1, p2 = MagicMock(), MagicMock()
+        p1.score, p2.score = 0.95, 0.94
+        p1.payload = build_anchor_payload(
+            {"question": "q1", "answer": "a1", "topic": "heaps"}, topic_domains, "h", "m")
+        p2.payload = build_anchor_payload(
+            {"question": "q2", "answer": "a2", "topic": "indexing"}, topic_domains, "h", "m")
+        result = MagicMock()
+        result.points = [p1, p2]
+        qdrant = AsyncMock()
+        qdrant.query_points.return_value = result
+
+        matcher = AnchorMatcher(collection_name="x", threshold=0.90)
+        assert await matcher.match([0.1] * 384, qdrant, query_text="q") is None
+
+
+# ─── Prompt builder ──────────────────────────────────────────────────
+
+class TestPromptBuilder:
+    def test_source_headers_include_domain_and_reviewed(self):
+        from dataclasses import dataclass
+
+        @dataclass
+        class FakeChunk:
+            text: str
+            source_file: str
+            chunk_index: int
+            similarity_score: float
+            domain: str
+            reviewed: bool
+            heading_path: str
+
+        from app.api.chat import _build_messages
+
+        chunks = [
+            FakeChunk("Binary search divides...", "dsa/binary-search.md", 0, 0.95, "dsa", True, "Binary Search > What It Is"),
+            FakeChunk("An index speeds up...", "databases/indexing.md", 0, 0.88, "databases", False, ""),
+        ]
+        messages = _build_messages("what is an index?", chunks)
+        user_msg = messages[1]["content"]
+        assert "[1] dsa/binary-search.md | dsa | Binary Search > What It Is | reviewed: yes" in user_msg
+        assert "[2] databases/indexing.md | databases | - | reviewed: no" in user_msg
+
+    def test_system_prompt_mentions_different_domains(self):
+        from app.api.chat import SYSTEM_PROMPT
+        assert "different domains" in SYSTEM_PROMPT.lower() or "different meaning" in SYSTEM_PROMPT.lower()
+        assert "heading path" in SYSTEM_PROMPT.lower()

@@ -1,0 +1,32 @@
+# Per-user rate limits. Units: a cache hit / intent / anchor / refusal costs 1, a full RAG answer 5,
+# plus 2 more when HyDE ran and 1 more when a follow-up was rewritten (each adds an LLM call). Limits live here, never in code.
+costs: {cache_hit: 1, intent: 1, anchor: 1, refusal: 1, full_search: 5, hyde_extra: 2, rewrite: 1}
+
+plans:
+  # voice_seconds_daily: seconds of speech a person may send per UTC day (admin: unlimited)
+  guest: {bucket_capacity: 10, refill_per_minute: 2, daily_units: 30,  max_concurrent_streams: 1, voice_seconds_daily: 60}
+  free:  {bucket_capacity: 30, refill_per_minute: 6, daily_units: 300, max_concurrent_streams: 2, voice_seconds_daily: 900}
+  admin: {unlimited: true}
+
+# All guests behind one IP share this many units per UTC day, so clearing cookies does not reset the limit.
+guest_ip_daily_units: 60
+
+# All guests behind one IP share this many seconds of speech per UTC day (clearing cookies does not reset it).
+guest_ip_voice_seconds_daily: 180
+
+# The account page shows this many days of usage (today included). Daily counters are kept one day
+# longer than that, so the oldest day shown is never half-expired.
+usage_history_days: 7
+
+# Concurrency slots older than this are ignored, so a crashed request cannot hold a slot forever.
+concurrency_stale_s: 300
+
+# Edge limits (sliding window): {limit, window_s}
+edge:
+  login_per_email: {limit: 5,  window_s: 900}
+  login_per_ip:    {limit: 20, window_s: 900}
+  signup_per_ip:   {limit: 5,  window_s: 3600}
+  reset_per_email: {limit: 3,  window_s: 3600}
+  password_change_per_user: {limit: 5,  window_s: 900}
+  kb_report_per_person:     {limit: 10, window_s: 3600}
+  kb_report_per_ip:         {limit: 30, window_s: 3600}

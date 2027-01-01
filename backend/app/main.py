@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,11 +9,24 @@ from qdrant_client import AsyncQdrantClient
 
 from app.adapters import init_adapters
 from app.api.admin import router as admin_router
+from app.api.admin_dashboard import router as admin_dashboard_router
+from app.api.auth import router as auth_router
 from app.api.cache import router as cache_router
 from app.api.chat import router as chat_router
+from app.api.conversations import router as conversations_router
+from app.api.feedback import migrate_legacy_feedback, router as feedback_router
+from app.api.github_auth import router as github_router
 from app.api.health import router as health_router
 from app.api.kb import router as kb_router, load_ambiguity_config
+from app.api.me import router as me_router
+from app.api.public import router as public_router
+from app.auth.repo import ensure_indexes as ensure_auth_indexes
+from app.auth.setup import configure_security, init_auth_state
 from app.core.config import get_settings
+from app.ratelimit.limiter import RateLimiter
+from app.ratelimit.plans import load_plans
+from app.services import conversations as conversations_service
+from app.services.rewrite import load_rewrite_config
 from app.services.anchor_matcher import AnchorMatcher
 from app.services.bm25_index import BM25Index
 from app.services.embeddings import EmbeddingService
@@ -21,8 +35,24 @@ from app.services.gateway.circuit_breaker import CircuitBreaker
 from app.services.gateway.quota import QuotaTracker
 from app.services.gateway.router import Router
 from app.services.intent_matcher import IntentMatcher
+from app.services.kb_version import compute_kb_version
 from app.services.reranker import Reranker
 from app.services.registry import ModelRegistry
+
+
+def _configure_app_logging() -> None:
+    """uvicorn only configures its own loggers; without this the app's INFO lines (including the
+    dev console email with the verification/reset link) would be silently dropped."""
+    app_logger = logging.getLogger("app")
+    app_logger.setLevel(logging.INFO)
+    if not app_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
+        app_logger.addHandler(handler)
+        app_logger.propagate = False
+
+
+_configure_app_logging()
 
 
 @asynccontextmanager
@@ -33,6 +63,15 @@ async def lifespan(app: FastAPI):
     app.state.mongodb = mongo_client[settings.MONGODB_DB_NAME]
 
     app.state.redis = aioredis.from_url(settings.REDIS_URL)
+
+    # Fails startup outside dev when JWT_SECRET is missing or under 32 bytes.
+    init_auth_state(
+        app, settings=settings, db=app.state.mongodb, redis=app.state.redis,
+    )
+    project_root_for_plans = Path(__file__).resolve().parent.parent.parent
+    app.state.plans = load_plans(str(project_root_for_plans / settings.PLANS_CONFIG_PATH))
+    app.state.limiter = RateLimiter(app.state.redis, app.state.plans)
+    app.state.rewrite_config = load_rewrite_config(str(project_root_for_plans / "config" / "rewrite.yaml"))
 
     app.state.qdrant = AsyncQdrantClient(
         host=settings.QDRANT_HOST, port=settings.QDRANT_PORT
@@ -69,6 +108,13 @@ async def lifespan(app: FastAPI):
 
     app.state.ambiguity_config = load_ambiguity_config()
 
+    try:
+        app.state.kb_version = await compute_kb_version(
+            app.state.qdrant, settings.QDRANT_COLLECTION,
+        )
+    except Exception:
+        app.state.kb_version = ""
+
     breaker = CircuitBreaker(
         failure_threshold=settings.CB_FAILURE_THRESHOLD,
         cooldown_s=settings.CB_COOLDOWN_S,
@@ -91,20 +137,46 @@ async def lifespan(app: FastAPI):
     )
 
     db = app.state.mongodb
+    await ensure_auth_indexes(db)
+    await conversations_service.ensure_indexes(db)
     await db.llm_usage_log.create_index("timestamp")
     await db.response_cache.create_index("embedding_model")
     await db.response_cache.create_index("created_at")
+    await db.query_log.create_index("created_at")
+    await db.query_log.create_index("query_id", unique=True)
+    await db.query_log.create_index("layer")
+    await db.query_log.create_index("feedback.rating")
+    await db.query_log.create_index("top_rerank_score")
+    await db.kb_reports.create_index("created_at")
+    await db.feedback.create_index("created_at")
+    await db.users.create_index("created_at")
+    try:
+        await migrate_legacy_feedback(db)
+        await db.feedback.create_index("query_id", unique=True)
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "Feedback migration/index failed", exc_info=True,
+        )
 
     yield
 
+    await provider_registry.aclose()          # each provider's shared HTTP client
     mongo_client.close()
     await app.state.redis.aclose()
     await app.state.qdrant.close()
 
 
 app = FastAPI(title="GroundX API", version="0.2.0", lifespan=lifespan)
+configure_security(app, get_settings())
 app.include_router(health_router)
+app.include_router(auth_router)
+app.include_router(github_router)
+app.include_router(me_router)
 app.include_router(chat_router)
+app.include_router(conversations_router)
 app.include_router(cache_router)
 app.include_router(admin_router)
+app.include_router(admin_dashboard_router)
 app.include_router(kb_router)
+app.include_router(public_router)
+app.include_router(feedback_router)
