@@ -59,6 +59,14 @@ class Settings(BaseSettings):
     RERANK_CANDIDATES: int = 20
     RERANK_ENABLED: bool = True
 
+    # Structure-aware retrieval (off by default). "Tokens" are words, as in CHUNK_SIZE.
+    XREF_ENABLED: bool = False                # cross-reference resolution over `related:` links
+    XREF_SCORE_THRESHOLD: float = 0.35        # min rerank score for a related chunk to be admitted
+    XREF_MAX_ADDED: int = 2                   # cap on related chunks admitted per query
+    SECTION_EXPANSION_ENABLED: bool = False   # give the model the full H2 section instead of the chunk
+    SECTION_MAX_TOKENS: int = 600             # larger sections are not expanded
+    SECTION_CONTEXT_MAX_TOKENS: int = 2000    # no further expansion once a query's context would exceed this
+
     GATEWAY_DEADLINE_S: float = 45.0
     CB_FAILURE_THRESHOLD: int = 3
     CB_COOLDOWN_S: float = 30.0

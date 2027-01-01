@@ -17,7 +17,7 @@ from app.api.conversations import router as conversations_router
 from app.api.feedback import migrate_legacy_feedback, router as feedback_router
 from app.api.github_auth import router as github_router
 from app.api.health import router as health_router
-from app.api.kb import router as kb_router, load_ambiguity_config
+from app.api.kb import library_for, load_ambiguity_config, router as kb_router
 from app.api.me import router as me_router
 from app.api.public import router as public_router
 from app.api.voice_ws import router as voice_router
@@ -108,6 +108,7 @@ async def lifespan(app: FastAPI):
     bm25_index = BM25Index()
     count = await bm25_index.build(app.state.qdrant, settings.QDRANT_COLLECTION)
     app.state.bm25_index = bm25_index
+    app.state.related_map = library_for(app).related_map()
 
     app.state.ambiguity_config = load_ambiguity_config()
 

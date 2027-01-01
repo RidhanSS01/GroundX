@@ -166,19 +166,33 @@ class KBLibrary:
                 return doc
         return None
 
-    def detail(self, domain: str, topic: str) -> dict | None:
-        doc = self.get(domain, topic)
-        if doc is None:
-            return None
-        by_key = {(d.domain, d.topic): d for d in self.docs()}
-        related = []
+    @staticmethod
+    def _resolve_related(doc: KBDoc, by_key: dict[tuple[str, str], KBDoc]) -> list[KBDoc]:
+        """The documents a doc's `related:` entries point to; unknown targets and self-links are dropped."""
+        targets = []
         for ref in doc.related_raw:
             parts = ref.strip().strip("/").split("/")
             if len(parts) < 2:
                 continue
             target = by_key.get((parts[0], parts[-1]))
             if target and target is not doc:
-                related.append({"domain": target.domain, "topic": target.topic, "title": target.title})
+                targets.append(target)
+        return targets
+
+    def related_map(self) -> dict[str, list[str]]:
+        """filename -> filenames of its `related:` documents, for cross-reference resolution."""
+        docs = self.docs()
+        by_key = {(d.domain, d.topic): d for d in docs}
+        return {d.filename: [t.filename for t in self._resolve_related(d, by_key)] for d in docs}
+
+    def detail(self, domain: str, topic: str) -> dict | None:
+        doc = self.get(domain, topic)
+        if doc is None:
+            return None
+        by_key = {(d.domain, d.topic): d for d in self.docs()}
+        related = [
+            {"domain": t.domain, "topic": t.topic, "title": t.title} for t in self._resolve_related(doc, by_key)
+        ]
         return {
             **doc.summary(), "markdown": doc.body, "headings": extract_headings(doc.body),
             "related": related, "references": doc.references,

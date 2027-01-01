@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from app.api.kb import get_library
 from app.auth.deps import Identity, attach_guest_cookie, get_identity
 from app.core.config import get_settings
 from app.services import conversations as conv
@@ -19,6 +20,7 @@ from app.services.pacer import pace_cached_text, pace_tokens
 from app.services.query_log import generate_query_id, log_query
 from app.ratelimit.edge import request_ip
 from app.services.retrieval_pipeline import retrieval_pipeline
+from app.services.section_expansion import expand_sections
 from app.services.rewrite import (
     RewriteOutcome, format_history_for_answer, rewrite_question,
 )
@@ -76,6 +78,7 @@ def _format_sources(chunks):
             "similarity_score": c.similarity_score,
             "domain": c.domain,
             "reviewed": c.reviewed,
+            "via_xref": c.via_xref,
         }
         for c in chunks
     ]
@@ -366,7 +369,7 @@ class ChatContext:
 async def _run_retrieval(request: Request, query: str, domains, settings, query_embedding=None):
     state = request.app.state
     try:
-        return await retrieval_pipeline(
+        result = await retrieval_pipeline(
             query=query,
             embedding_service=state.embedding_service,
             qdrant_client=state.qdrant,
@@ -386,7 +389,19 @@ async def _run_retrieval(request: Request, query: str, domains, settings, query_
             domains=domains,
             ambiguous_terms=getattr(state, "ambiguity_config", None),
             query_embedding=query_embedding,
+            related_map=getattr(state, "related_map", None),
+            xref_enabled=settings.XREF_ENABLED,
+            xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
+            xref_max_added=settings.XREF_MAX_ADDED,
         )
+        if settings.SECTION_EXPANSION_ENABLED and result.chunks:
+            # Before the prompt and the sources are built, so the [n] marks and the source list stay aligned.
+            result.chunks = await asyncio.to_thread(
+                expand_sections, result.chunks, get_library(request),
+                settings.SECTION_MAX_TOKENS, settings.SECTION_CONTEXT_MAX_TOKENS,
+            )
+            result.chunks_used = len(result.chunks)
+        return result
     except Exception:
         raise HTTPException(status_code=503, detail="Retrieval failed")
 

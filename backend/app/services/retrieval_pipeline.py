@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -70,6 +71,52 @@ async def _generate_hyde(
         return None
 
 
+async def _add_cross_references(
+    query: str,
+    query_embedding: list[float],
+    chunks: list[ScoredChunk],
+    related_map: dict[str, list[str]],
+    qdrant_client: AsyncQdrantClient,
+    collection_name: str,
+    reranker,
+    domains: list[str] | None,
+    top_k: int,
+    score_threshold: float,
+    max_added: int,
+) -> list[ScoredChunk]:
+    """Admit the best chunk of documents linked (`related:`) from the retrieved ones, if the reranker agrees.
+
+    The result never exceeds top_k: when it is full, an admitted chunk replaces the lowest-scored chunk
+    whose file still has another chunk in the result, so no retrieved file is ever lost. If every file
+    has only one chunk left, nothing more is admitted."""
+    retrieved_files = {c.source_file for c in chunks}
+    candidate_files = {r for f in retrieved_files for r in related_map.get(f, [])} - retrieved_files
+    if not candidate_files:
+        return chunks
+
+    candidates = await semantic_search(
+        query_embedding, qdrant_client, collection_name,
+        top_k=2 * len(candidate_files), domains=domains, filenames=candidate_files,
+    )
+    best_per_file: dict[str, ScoredChunk] = {}
+    for chunk, score in await reranker.rerank(query, candidates):      # best first
+        if score >= score_threshold and chunk.source_file not in best_per_file:
+            chunk.similarity_score = score
+            chunk.via_xref = True
+            best_per_file[chunk.source_file] = chunk
+
+    result = list(chunks)
+    for chunk in list(best_per_file.values())[:max_added]:
+        if len(result) >= top_k:
+            per_file = Counter(c.source_file for c in result)
+            redundant = [c for c in result if per_file[c.source_file] > 1]
+            if not redundant:
+                break
+            result.remove(min(redundant, key=lambda c: c.similarity_score))
+        result.append(chunk)
+    return result
+
+
 async def retrieval_pipeline(
     query: str,
     embedding_service: EmbeddingService,
@@ -90,6 +137,10 @@ async def retrieval_pipeline(
     domains: list[str] | None = None,
     ambiguous_terms: set[str] | None = None,
     query_embedding: list[float] | None = None,
+    related_map: dict[str, list[str]] | None = None,
+    xref_enabled: bool = False,
+    xref_score_threshold: float = 0.35,
+    xref_max_added: int = 2,
 ) -> RetrievalPipelineResult:
     """`query_embedding` may be passed in when the caller already computed it (the cache lookup does)."""
     t0 = time.perf_counter()
@@ -217,6 +268,12 @@ async def retrieval_pipeline(
     diverse_chunks = maximal_marginal_relevance(
         fused, query_embedding, embedding_service, lam=mmr_lambda, top_k=top_k,
     )
+
+    if xref_enabled and related_map and reranker:
+        diverse_chunks = await _add_cross_references(
+            query, query_embedding, diverse_chunks, related_map, qdrant_client, collection_name,
+            reranker, domains, top_k, xref_score_threshold, xref_max_added,
+        )
 
     elapsed = round((time.perf_counter() - t0) * 1000)
     return RetrievalPipelineResult(
