@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GroundX · Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#B8C0CA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 1020px; background: #0B0D10; color: #E7EAEE; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<header style="border-bottom: 1px solid #1E232B">
+<div style="padding: 0 28px; min-height: 60px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="12" rx="3" fill="none" stroke="#E7EAEE" stroke-width="1.6"></rect><line x1="3" y1="19" x2="19" y2="19" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round"></line></svg>
+<span style="font-weight: 600">GroundX</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0; border: 1px solid #2A303A; border-radius: 6px; padding: 1px 6px">admin</span>
+</div>
+<nav aria-label="Admin sections" style="display: flex; gap: 4px; flex-wrap: wrap; font-size: 13px">
+<a href="#" style="padding: 6px 10px; border-radius: 8px; background: #151920; color: #E7EAEE">Overview</a>
+<a href="#" style="padding: 6px 10px; border-radius: 8px">Providers</a>
+<a href="#" style="padding: 6px 10px; border-radius: 8px">Feedback</a>
+<a href="#" style="padding: 6px 10px; border-radius: 8px">Users</a>
+<a href="#" style="padding: 6px 10px; border-radius: 8px">Evaluation</a>
+</nav>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #F2B544; border: 1px solid #5A4520; border-radius: 6px; padding: 2px 8px">sample data</span>
+</div>
+</header>
+
+<div style="padding: 28px; display: flex; flex-direction: column; gap: 24px; max-width: 1384px; margin: 0 auto">
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+<div style="background: #0E1115; border: 1px solid #1E232B; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #9BA4B0">{{k.label}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">{{k.value}}</span>
+<span style="font-size: 12px; color: #8A939F">{{k.note}}</span>
+</div>
+</sc-for>
+</div>
+
+<section style="background: #0E1115; border: 1px solid #1E232B; border-radius: 12px; overflow: hidden">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 16px 18px; border-bottom: 1px solid #1E232B; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Provider health</h2>
+<span style="font-size: 12px; color: #9BA4B0">circuit state, quota this minute, latency (EWMA of first visible token)</span>
+<button style="margin-left: auto; min-height: 36px; padding: 0 12px; background: #151920; border: 1px solid #2A303A; border-radius: 8px; color: #E7EAEE; font: inherit; font-size: 13px; cursor: pointer">Reload config</button>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px">
+<thead><tr style="text-align: left; color: #8A939F; font-size: 12px">
+<th style="padding: 10px 18px; font-weight: 500">Model</th><th style="padding: 10px 12px; font-weight: 500">Circuit</th><th style="padding: 10px 12px; font-weight: 500">Requests / min</th><th style="padding: 10px 12px; font-weight: 500">Tokens / min</th><th style="padding: 10px 12px; font-weight: 500">First token</th><th style="padding: 10px 18px; font-weight: 500">Last error</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{providers}}" as="p" hint-placeholder-count="6">
+<tr style="border-top: 1px solid #1A1F26">
+<td style="padding: 12px 18px"><div style="font-family: 'Geist Mono', monospace; font-size: 13px">{{p.key}}</div><div style="font-size: 12px; color: #8A939F">{{p.model}}</div></td>
+<td style="padding: 12px"><span style="{{p.circuitStyle}}">{{p.circuit}}</span></td>
+<td style="padding: 12px; font-family: 'Geist Mono', monospace; color: #B8C0CA">{{p.rpm}}</td>
+<td style="padding: 12px"><div style="display: flex; align-items: center; gap: 8px"><div style="width: 90px; height: 4px; background: #222832; border-radius: 2px"><div style="width: {{p.tpmBar}}; height: 4px; background: {{p.tpmColor}}; border-radius: 2px"></div></div><span style="font-family: 'Geist Mono', monospace; color: #B8C0CA">{{p.tpm}}</span></div></td>
+<td style="padding: 12px; font-family: 'Geist Mono', monospace; color: #B8C0CA">{{p.ttft}}</td>
+<td style="padding: 12px 18px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #9BA4B0">{{p.error}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<section style="flex: 999 1 560px; min-width: 0; background: #0E1115; border: 1px solid #1E232B; border-radius: 12px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; gap: 10px; padding: 16px 18px; border-bottom: 1px solid #1E232B">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Feedback to triage</h2>
+<span style="font-size: 12px; color: #9BA4B0">thumbs-down, newest first</span>
+<a href="#" style="margin-left: auto; font-size: 13px">Export as eval candidates</a>
+</div>
+<sc-for list="{{feedback}}" as="f" hint-placeholder-count="4">
+<a href="#" style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-top: 1px solid #1A1F26; color: #E7EAEE">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #FFB4B8; border: 1px solid #5C2A2E; border-radius: 5px; padding: 0 6px">{{f.reason}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0">{{f.route}}</span>
+<span style="margin-left: auto; font-size: 12px; color: #8A939F">{{f.when}}</span>
+</div>
+<div>{{f.question}}</div>
+<div style="font-size: 12px; color: #9BA4B0">{{f.note}}</div>
+</a>
+</sc-for>
+</section>
+
+<section style="flex: 1 1 340px; min-width: 0; background: #0E1115; border: 1px solid #1E232B; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Rate limits today</h2>
+<sc-for list="{{limits}}" as="l" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 120px; font-size: 13px">{{l.scope}}</span>
+<div style="flex-grow: 1; height: 6px; background: #222832; border-radius: 3px"><div style="width: {{l.bar}}; height: 6px; background: #F2B544; border-radius: 3px"></div></div>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #B8C0CA; width: 40px; text-align: right">{{l.count}}</span>
+</div>
+</sc-for>
+<div style="font-size: 12px; color: #8A939F">429 responses by scope. Burst = token bucket empty; daily = plan cap; edge = login and signup limits.</div>
+<div style="border-top: 1px solid #1E232B; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9BA4B0">Knowledge base</span><span style="font-family: 'Geist Mono', monospace">kb e6b83031</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9BA4B0">Unreviewed docs</span><span style="font-family: 'Geist Mono', monospace; color: #F2B544">28 of 66</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #9BA4B0">Chaos mode</span><span style="font-family: 'Geist Mono', monospace">off</span></div>
+</div>
+</section>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DDC97","options":["#3DDC97","#5EB7FF","#F2B544","#C9A2FF"]},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#3DDC97';
+    const badge = (fg, bd) => 'font-family: Geist Mono, monospace; font-size: 11px; color: ' + fg + '; border: 1px solid ' + bd + '; border-radius: 5px; padding: 1px 7px';
+    const closed = badge('#9BE7C4', '#1F4D3A');
+    const half = badge('#F2B544', '#5A4520');
+    const open = badge('#FFB4B8', '#5C2A2E');
+    return {
+      accent: accent,
+      kpis: [
+        { label: 'Questions today', value: '1,284', note: 'users and guests' },
+        { label: 'Answered without an LLM', value: '31%', note: 'cache, Layer 1, Layer 2' },
+        { label: 'Fallback rate', value: '4.2%', note: 'answered by a later candidate' },
+        { label: 'Thumbs down', value: '17', note: '9 not yet triaged' }
+      ],
+      providers: [
+        { key: 'groq-large', model: 'openai/gpt-oss-120b', circuit: 'CLOSED', circuitStyle: closed, rpm: '12 / 30', tpm: '5.1K / 8K', tpmBar: '64%', tpmColor: accent, ttft: '410 ms', error: '—' },
+        { key: 'groq-small', model: 'openai/gpt-oss-20b', circuit: 'CLOSED', circuitStyle: closed, rpm: '4 / 30', tpm: '1.2K / 8K', tpmBar: '15%', tpmColor: accent, ttft: '290 ms', error: '—' },
+        { key: 'groq-qwen', model: 'qwen/qwen3.8-27b', circuit: 'HALF_OPEN', circuitStyle: half, rpm: '0 / 30', tpm: '0 / 8K', tpmBar: '0%', tpmColor: accent, ttft: '—', error: '503 · trial pending' },
+        { key: 'gemini-flash', model: 'gemini-3.8-flash', circuit: 'OPEN', circuitStyle: open, rpm: '2 / 5', tpm: '—', tpmBar: '0%', tpmColor: accent, ttft: '—', error: 'timeout · first token' },
+        { key: 'gemini-flash-lite', model: 'gemini-3.5-flash-lite', circuit: 'CLOSED', circuitStyle: closed, rpm: '3 / 15', tpm: '—', tpmBar: '0%', tpmColor: accent, ttft: '520 ms', error: '—' },
+        { key: 'local-llama', model: 'ollama · llama3.2', circuit: 'CLOSED', circuitStyle: closed, rpm: '∞', tpm: '∞', tpmBar: '0%', tpmColor: accent, ttft: '1.9 s', error: '—' }
+      ],
+      feedback: [
+        { reason: 'should_refuse', route: 'L3 · top 0.65', when: '12 min ago', question: 'How does garbage collection work in Java?', note: 'Out of scope, but passed the 0.20 refusal threshold' },
+        { reason: 'wrong_sources', route: 'L3 · top 0.31', when: '1 h ago', question: 'How does consistent hashing handle a node leaving?', note: 'Cited partitioning instead of distributed caching' },
+        { reason: 'incomplete', route: 'L3 · top 0.88', when: '3 h ago', question: 'Explain the outbox pattern', note: 'No doc yet: on the content list' },
+        { reason: 'wrong', route: 'L2 · anchor 0.93', when: 'yesterday', question: 'Is a heap the same as a priority queue?', note: 'Curated answer needs a correction' }
+      ],
+      limits: [
+        { scope: 'Burst (bucket)', count: '42', bar: '70%' },
+        { scope: 'Daily cap', count: '6', bar: '10%' },
+        { scope: 'Concurrency', count: '3', bar: '5%' },
+        { scope: 'Edge (login)', count: '11', bar: '18%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

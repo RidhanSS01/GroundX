@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GroundX · Chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#E7EAEE;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 900px; background: #0B0D10; color: #E7EAEE; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<aside style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; background: #0E1115; border-right: 1px solid #1E232B; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 4px 8px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="12" rx="3" fill="none" stroke="#E7EAEE" stroke-width="1.6"></rect><line x1="3" y1="19" x2="19" y2="19" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round"></line></svg>
+<span style="font-weight: 600; font-size: 16px; letter-spacing: -0.01em">GroundX</span>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0; border: 1px solid #2A303A; border-radius: 6px; padding: 1px 6px">beta</span>
+</div>
+<button style="display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 12px; background: #151920; color: #E7EAEE; border: 1px solid #2A303A; border-radius: 10px; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+New chat
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0">⌘N</span>
+</button>
+<div style="position: relative">
+<label for="conv-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search conversations</label>
+<input id="conv-search" type="search" placeholder="Search" style="width: 100%; box-sizing: border-box; min-height: 40px; padding: 0 44px 0 36px; background: #0B0D10; color: #E7EAEE; border: 1px solid #222832; border-radius: 10px; font: inherit">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#9BA4B0" stroke-width="1.5"></circle><path d="M10.5 10.5L14 14" stroke="#9BA4B0" stroke-width="1.5" stroke-linecap="round"></path></svg>
+<span style="position: absolute; right: 10px; top: 10px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0; border: 1px solid #2A303A; border-radius: 5px; padding: 0 5px">⌘K</span>
+</div>
+<nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; background: #151920; font-weight: 500">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10v6H7l-3 2.5v-2.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg>Chat</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; color: #B8C0CA">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h4v10H3zM9 3h4v10H9z" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>Library</a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; color: #B8C0CA">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 5v3l2 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>History</a>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8A939F; padding: 0 10px 6px">Today</div>
+<sc-for list="{{convosToday}}" as="c" hint-placeholder-count="3">
+<a href="#" style="{{c.style}}">{{c.title}}</a>
+</sc-for>
+<div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8A939F; padding: 12px 10px 6px">Yesterday</div>
+<sc-for list="{{convosYesterday}}" as="c" hint-placeholder-count="3">
+<a href="#" style="{{c.style}}">{{c.title}}</a>
+</sc-for>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="background: #12161C; border: 1px solid #1E232B; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #9BA4B0">Today's usage</span><span style="font-family: 'Geist Mono', monospace">42 / 300 units</span></div>
+<div style="height: 4px; background: #222832; border-radius: 2px"><div style="width: 14%; height: 4px; background: {{accent}}; border-radius: 2px"></div></div>
+<div style="font-size: 11px; color: #8A939F">Free plan · resets 00:00 UTC</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #1C222B; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">Y</div>
+<div style="display: flex; flex-direction: column"><span style="font-weight: 500">You</span><span style="font-size: 12px; color: #9BA4B0">Free plan</span></div>
+<button aria-label="Settings" style="margin-left: auto; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid transparent; border-radius: 8px; color: #9BA4B0; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+</button>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 56px; padding: 0 24px; border-bottom: 1px solid #1E232B">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">Shortest paths with negative edges</h1>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #B8C0CA; background: #151920; border: 1px solid #2A303A; border-radius: 6px; padding: 1px 7px">DSA</span>
+<button aria-label="Share conversation" style="margin-left: auto; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #222832; border-radius: 8px; color: #9BA4B0; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 5l3-3 3 3M3 9v4h10V9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+</header>
+
+<div style="flex-grow: 1; padding: 28px 24px; display: flex; flex-direction: column; align-items: center">
+<div style="width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 28px">
+
+<div style="align-self: flex-end; max-width: 80%; background: #151920; border: 1px solid #222832; border-radius: 14px 14px 4px 14px; padding: 10px 14px">How does Bellman-Ford handle negative edge weights?</div>
+
+<article style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9BA4B0">
+<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="12" rx="3" fill="none" stroke="#E7EAEE" stroke-width="1.8"></rect><line x1="3" y1="19" x2="19" y2="19" stroke="{{accent}}" stroke-width="2.4" stroke-linecap="round"></line></svg>
+GroundX · grounded in 5 sources
+</div>
+<p style="margin: 0">Bellman-Ford relaxes <strong>every edge V−1 times</strong>. Unlike Dijkstra, it never assumes a settled node is final, so a negative edge found later can still lower a distance <a href="#src-1" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">[1]</a>. That costs time: O(V·E) instead of Dijkstra's O((V+E) log V) <a href="#src-2" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">[2]</a>.</p>
+<pre style="margin: 0; background: #0E1115; border: 1px solid #1E232B; border-radius: 10px; padding: 14px 16px; font-family: 'Geist Mono', monospace; font-size: 13px; line-height: 1.6; overflow-x: auto; color: #D5DAE1"><code><span style="color: #C792EA">for</span> _ <span style="color: #C792EA">in</span> range(V - 1):
+    <span style="color: #C792EA">for</span> u, v, w <span style="color: #C792EA">in</span> edges:
+        <span style="color: #C792EA">if</span> dist[u] + w &lt; dist[v]:
+            dist[v] = dist[u] + w
+<span style="color: #8A939F"># one more pass: any improvement means a negative cycle</span></code></pre>
+<p style="margin: 0">To detect a <strong>negative cycle</strong>, run one extra pass. If any distance still improves, no shortest path exists <a href="#src-3" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">[3]</a>.</p>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<button aria-label="Helpful" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #222832; border-radius: 8px; color: #9BA4B0; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7l2.5-5c1 0 1.5.8 1.5 1.8V6h3.3c.8 0 1.4.8 1.2 1.6l-1.1 4.6c-.2.6-.7 1-1.3 1H5zM2 7h3v6H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Not helpful" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #222832; border-radius: 8px; color: #9BA4B0; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="transform: rotate(180deg)"><path d="M5 7l2.5-5c1 0 1.5.8 1.5 1.8V6h3.3c.8 0 1.4.8 1.2 1.6l-1.1 4.6c-.2.6-.7 1-1.3 1H5zM2 7h3v6H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+<button aria-label="Copy answer" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid #222832; border-radius: 8px; color: #9BA4B0; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M3 10V3h7" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg></button>
+<button onClick="{{toggleTrace}}" style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; background: #12161C; border: 1px solid #2A303A; border-radius: 8px; color: #E7EAEE; font: inherit; font-size: 13px; cursor: pointer">
+<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h3l2-4 2 8 2-4h3" fill="none" stroke="{{accent}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+How this was answered
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #9BA4B0">{{traceToggleLabel}}</span>
+</button>
+</div>
+
+<sc-if value="{{showTrace}}" hint-placeholder-val="{{ true }}">
+<div style="background: #0E1115; border: 1px solid #1E232B; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: 'Geist Mono', monospace; font-size: 12px">
+<span style="padding: 4px 8px; border: 1px dashed #2F3640; border-radius: 6px; color: #9BA4B0">L1 intent · miss</span>
+<span aria-hidden="true" style="color: #5B6470">→</span>
+<span style="padding: 4px 8px; border: 1px dashed #2F3640; border-radius: 6px; color: #9BA4B0">L2 anchor · miss · best 0.87</span>
+<span aria-hidden="true" style="color: #5B6470">→</span>
+<span style="padding: 4px 8px; border: 1px solid #2F3640; border-radius: 6px">L3 hybrid · 40 candidates</span>
+<span aria-hidden="true" style="color: #5B6470">→</span>
+<span style="padding: 4px 8px; border: 1px solid #2F3640; border-radius: 6px">rerank · top 0.94</span>
+<span aria-hidden="true" style="color: #5B6470">→</span>
+<span style="padding: 4px 8px; border: 1px solid {{accent}}; border-radius: 6px; color: {{accent}}">MMR · 5 chunks</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8A939F">Model</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">groq-large</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8A939F">First token</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">412 ms</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8A939F">Fallback</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">none</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #8A939F">HyDE · cache</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px">no · miss</span></div>
+</div>
+</div>
+</sc-if>
+</article>
+
+<div style="align-self: flex-end; max-width: 80%; background: #151920; border: 1px solid #222832; border-radius: 14px 14px 4px 14px; padding: 10px 14px">And its space complexity?</div>
+
+<article style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #9BA4B0">
+<span style="font-family: 'Geist Mono', monospace; border: 1px solid #2A303A; border-radius: 6px; padding: 1px 7px">rewritten</span>
+"What is the space complexity of Bellman-Ford?"
+</div>
+<p style="margin: 0"><strong>O(V)</strong>: one distance per vertex (plus a predecessor per vertex if you rebuild paths). The edge list is input, not extra space.</p>
+<div style="display: flex; align-items: center; gap: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; color: {{accent}}">
+<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7 1L2 7h3.5L5 11l5-6H6.5z" fill="{{accent}}"></path></svg>
+Layer 2 · curated answer · no LLM call · 9 ms
+</div>
+</article>
+
+</div>
+</div>
+
+<div style="padding: 16px 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<form style="width: 100%; max-width: 760px; background: #12161C; border: 1px solid #2A303A; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+<label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Ask a question</label>
+<textarea id="ask" rows="2" placeholder="Ask about DSA, databases, caching or messaging…" style="resize: none; background: none; border: none; color: #E7EAEE; font: inherit; font-size: 15px; outline: none"></textarea>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<button type="button" style="display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; background: #0E1115; border: 1px solid #2A303A; border-radius: 8px; color: #B8C0CA; font: inherit; font-size: 13px; cursor: pointer">All domains
+<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></button>
+<button type="button" aria-label="Voice mode" style="margin-left: auto; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: #0E1115; border: 1px solid #2A303A; border-radius: 10px; color: #E7EAEE; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="2" width="5" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M3.5 8.5a5.5 5.5 0 0011 0M9 14v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+<button type="submit" aria-label="Send" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: {{accent}}; border: none; border-radius: 10px; color: #052E1C; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14V4M4.5 8.5L9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+</form>
+<div style="font-size: 12px; color: #8A939F">Answers come only from the knowledge base. Unreviewed sources are marked.</div>
+</div>
+</main>
+
+<aside aria-label="Sources" style="flex: 1 1 320px; max-width: 100%; box-sizing: border-box; border-left: 1px solid #1E232B; background: #0E1115; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Sources</h2>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #9BA4B0">5 · ranked by reranker</span>
+</div>
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="5">
+<a href="#" id="{{s.anchor}}" style="display: flex; flex-direction: column; gap: 6px; background: #12161C; border: 1px solid #1E232B; border-radius: 10px; padding: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: {{accent}}">[{{s.n}}]</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{s.file}}</span>
+</div>
+<div style="font-size: 12px; color: #9BA4B0">{{s.path}}</div>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #B8C0CA; border: 1px solid #2A303A; border-radius: 5px; padding: 0 6px">{{s.domain}}</span>
+<span style="{{s.reviewStyle}}">{{s.review}}</span>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: #B8C0CA">{{s.score}}</span>
+</div>
+<div style="height: 3px; background: #222832; border-radius: 2px"><div style="width: {{s.bar}}; height: 3px; background: {{accent}}; border-radius: 2px"></div></div>
+</a>
+</sc-for>
+<div style="margin-top: 4px; border-top: 1px solid #1E232B; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8A939F">Detected domains</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 12px"><span style="width: 64px">DSA</span><div style="flex-grow: 1; height: 6px; background: #222832; border-radius: 3px"><div style="width: 100%; height: 6px; background: {{accent}}; border-radius: 3px"></div></div><span style="font-family: 'Geist Mono', monospace; color: #B8C0CA">100%</span></div>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DDC97","options":["#3DDC97","#5EB7FF","#F2B544","#C9A2FF"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { showTrace: true };
+  }
+  renderVals() {
+    const base = 'display: block; padding: 7px 10px; border-radius: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ';
+    const item = (title, active) => ({ title: title, style: base + (active ? 'background: #151920; color: #E7EAEE;' : 'color: #B8C0CA;') });
+    const reviewed = 'font-family: Geist Mono, monospace; font-size: 11px; color: #9BE7C4; border: 1px solid #1F4D3A; border-radius: 5px; padding: 0 6px';
+    const unreviewed = 'font-family: Geist Mono, monospace; font-size: 11px; color: #F2B544; border: 1px solid #5A4520; border-radius: 5px; padding: 0 6px';
+    return {
+      accent: this.props.accent ?? '#3DDC97',
+      showTrace: this.state.showTrace,
+      traceToggleLabel: this.state.showTrace ? 'hide' : 'show',
+      toggleTrace: () => this.setState({ showTrace: !this.state.showTrace }),
+      convosToday: [
+        item('Shortest paths with negative edges', true),
+        item('Redis eviction policies', false),
+        item('Kafka vs SQS ordering', false)
+      ],
+      convosYesterday: [
+        item('B-tree index vs BST', false),
+        item('Sliding window patterns', false),
+        item('Idempotent consumers', false)
+      ],
+      sources: [
+        { n: 1, anchor: 'src-1', file: 'graph-shortest-path.md', path: 'Shortest paths › Bellman-Ford', domain: 'dsa', review: 'reviewed', reviewStyle: reviewed, score: '0.94', bar: '94%' },
+        { n: 2, anchor: 'src-2', file: 'graph-shortest-path.md', path: 'Shortest paths › Complexity', domain: 'dsa', review: 'reviewed', reviewStyle: reviewed, score: '0.88', bar: '88%' },
+        { n: 3, anchor: 'src-3', file: 'graph-shortest-path.md', path: 'Bellman-Ford › Negative cycles', domain: 'dsa', review: 'reviewed', reviewStyle: reviewed, score: '0.71', bar: '71%' },
+        { n: 4, anchor: 'src-4', file: 'graphs-traversal.md', path: 'Edge relaxation', domain: 'dsa', review: 'reviewed', reviewStyle: reviewed, score: '0.42', bar: '42%' },
+        { n: 5, anchor: 'src-5', file: 'time-complexity.md', path: 'Graph algorithms', domain: 'dsa', review: 'unreviewed', reviewStyle: unreviewed, score: '0.31', bar: '31%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

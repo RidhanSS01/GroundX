@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GroundX · Voice mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#B8C0CA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #0B0D10; color: #E7EAEE; font-family: 'Geist', system-ui, sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 60px; padding: 0 28px; border-bottom: 1px solid #1E232B">
+<a href="#" style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>Back to chat</a>
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">Voice mode</h1>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #B8C0CA; border: 1px solid #2A303A; border-radius: 6px; padding: 1px 7px">messaging</span>
+<div role="status" style="margin-left: auto; display: flex; align-items: center; gap: 6px; font-family: 'Geist Mono', monospace; font-size: 12px">
+<span style="padding: 3px 9px; border-radius: 999px; color: #8A939F; border: 1px solid #222832">listening</span>
+<span style="padding: 3px 9px; border-radius: 999px; color: #8A939F; border: 1px solid #222832">thinking</span>
+<span style="padding: 3px 9px; border-radius: 999px; color: #052E1C; background: {{accent}}; font-weight: 500">speaking</span>
+</div>
+</header>
+
+<div style="flex-grow: 1; display: flex; flex-wrap: wrap; gap: 32px; padding: 40px 28px; justify-content: center">
+
+<section aria-label="Conversation" style="flex: 999 1 560px; min-width: 0; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 32px">
+
+<div aria-hidden="true" style="width: 220px; height: 220px; border-radius: 50%; border: 1px solid #1E3A2E; display: flex; align-items: center; justify-content: center">
+<div style="width: 168px; height: 168px; border-radius: 50%; border: 1px solid #23503D; display: flex; align-items: center; justify-content: center">
+<div style="width: 116px; height: 116px; border-radius: 50%; background: #10241B; border: 2px solid {{accent}}; display: flex; align-items: center; justify-content: center; gap: 4px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="9">
+<div style="width: 4px; height: {{b.h}}; background: {{accent}}; border-radius: 2px"></div>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="width: 100%; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #8A939F">You said</div>
+<p style="margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.01em">"How does a dead letter queue work with SQS?"</p>
+</div>
+
+<div style="width: 100%; background: #0E1115; border: 1px solid #1E232B; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9BA4B0">
+<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="12" rx="3" fill="none" stroke="#E7EAEE" stroke-width="1.8"></rect><line x1="3" y1="19" x2="19" y2="19" stroke="{{accent}}" stroke-width="2.4" stroke-linecap="round"></line></svg>
+Spoken answer · sentence by sentence
+</div>
+<p aria-live="polite" style="margin: 0; font-size: 17px; line-height: 1.6">
+<span style="color: #E7EAEE; background: #12291F; border-radius: 4px; padding: 1px 2px">A dead letter queue holds messages that failed processing too many times.</span>
+<span style="color: #9BA4B0"> In SQS you attach it with a redrive policy and a maximum receive count.</span>
+<span style="color: #6E7782"> After that many failed receives, SQS moves the message aside so it stops blocking the main queue.</span>
+</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; color: #9BA4B0">Shown on screen, not read aloud</div>
+<pre style="margin: 0; background: #0B0D10; border: 1px solid #1E232B; border-radius: 10px; padding: 12px 14px; font-family: 'Geist Mono', monospace; font-size: 13px; line-height: 1.6; overflow-x: auto; color: #D5DAE1"><code>{
+  <span style="color: #9BE7C4">"maxReceiveCount"</span>: 5,
+  <span style="color: #9BE7C4">"deadLetterTargetArn"</span>: <span style="color: #F2C98A">"arn:aws:sqs:[region]:[account]:orders-dlq"</span>
+}</code></pre>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="#" style="font-family: 'Geist Mono', monospace; font-size: 12px; border: 1px solid #222832; border-radius: 6px; padding: 3px 8px"><span style="color: {{accent}}">[1]</span> dlq-and-retry.md</a>
+<a href="#" style="font-family: 'Geist Mono', monospace; font-size: 12px; border: 1px solid #222832; border-radius: 6px; padding: 3px 8px"><span style="color: {{accent}}">[2]</span> delivery-guarantees.md</a>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #F2B544; border: 1px solid #5A4520; border-radius: 5px; padding: 3px 7px">some sources unreviewed</span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center">
+<button aria-label="Mute microphone" style="width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: #12161C; border: 1px solid #2A303A; border-radius: 50%; color: #E7EAEE; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="2" width="5" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M3.5 8.5a5.5 5.5 0 0011 0M9 14v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg></button>
+<button style="min-height: 52px; padding: 0 22px; display: flex; align-items: center; gap: 8px; background: #2A1416; border: 1px solid #5C2A2E; border-radius: 999px; color: #FFB4B8; font: inherit; font-weight: 500; cursor: pointer">
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor"></rect></svg>End voice session</button>
+</div>
+<div style="font-size: 13px; color: #9BA4B0">Start speaking at any time to interrupt.</div>
+</section>
+
+<aside aria-label="Latency for this answer" style="flex: 1 1 280px; max-width: 340px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600">Time to first audio</h2>
+<div style="font-size: 12px; color: #9BA4B0">Measured per answer, from the end of your speech</div>
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; background: #0E1115; border: 1px solid #1E232B; border-radius: 10px; padding: 10px 12px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8A939F; width: 18px">{{s.n}}</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 13px">{{s.name}}</span><span style="font-size: 11px; color: #8A939F">{{s.detail}}</span></div>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 12px; color: #B8C0CA">{{s.value}}</span>
+</div>
+</sc-for>
+<div style="display: flex; justify-content: space-between; border-top: 1px solid #1E232B; padding-top: 12px; font-size: 13px"><span style="font-weight: 600">First audio</span><span style="font-family: 'Geist Mono', monospace; color: {{accent}}">[— ms]</span></div>
+</aside>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DDC97","options":["#3DDC97","#5EB7FF","#F2B544","#C9A2FF"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const hs = [14, 26, 40, 30, 48, 34, 22, 36, 16];
+    return {
+      accent: this.props.accent ?? '#3DDC97',
+      bars: hs.map((h) => ({ h: h + 'px' })),
+      stages: [
+        { n: '1', name: 'Speech end detected', detail: 'VAD, local', value: '[— ms]' },
+        { n: '2', name: 'Transcript', detail: 'STT adapter', value: '[— ms]' },
+        { n: '3', name: 'Retrieval', detail: '3-layer pipeline', value: '[— ms]' },
+        { n: '4', name: 'First answer token', detail: 'gateway, streaming', value: '[— ms]' },
+        { n: '5', name: 'First sentence spoken', detail: 'TTS adapter', value: '[— ms]' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
