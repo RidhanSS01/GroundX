@@ -1,9 +1,19 @@
-from fastapi import APIRouter, HTTPException, Request
+import asyncio
+import os
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from app.api.kb import get_library, load_domains_config
+from app.auth.deps import require_admin
+from app.core.config import get_settings
+from app.services.cache import clear_cache
 from app.services.gateway import get_cost_stats
+from app.services.kb_ingest import load_document, reingest_file
+from app.services.kb_review import ReviewError, set_reviewed
+from app.services.kb_version import compute_kb_version
 
-router = APIRouter(prefix="/api/admin")
+router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_admin)])
 
 
 class ChaosRequest(BaseModel):
@@ -31,16 +41,22 @@ async def show_routing(request: Request):
 @router.get("/providers")
 async def list_providers(request: Request):
     provider_registry = request.app.state.provider_registry
+    registry = request.app.state.registry
     breaker = request.app.state.circuit_breaker
     quota = request.app.state.quota_tracker
     ewma = request.app.state.ewma_tracker
 
     result = []
     for name, cfg in provider_registry.providers.items():
+        disabled_models = [
+            m.name for m in registry.models.values()
+            if m.provider == name and not m.available
+        ]
         info = {
             "provider": name,
             "enabled": cfg.enabled,
             "disabled_reason": cfg.disabled_reason,
+            "disabled_models": disabled_models,
             "limits": cfg.limits,
             "data_used_for_training": cfg.data_used_for_training,
             "circuit": breaker.get_state(name),
@@ -52,7 +68,11 @@ async def list_providers(request: Request):
             info["ewma_latency_ms"] = ewma.get_latency(name)
         result.append(info)
 
-    return {"providers": result}
+    limiter = getattr(request.app.state, "limiter", None)
+    return {
+        "providers": result,
+        "rate_limiter": {"fail_open_count": limiter.fail_open_count if limiter else None},
+    }
 
 
 @router.post("/reload-config")
@@ -69,8 +89,12 @@ async def reload_config(request: Request):
     if not registry.reload():
         raise HTTPException(400, "Config validation failed — check server logs for details")
 
+    from app.adapters import close_adapters
+
+    old_adapters = list(request.app.state.provider_registry.adapters.values())
     provider_registry = init_adapters(settings=settings)
     request.app.state.provider_registry = provider_registry
+    await close_adapters(old_adapters)        # the replaced adapters' shared clients
 
     request.app.state.router = Router(
         model_registry=registry,
@@ -100,17 +124,64 @@ async def costs(request: Request, period: str = "today"):
     return stats
 
 
+async def refresh_kb_state(app) -> tuple[int, str]:
+    """Rebuild the BM25 index and recompute kb_version from what is in Qdrant now."""
+    settings = get_settings()
+    count = await app.state.bm25_index.build(app.state.qdrant, settings.QDRANT_COLLECTION)
+    app.state.kb_version = await compute_kb_version(app.state.qdrant, settings.QDRANT_COLLECTION)
+    return count, app.state.kb_version
+
+
 @router.post("/rebuild-bm25")
 async def rebuild_bm25(request: Request):
-    from app.core.config import get_settings
-    settings = get_settings()
-    bm25_index = getattr(request.app.state, "bm25_index", None)
-    if not bm25_index:
+    if not getattr(request.app.state, "bm25_index", None):
         return {"status": "error", "message": "BM25 index not initialized"}
-    count = await bm25_index.build(
-        request.app.state.qdrant, settings.QDRANT_COLLECTION,
+    count, version = await refresh_kb_state(request.app)
+    return {"status": "rebuilt", "doc_count": count, "kb_version": version}
+
+
+class ReviewRequest(BaseModel):
+    domain: str
+    topic: str
+    reviewed: bool
+
+
+@router.post("/kb/review")
+async def review_doc(body: ReviewRequest, request: Request):
+    """Mark a document reviewed or unreviewed: dev only.
+
+    In production the knowledge base is changed in git and re-ingested, so a web request must
+    not be able to rewrite repository files on the server. Here the same function as
+    `scripts/kb_review.py --mark/--unmark` edits the frontmatter, then only that file is
+    re-embedded and stored, BM25 is rebuilt and kb_version changes (which also invalidates
+    cached answers, whose sources carry the old flag)."""
+    settings = get_settings()
+    if settings.ENV != "dev":
+        raise HTTPException(403, detail="reviewing from the web is only available in the dev environment")
+
+    library = get_library(request)
+    doc = await asyncio.to_thread(library.get, body.domain, body.topic)
+    if doc is None:
+        raise HTTPException(404, detail="document not found")
+    previous_version = getattr(request.app.state, "kb_version", "")
+
+    try:
+        await asyncio.to_thread(set_reviewed, os.path.join(library.root, doc.filename), body.reviewed)
+        fresh = await asyncio.to_thread(library.get, body.domain, body.topic)
+        document = await asyncio.to_thread(load_document, library.root, doc.filename)
+    except ReviewError as exc:
+        raise HTTPException(400, detail=str(exc))
+
+    chunks = await reingest_file(
+        request.app.state.qdrant, settings.QDRANT_COLLECTION, request.app.state.embedding_service, settings, document,
     )
-    return {"status": "rebuilt", "doc_count": count}
+    _, version = await refresh_kb_state(request.app)
+    await clear_cache(request.app.state.mongodb)
+    return {
+        "domain": fresh.domain, "topic": fresh.topic, "reviewed": fresh.reviewed,
+        "last_reviewed": fresh.last_reviewed, "chunks": chunks,
+        "kb_version": version, "previous_kb_version": previous_version,
+    }
 
 
 @router.post("/chaos")

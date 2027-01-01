@@ -9,8 +9,12 @@ Usage:
 import argparse
 import os
 import re
+import sys
 
 import yaml
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
+from app.services.kb_review import ReviewError, set_reviewed  # noqa: E402
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
@@ -60,41 +64,14 @@ def scan_docs(kb_root: str, domain_filter: str | None = None, show_all: bool = F
 
 def mark_reviewed(kb_root: str, file_path: str, reviewed: bool = True) -> bool:
     full_path = os.path.join(kb_root, file_path)
-    if not os.path.isfile(full_path):
-        print(f"File not found: {file_path}")
+    try:
+        changed = set_reviewed(full_path, reviewed)
+    except ReviewError as exc:
+        print(f"{file_path}: {exc}")
         return False
-
-    with open(full_path, "r") as f:
-        content = f.read()
-
-    match = FRONTMATTER_RE.match(content)
-    if not match:
-        print(f"No frontmatter in {file_path}")
-        return False
-
-    fm_text = match.group(1)
-    today = __import__("datetime").date.today().isoformat()
-
-    if "reviewed:" in fm_text:
-        fm_text = re.sub(
-            r"reviewed:\s*\w+",
-            f"reviewed: {'true' if reviewed else 'false'}",
-            fm_text,
-        )
-    else:
-        fm_text += f"\nreviewed: {'true' if reviewed else 'false'}"
-
-    if reviewed:
-        if "last_reviewed:" in fm_text:
-            fm_text = re.sub(r"last_reviewed:\s*\S*", f"last_reviewed: {today}", fm_text)
-        else:
-            fm_text += f"\nlast_reviewed: {today}"
-
-    new_content = f"---\n{fm_text}\n---\n" + content[match.end():]
-    with open(full_path, "w") as f:
-        f.write(new_content)
-
-    print(f"{'Marked reviewed' if reviewed else 'Marked unreviewed'}: {file_path}")
+    verb = "Marked reviewed" if reviewed else "Marked unreviewed"
+    print(f"{verb if changed else 'Already ' + ('reviewed' if reviewed else 'unreviewed')}: {file_path}")
+    print("Run scripts/ingest.py to update the search index (the flag is part of each chunk's payload).")
     return True
 
 

@@ -1,8 +1,10 @@
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
+
+from app.auth.deps import require_admin
 
 from app.services.cache import clear_cache, get_cache_stats
 
-router = APIRouter(prefix="/api/cache")
+router = APIRouter(prefix="/api/cache", dependencies=[Depends(require_admin)])
 
 
 @router.get("/stats")

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GroundX · Answers you can check</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#B8C0CA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="background: #0B0D10; color: #E7EAEE; font-family: 'Geist', system-ui, sans-serif; font-size: 15px; line-height: 1.55">
+
+<header style="border-bottom: 1px solid #1A1F26">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; min-height: 68px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+<a href="#" style="display: flex; align-items: center; gap: 10px; color: #E7EAEE">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="3" width="16" height="12" rx="3" fill="none" stroke="#E7EAEE" stroke-width="1.6"></rect><line x1="3" y1="19" x2="19" y2="19" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round"></line></svg>
+<span style="font-weight: 600; font-size: 17px">GroundX</span></a>
+<nav aria-label="Primary" style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px">
+<a href="#how">How it works</a><a href="#">Library</a><a href="#">Source code</a>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+<a href="SignIn.dc.html" style="min-height: 40px; display: flex; align-items: center; padding: 0 14px; font-size: 14px">Sign in</a>
+<a href="SignIn.dc.html" style="min-height: 40px; display: flex; align-items: center; padding: 0 16px; background: {{accent}}; color: #052E1C; border-radius: 10px; font-weight: 600; font-size: 14px">Get started</a>
+</div>
+</div>
+</header>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 88px 24px 72px; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}; letter-spacing: 0.04em">GROUNDED STUDY ASSISTANT · DSA + BACKEND ENGINEERING</div>
+<h1 style="margin: 0; font-size: 64px; line-height: 1.02; font-weight: 600; letter-spacing: -0.035em">Answers you<br>can check.</h1>
+<p style="margin: 0; font-size: 18px; color: #B8C0CA; max-width: 520px">GroundX answers only from a curated knowledge base, cites every source, refuses when it doesn't know, and shows you exactly how it found each answer.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="SignIn.dc.html" style="min-height: 48px; display: flex; align-items: center; padding: 0 22px; background: {{accent}}; color: #052E1C; border-radius: 12px; font-weight: 600">Try it free</a>
+<a href="#how" style="min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 20px; border: 1px solid #2A303A; border-radius: 12px; color: #E7EAEE">See how retrieval works
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+</div>
+<div style="font-size: 13px; color: #8A939F">No card needed · guests can ask a few questions first</div>
+</div>
+
+<div style="flex: 1 1 420px; min-width: 0; background: #0E1115; border: 1px solid #1E232B; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{accent}}"></span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #9BA4B0">live retrieval trace</span>
+</div>
+<div style="background: #151920; border: 1px solid #222832; border-radius: 10px; padding: 10px 12px; font-size: 14px">When should I use a B-tree index instead of a hash index?</div>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; font-family: 'Geist Mono', monospace; font-size: 12px">
+<span style="{{s.dotStyle}}"></span>
+<span style="color: #E7EAEE; width: 132px">{{s.name}}</span>
+<span style="color: #9BA4B0">{{s.result}}</span>
+</div>
+</sc-for>
+<div style="border-top: 1px solid #1E232B; padding-top: 12px; font-size: 14px; color: #D5DAE1">Use a B-tree when you need <strong>range queries or sorting</strong>; a hash index only answers exact matches <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">[1]</span> <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">[2]</span></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; border: 1px solid #222832; border-radius: 6px; padding: 2px 8px; color: #B8C0CA">[1] indexing.md › B-tree indexes</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; border: 1px solid #222832; border-radius: 6px; padding: 2px 8px; color: #B8C0CA">[2] indexing.md › Hash indexes</span>
+</div>
+</div>
+</section>
+
+<section aria-label="Measured results" style="border-top: 1px solid #1A1F26; border-bottom: 1px solid #1A1F26; background: #0D1014">
+<div style="max-width: 1200px; margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 28px; font-weight: 500; letter-spacing: -0.02em">{{s.value}}</span>
+<span style="font-size: 13px; color: #9BA4B0">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px 24px; font-size: 12px; color: #8A939F">Retrieval measured on the project's own 136-question evaluation set. Answer-quality grading is in progress.</div>
+</section>
+
+<section id="how" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 40px; display: flex; flex-direction: column; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px">
+<div style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}; letter-spacing: 0.04em">HOW AN ANSWER IS FOUND</div>
+<h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em">The cheapest correct path, every time.</h2>
+<p style="margin: 0; color: #B8C0CA">Common questions are answered instantly without an AI model. Everything else goes through hybrid search and a reranker before a model writes a word.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{layers}}" as="l" hint-placeholder-count="3">
+<div style="background: #0E1115; border: 1px solid #1E232B; border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{accent}}">{{l.tag}}</span>
+<h3 style="margin: 0; font-size: 19px; font-weight: 600">{{l.title}}</h3>
+<p style="margin: 0; font-size: 14px; color: #B8C0CA">{{l.body}}</p>
+<span style="margin-top: auto; font-family: 'Geist Mono', monospace; font-size: 12px; color: #9BA4B0">{{l.meta}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 56px 24px; display: flex; flex-direction: column; gap: 28px">
+<h2 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">What you can study today</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{domains}}" as="d" hint-placeholder-count="4">
+<a href="#" style="background: #0E1115; border: 1px solid #1E232B; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px; color: #E7EAEE">
+<span style="font-size: 17px; font-weight: 600">{{d.name}}</span>
+<span style="font-size: 13px; color: #B8C0CA">{{d.topics}}</span>
+<span style="margin-top: 6px; font-family: 'Geist Mono', monospace; font-size: 12px; color: #9BA4B0">{{d.count}}</span>
+</a>
+</sc-for>
+</div>
+<div style="font-size: 13px; color: #9BA4B0">Coming next: Python, backend frameworks, DevOps, observability and system design.</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 56px 24px; display: flex; flex-wrap: wrap; gap: 24px">
+<div style="flex: 1 1 340px; background: #0E1115; border: 1px solid #1E232B; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">Built to be trusted</h2>
+<ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #D5DAE1; font-size: 14px">
+<li>Every answer cites the exact section it came from</li>
+<li>AI-written study material is labelled until a human reviews it</li>
+<li>Out-of-scope questions are refused, not guessed</li>
+<li>The full retrieval trace is one click away</li>
+</ul>
+</div>
+<div style="flex: 1 1 340px; background: #0E1115; border: 1px solid #1E232B; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 22px; font-weight: 600">Ask out loud</h2><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #F2B544; border: 1px solid #5A4520; border-radius: 5px; padding: 1px 7px">coming soon</span></div>
+<p style="margin: 0; color: #D5DAE1; font-size: 14px">Revise hands-free: speak a question, hear a short grounded answer, see the code on screen. Interrupt any time.</p>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 96px">
+<div style="background: #0F1A15; border: 1px solid #1E3A2E; border-radius: 18px; padding: 48px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<div style="flex: 999 1 420px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.02em">Stop guessing whether the answer is right.</h2>
+<p style="margin: 0; color: #B8C0CA">Sign in with GitHub or email. Your history stays yours.</p>
+</div>
+<a href="SignIn.dc.html" style="min-height: 48px; display: flex; align-items: center; padding: 0 24px; background: {{accent}}; color: #052E1C; border-radius: 12px; font-weight: 600">Create a free account</a>
+</div>
+</section>
+
+<footer style="border-top: 1px solid #1A1F26">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: #8A939F">
+<span>GroundX</span><a href="#">Library</a><a href="#">Source code</a><a href="#">Privacy</a>
+<span style="margin-left: auto">Built as an open learning project</span>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3DDC97","options":["#3DDC97","#5EB7FF","#F2B544","#C9A2FF"]},"$preview":{"width":1440,"height":2040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#3DDC97';
+    const dot = (on) => 'width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; ' + (on ? 'background: ' + accent + ';' : 'border: 1px solid #5B6470;');
+    return {
+      accent: accent,
+      steps: [
+        { name: 'L1 intent', result: 'miss', dotStyle: dot(false) },
+        { name: 'L2 anchor', result: 'miss · best 0.86', dotStyle: dot(false) },
+        { name: 'L3 hybrid search', result: 'BM25 + vectors · 40', dotStyle: dot(true) },
+        { name: 'rerank', result: 'top 0.91', dotStyle: dot(true) },
+        { name: 'answer', result: '2 sources · databases', dotStyle: dot(true) }
+      ],
+      stats: [
+        { value: '0.976', label: 'Hit@5: a correct source is in the top 5' },
+        { value: '0 / 24', label: 'hard-negative false hits on the fast paths' },
+        { value: '100%', label: 'out-of-scope questions refused' },
+        { value: '~0 ms', label: 'common questions answered with no AI call' }
+      ],
+      layers: [
+        { tag: '01 · FAST PATHS', title: 'Instant answers for common questions', body: 'Exact patterns and curated question pairs answer the most-asked questions with no model call, tuned so they never answer the wrong question.', meta: 'regex intents · semantic anchors' },
+        { tag: '02 · SEARCH', title: 'Hybrid search with a reranker', body: 'Keyword and meaning search run together, a cross-encoder rereads the best candidates, and duplicates are removed before anything reaches a model.', meta: 'BM25 + vectors · RRF · cross-encoder · MMR' },
+        { tag: '03 · GENERATION', title: 'Grounded, cited, resilient', body: 'A gateway picks a model within free-tier quotas, falls back when one fails, and the answer streams back with citations to every source.', meta: 'multi-provider gateway · SSE streaming' }
+      ],
+      domains: [
+        { name: 'Data structures & algorithms', topics: 'Graphs, trees, DP, patterns, complexity', count: '38 documents' },
+        { name: 'Databases', topics: 'Indexing, transactions, replication, partitioning', count: '11 documents' },
+        { name: 'Caching & Redis', topics: 'Eviction, invalidation, Redis structures', count: '8 documents' },
+        { name: 'Messaging', topics: 'Queues, Kafka, RabbitMQ, delivery guarantees', count: '9 documents' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
