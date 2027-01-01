@@ -1456,6 +1456,47 @@ TTFA (server, ms) by the layer that answered, p50 / p95 (n)
 
 ---
 
+## Phase 12: Structure-Aware Retrieval — Recall/nDCG, Cross-References, Parent-Section Expansion ✅ (both features off by default)
+
+**What was built, and why:** every chunk stores a `heading_path` and every document has `related:` links, but retrieval used neither. Hit@5 also hid that questions needing two documents often got only one.
+- **A. Metrics.** `scripts/eval_retrieval.py` reports Recall@5 and nDCG@5 (file level), split into single-source and multi-source queries, plus cross-referenced chunks added and context size. `compare_evals.py` shows them.
+- **B. Cross-reference resolution** (`XREF_ENABLED`, `--xref`). After MMR, documents linked from the retrieved ones are searched (one Qdrant query) and reranked. The best chunk per file scoring at least `XREF_SCORE_THRESHOLD` is admitted, at most `XREF_MAX_ADDED`, and marked `via_xref` (also in the API's `sources`). Refused queries return before this step.
+- **C. Parent-section expansion** (`SECTION_EXPANSION_ENABLED`, `--section-expansion`). Each chunk's text is replaced by its full H2 section from the source markdown. Chunks of one section collapse into one `[n]`. Done before the prompt and source list are built, so citations stay aligned.
+
+**Results** (2027-01-02, `--no-llm`, 568 chunks, 83 Layer-3 queries, 30 of them multi-source):
+
+| metric | `saR-baseline` | `saR-xref` | `saR-section` | `saR-xref-section` |
+|---|---|---|---|---|
+| **Recall@5, multi-source (n=30)** | 0.6889 | **0.7389** | 0.6889 | 0.7389 |
+| **nDCG@5, multi-source** | 0.6582 | **0.6828** | 0.6582 | 0.6828 |
+| Recall@5, all | 0.8755 | 0.8936 | 0.8755 | 0.8936 |
+| nDCG@5, all | 0.8392 | 0.8481 | 0.8392 | 0.8481 |
+| Hit@5 / MRR | 0.9759 / 0.8729 | same | same | same |
+| Source precision@5 | 0.6410 | **0.5807** | 0.6404 | 0.5801 |
+| Cross-ref chunks added (from an expected file) | – | 35 (3) | – | 35 (3) |
+| Context words, median / max | 1217 / 1774 | 1279 / 1774 | 1074 / 1895 | 1140 / 1895 |
+| L1/L2 false positives / OOD refused | 0/24, 10/10 | same | same | same |
+
+**How to read it:**
+- The cross-reference gain is **3 more correct documents on 3 of 30 queries**, paid for with lower source precision: 32 of the 35 chunks added are not from a labelled file.
+- **Cross-references are not the best way to get this gain.** A one-off control that used the same swap rule and threshold, but took chunks from files already in the reranked top 20 (no links, no extra search or rerank), scored **0.7722** multi-source Recall@5 and 0.7004 nDCG@5, with source precision 0.540. It is not implemented and has no saved run. See ISSUES.md.
+- Of 19 documents missed on multi-source queries, 11 are one `related:` hop away, but only 3 of those score above 0.35. "partition in databases vs Kafka" is not helped: no retrieved document links to `databases/partitioning.md`.
+
+**Differences from the phase brief:**
+- **Swap, not append.** Chunks appended after a full top 5 are at ranks 6–7, so Recall@5 could not change (measured: 0.6889). When the result is full, an admitted chunk replaces the lowest-scored chunk whose file still has another chunk in the result. Context stays at `TOP_K` chunks and no retrieved file is lost.
+- **Sections are found with the chunker's own heading splitter**, not `extract_headings`, which strips markdown from headings and so would not match the stored `heading_path`.
+- **A chunk is expanded only if the section contains its own text.** The chunker glues a bare `# Title` onto the first H2 and stores only the title's path (46 of 568 chunks). Both keys now map to that section. The check also covers files edited since ingestion.
+
+**Config added:** `XREF_ENABLED=False`, `XREF_SCORE_THRESHOLD=0.35`, `XREF_MAX_ADDED=2`, `SECTION_EXPANSION_ENABLED=False`, `SECTION_MAX_TOKENS=600`, `SECTION_CONTEXT_MAX_TOKENS=2000` (the context ceiling; above it chunks stay as they are). "Tokens" are words, as in `CHUNK_SIZE`.
+
+**Files:** new `backend/app/services/section_expansion.py`; changed `retrieval_pipeline.py`, `hybrid_search.py`, `kb_library.py` (services), `chat.py`, `kb.py`, `admin.py` (api; the related-docs map is rebuilt with BM25), `main.py`, `config.py`, `.env.example`, `scripts/eval_retrieval.py`, `scripts/compare_evals.py`.
+
+**Verification:** 25 new offline tests (`test_recall_ndcg.py`, `test_xref_resolution.py`, `test_section_expansion.py`); full backend suite 1081 passed, 2 skipped. Prompts built for the three example queries contain whole sections, 777–1638 words. Not done: answers from a real model with either feature on, and a run of the full server.
+
+**Before turning a flag on:** clear the response cache (`DELETE /api/cache`). `kb_version` does not change with these flags, so old answers would still be served.
+
+---
+
 ## Roadmap
 ## Phase 10B: Voice UI — mic capture, playback, barge-in UX, latency panel (not started)
 ## Phase 7B: Answer-quality eval — LLM-as-judge on logged real questions + labeled eval candidates (not started)

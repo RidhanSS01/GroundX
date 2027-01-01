@@ -4,7 +4,7 @@ import os
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.api.kb import get_library, load_domains_config
+from app.api.kb import get_library, library_for, load_domains_config
 from app.auth.deps import require_admin
 from app.core.config import get_settings
 from app.services.cache import clear_cache
@@ -125,10 +125,11 @@ async def costs(request: Request, period: str = "today"):
 
 
 async def refresh_kb_state(app) -> tuple[int, str]:
-    """Rebuild the BM25 index and recompute kb_version from what is in Qdrant now."""
+    """Rebuild the BM25 index and related-docs map, and recompute kb_version from what is in Qdrant now."""
     settings = get_settings()
     count = await app.state.bm25_index.build(app.state.qdrant, settings.QDRANT_COLLECTION)
     app.state.kb_version = await compute_kb_version(app.state.qdrant, settings.QDRANT_COLLECTION)
+    app.state.related_map = await asyncio.to_thread(library_for(app).related_map)
     return count, app.state.kb_version
 
 

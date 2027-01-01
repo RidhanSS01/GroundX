@@ -19,6 +19,7 @@ class ScoredChunk:
     domain: str = ""
     reviewed: bool = False
     heading_path: str = ""
+    via_xref: bool = False                    # admitted through a `related:` link, not the main search
 
 
 STOP_WORDS = frozenset({
@@ -42,10 +43,13 @@ def _extract_keywords(text: str) -> list[str]:
     return [t for t in tokens if t not in STOP_WORDS and len(t) > 1]
 
 
-def _domain_filter(domains: list[str] | None) -> Filter | None:
-    if not domains:
-        return None
-    return Filter(must=[FieldCondition(key="domain", match=MatchAny(any=domains))])
+def _search_filter(domains: list[str] | None, filenames: set[str] | None = None) -> Filter | None:
+    must = []
+    if domains:
+        must.append(FieldCondition(key="domain", match=MatchAny(any=domains)))
+    if filenames is not None:
+        must.append(FieldCondition(key="filename", match=MatchAny(any=sorted(filenames))))
+    return Filter(must=must) if must else None
 
 
 async def semantic_search(
@@ -54,13 +58,14 @@ async def semantic_search(
     collection_name: str,
     top_k: int = 10,
     domains: list[str] | None = None,
+    filenames: set[str] | None = None,
 ) -> list[ScoredChunk]:
     hits = await qdrant_client.query_points(
         collection_name=collection_name,
         query=query_embedding,
         limit=top_k,
         with_payload=True,
-        query_filter=_domain_filter(domains),
+        query_filter=_search_filter(domains, filenames),
     )
 
     results = []

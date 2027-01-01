@@ -73,6 +73,9 @@ def main():
         ("Routing accuracy", "routing_accuracy", True, True),
         ("Hit@5", "hit_at_5", True, True),
         ("MRR", "mrr", True, True),
+        ("Source precision@5", "source_precision_at_5", True, True),
+        ("Recall@5", "recall_at_5", True, True),
+        ("nDCG@5", "ndcg_at_5", True, True),
         ("L1/L2 false-positive rate", "false_positive_rate", True, False),
         ("OOD refusal rate", "ood_refusal_rate", True, True),
         ("HyDE trigger count", "hyde_trigger_count", False, None),
@@ -87,6 +90,15 @@ def main():
         vb = mb.get(key)
         d = diff_str(va, vb, higher_better) if higher_better is not None else ""
         print(f"  {label:<30s} {fmt(va, is_pct):>10s} {fmt(vb, is_pct):>10s}{d}")
+
+    for group in ("single_source", "multi_source"):
+        ga = ma.get("by_source_count", {}).get(group, {})
+        gb = mb.get("by_source_count", {}).get(group, {})
+        if not (ga or gb):
+            continue
+        for label, key in (("Hit@5", "hit_at_5"), ("Recall@5", "recall_at_5"), ("nDCG@5", "ndcg_at_5")):
+            va, vb = ga.get(key), gb.get(key)
+            print(f"  {group + ' ' + label:<30s} {fmt(va):>10s} {fmt(vb):>10s}{diff_str(va, vb)}")
 
     # Layer distribution
     print(f"\n  Layer distribution:")

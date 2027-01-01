@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import os
 import statistics
 import sys
@@ -25,7 +26,9 @@ from app.services.chunker import _token_estimate
 from app.services.kb_version import compute_kb_version
 from app.services.embeddings import EmbeddingService
 from app.services.intent_matcher import IntentMatcher
+from app.services.kb_library import KBLibrary
 from app.services.retrieval_pipeline import retrieval_pipeline
+from app.services.section_expansion import expand_sections
 
 from qdrant_client import AsyncQdrantClient
 
@@ -60,6 +63,47 @@ def _source_precision(chunks, expected_sources, k=5):
     if not top or not expected_sources:
         return 0.0
     return sum(1 for c in top if c.source_file in expected_sources) / len(top)
+
+
+def _recall_at_k(chunks, expected_sources, k=5):
+    """Fraction of ALL expected source files that appear in the top-k. 0.0 if there are none."""
+    if not expected_sources or not chunks:
+        return 0.0
+    expected = set(expected_sources)
+    return len(expected & {c.source_file for c in chunks[:k]}) / len(expected)
+
+
+def _ndcg_at_k(chunks, expected_sources, k=5):
+    """Binary-relevance nDCG@k over source files: each expected file counts once, at its first appearance."""
+    if not expected_sources or not chunks:
+        return 0.0
+    expected = set(expected_sources)
+    seen, dcg = set(), 0.0
+    for rank, c in enumerate(chunks[:k]):
+        if c.source_file in expected and c.source_file not in seen:
+            seen.add(c.source_file)
+            dcg += 1.0 / math.log2(rank + 2)
+    idcg = sum(1.0 / math.log2(i + 2) for i in range(min(len(expected), k)))
+    return dcg / idcg
+
+
+def _split_by_source_count(per_query: list[dict]) -> dict:
+    """Mean Layer-3 metrics for queries with one expected source file and with two or more."""
+    scored = [q for q in per_query if q.get("recall_at_5") is not None]
+    groups = {
+        "single_source": [q for q in scored if len(set(q["expected_sources"])) == 1],
+        "multi_source": [q for q in scored if len(set(q["expected_sources"])) >= 2],
+    }
+    return {
+        name: {
+            "n": len(rows),
+            **{
+                key: round(sum(q[key] for q in rows) / len(rows), 4) if rows else 0.0
+                for key in ("hit_at_5", "recall_at_5", "ndcg_at_5")
+            },
+        }
+        for name, rows in groups.items()
+    }
 
 
 def _text_hash(text: str) -> str:
@@ -139,6 +183,14 @@ async def main():
     parser.add_argument(
         "--mmr-lambda", type=float, default=None,
         help="Override MMR_LAMBDA from config (for lambda sweep).",
+    )
+    parser.add_argument(
+        "--xref", action="store_true",
+        help="Turn cross-reference resolution on (default: XREF_ENABLED from config).",
+    )
+    parser.add_argument(
+        "--section-expansion", action="store_true",
+        help="Turn parent-section expansion on (default: SECTION_EXPANSION_ENABLED from config).",
     )
     args = parser.parse_args()
     if args.no_llm and args.hyde_only:
@@ -229,6 +281,11 @@ async def main():
     hyde_threshold = 0.0 if args.no_llm else settings.HYDE_TRIGGER_THRESHOLD
     mmr_lambda = args.mmr_lambda if args.mmr_lambda is not None else settings.MMR_LAMBDA
 
+    xref = args.xref or settings.XREF_ENABLED
+    section_expansion = args.section_expansion or settings.SECTION_EXPANSION_ENABLED
+    library = KBLibrary(os.path.join(project_root, settings.KB_DIR))
+    related_map = library.related_map()
+
     mode = "(disabled)" if args.no_llm else "(hyde-only)" if args.hyde_only else ""
     print(f"\n{'=' * 70}")
     print(f"  Retrieval Evaluation — label: {args.label}")
@@ -236,6 +293,7 @@ async def main():
     print(f"  Anchor threshold: {settings.ANCHOR_THRESHOLD}")
     print(f"  HyDE threshold: {hyde_threshold} {mode}")
     print(f"  Relevance threshold: {settings.RELEVANCE_THRESHOLD}")
+    print(f"  Cross-references: {xref}   Section expansion: {section_expansion}")
     print(f"{'=' * 70}\n")
 
     # Separate query groups
@@ -249,6 +307,8 @@ async def main():
     hit_at_5_scores = []
     mrr_scores = []
     precision_scores = []
+    recall_scores = []
+    ndcg_scores = []
     hyde_triggered_count = 0
     hyde_improved = []
     hyde_queries = []
@@ -292,7 +352,16 @@ async def main():
                 rerank_candidates=settings.RERANK_CANDIDATES,
                 bm25_index=bm25_index,
                 ambiguous_terms=ambiguity_config,
+                related_map=related_map,
+                xref_enabled=xref,
+                xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
+                xref_max_added=settings.XREF_MAX_ADDED,
             )
+            if section_expansion:
+                result.chunks = expand_sections(
+                    result.chunks, library, settings.SECTION_MAX_TOKENS, settings.SECTION_CONTEXT_MAX_TOKENS,
+                )
+                result.chunks_used = len(result.chunks)
         except Exception as e:
             print(f"  [{i}/{len(in_domain)}] ERROR: {query_text[:50]}... — {e}")
             per_query_results.append({
@@ -317,6 +386,8 @@ async def main():
         hit5 = None
         rr = None
         prec5 = None
+        recall5 = None
+        ndcg5 = None
         if result.layer == "full_search" and expected_sources:
             hit5 = _hit_at_k(result.chunks, expected_sources, k=5)
             rr = _reciprocal_rank(result.chunks, expected_sources)
@@ -324,6 +395,10 @@ async def main():
             hit_at_5_scores.append(hit5)
             mrr_scores.append(rr)
             precision_scores.append(prec5)
+            recall5 = _recall_at_k(result.chunks, expected_sources, k=5)
+            ndcg5 = _ndcg_at_k(result.chunks, expected_sources, k=5)
+            recall_scores.append(recall5)
+            ndcg_scores.append(ndcg5)
 
         if result.hyde_triggered:
             hyde_triggered_count += 1
@@ -353,11 +428,15 @@ async def main():
             "hit_at_5": hit5,
             "reciprocal_rank": rr,
             "source_precision_at_5": prec5,
+            "recall_at_5": recall5,
+            "ndcg_at_5": ndcg5,
             "expected_sources": expected_sources,
             "top_sources": [c.source_file for c in (result.chunks or [])[:5]],
             "top_chunk_ids": [c.chunk_id for c in (result.chunks or [])[:5]],
             "top_chunk_hashes": [_text_hash(c.text) for c in (result.chunks or [])[:5]],
             "top_scores": [round(c.similarity_score, 4) for c in (result.chunks or [])[:5]],
+            "xref_sources": [c.source_file for c in result.chunks if c.via_xref],
+            "context_tokens": sum(_token_estimate(c.text) for c in result.chunks),
             "anchor_similarity": result.anchor_result.similarity if result.anchor_result else None,
             "reranked": result.reranked,
             "rerank_top_score": result.rerank_top_score,
@@ -387,7 +466,16 @@ async def main():
                 rerank_candidates=settings.RERANK_CANDIDATES,
                 bm25_index=bm25_index,
                 ambiguous_terms=ambiguity_config,
+                related_map=related_map,
+                xref_enabled=xref,
+                xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
+                xref_max_added=settings.XREF_MAX_ADDED,
             )
+            if section_expansion:
+                result.chunks = expand_sections(
+                    result.chunks, library, settings.SECTION_MAX_TOKENS, settings.SECTION_CONTEXT_MAX_TOKENS,
+                )
+                result.chunks_used = len(result.chunks)
         except Exception as e:
             print(f"  [OOD {i}/{ood_total}] ERROR: {query_text[:50]}... — {e}")
             per_query_results.append({
@@ -420,6 +508,7 @@ async def main():
             "refused": refused,
             "actual_layer": result.layer,
             "chunks_used": result.chunks_used,
+            "xref_sources": [c.source_file for c in result.chunks if c.via_xref],
             "retrieval_time_ms": result.retrieval_time_ms,
         })
 
@@ -432,6 +521,15 @@ async def main():
     hit5 = sum(hit_at_5_scores) / len(hit_at_5_scores) if hit_at_5_scores else 0.0
     mrr = sum(mrr_scores) / len(mrr_scores) if mrr_scores else 0.0
     src_prec = sum(precision_scores) / len(precision_scores) if precision_scores else 0.0
+    recall = sum(recall_scores) / len(recall_scores) if recall_scores else 0.0
+    ndcg = sum(ndcg_scores) / len(ndcg_scores) if ndcg_scores else 0.0
+    by_source_count = _split_by_source_count(per_query_results)
+    l3_rows = [q for q in per_query_results if q.get("recall_at_5") is not None]
+    xref_added = sum(len(q["xref_sources"]) for q in l3_rows)
+    xref_correct = sum(s in q["expected_sources"] for q in l3_rows for s in q["xref_sources"])
+    context_tokens = [q["context_tokens"] for q in l3_rows if q["context_tokens"]]
+    context_median = round(statistics.median(context_tokens)) if context_tokens else 0
+    context_max = max(context_tokens, default=0)
     fp_rate = false_positives / hard_neg_total if hard_neg_total else 0.0
     ood_rate = ood_refused / ood_total if ood_total else 0.0
 
@@ -450,6 +548,15 @@ async def main():
     print(f"Hit@5 (Layer 3):          {hit5:.4f}")
     print(f"MRR (Layer 3):            {mrr:.4f}")
     print(f"Source precision@5 (L3):  {src_prec:.4f}")
+    print(f"Recall@5 (Layer 3):       {recall:.4f}")
+    print(f"nDCG@5 (Layer 3):         {ndcg:.4f}")
+    for name, m in by_source_count.items():
+        print(
+            f"  {name:14s} n={m['n']:<3d} Hit@5={m['hit_at_5']:.4f}  "
+            f"Recall@5={m['recall_at_5']:.4f}  nDCG@5={m['ndcg_at_5']:.4f}"
+        )
+    print(f"Cross-ref chunks added:   {xref_added} ({xref_correct} from an expected source)")
+    print(f"Context words (L3):       median {context_median}, max {context_max}")
     print(f"L1/L2 false-positive rate:{fp_rate:.4f} ({false_positives}/{hard_neg_total})")
     print(f"OOD refusal rate:         {ood_rate:.4f} ({ood_refused}/{ood_total})")
     print(f"HyDE trigger count:       {hyde_triggered_count}")
@@ -499,6 +606,12 @@ async def main():
             "rerank_candidates": settings.RERANK_CANDIDATES,
             "chunk_size_max_tokens": settings.CHUNK_SIZE,
             "chunk_overlap_words": settings.CHUNK_OVERLAP,
+            "xref_enabled": xref,
+            "xref_score_threshold": settings.XREF_SCORE_THRESHOLD,
+            "xref_max_added": settings.XREF_MAX_ADDED,
+            "section_expansion_enabled": section_expansion,
+            "section_max_tokens": settings.SECTION_MAX_TOKENS,
+            "section_context_max_tokens": settings.SECTION_CONTEXT_MAX_TOKENS,
             "close_score_gap": CLOSE_SCORE_GAP,
             "domains_filter": sorted(allowed) if args.domains else None,
             "config_sha": {
@@ -517,6 +630,12 @@ async def main():
             "hit_at_5": round(hit5, 4),
             "mrr": round(mrr, 4),
             "source_precision_at_5": round(src_prec, 4),
+            "recall_at_5": round(recall, 4),
+            "ndcg_at_5": round(ndcg, 4),
+            "by_source_count": by_source_count,
+            "xref_added": xref_added,
+            "xref_added_expected": xref_correct,
+            "context_tokens": {"median": context_median, "max": context_max},
             "false_positive_rate": round(fp_rate, 4),
             "false_positive_count": false_positives,
             "ood_refusal_rate": round(ood_rate, 4),

@@ -44,15 +44,19 @@ load_domains_config = _load_domains_config
 KB_REPORTS = "kb_reports"
 
 
-def get_library(request: Request) -> KBLibrary:
+def library_for(app) -> KBLibrary:
     """The library reads the markdown files; created on first use so tests can point KB_DIR elsewhere."""
-    library = getattr(request.app.state, "kb_library", None)
+    library = getattr(app.state, "kb_library", None)
     if library is None:
         project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
         kb_dir = get_settings().KB_DIR
         library = KBLibrary(kb_dir if os.path.isabs(kb_dir) else os.path.join(project_root, kb_dir))
-        request.app.state.kb_library = library
+        app.state.kb_library = library
     return library
+
+
+def get_library(request: Request) -> KBLibrary:
+    return library_for(request.app)
 
 
 def _enabled_domains() -> set[str]:

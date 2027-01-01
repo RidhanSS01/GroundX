@@ -1,0 +1,5689 @@
+{
+  "label": "saR-xref",
+  "timestamp": "2027-01-02T00:11:44.123781",
+  "config": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "anchor_threshold": 0.92,
+    "hyde_threshold": 0.0,
+    "relevance_threshold": 0.2,
+    "mmr_lambda": 0.85,
+    "rrf_k": 60,
+    "cache_similarity_threshold": 0.92,
+    "no_llm": true,
+    "hyde_only": false,
+    "rerank_enabled": true,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "rerank_candidates": 20,
+    "chunk_size_max_tokens": 400,
+    "chunk_overlap_words": 50,
+    "xref_enabled": true,
+    "xref_score_threshold": 0.35,
+    "xref_max_added": 2,
+    "section_expansion_enabled": false,
+    "section_max_tokens": 600,
+    "section_context_max_tokens": 2000,
+    "close_score_gap": 0.03,
+    "domains_filter": null,
+    "config_sha": {
+      "intents": "edef44927adb",
+      "anchors": "838c9e731b8d",
+      "domains": "3a4c9148bc37",
+      "eval_queries": "64771dbcccd6"
+    }
+  },
+  "index": {
+    "collection": "kb_chunks",
+    "points_count": 568,
+    "files": 66,
+    "kb_version": "e6b830310a567fb8",
+    "chunk_tokens": {
+      "min": 55,
+      "median": 215,
+      "max": 448
+    },
+    "chunk_content_sha": "22561c3fc7855e99",
+    "anchor_collection": "semantic_anchors",
+    "anchor_points_count": 268,
+    "bm25_docs": 568
+  },
+  "metrics": {
+    "in_domain_total": 126,
+    "ood_total": 10,
+    "hard_negative_total": 24,
+    "routing_accuracy": 0.8571,
+    "hit_at_5": 0.9759,
+    "mrr": 0.8729,
+    "source_precision_at_5": 0.5807,
+    "recall_at_5": 0.8936,
+    "ndcg_at_5": 0.8481,
+    "by_source_count": {
+      "single_source": {
+        "n": 53,
+        "hit_at_5": 0.9811,
+        "recall_at_5": 0.9811,
+        "ndcg_at_5": 0.9417
+      },
+      "multi_source": {
+        "n": 30,
+        "hit_at_5": 0.9667,
+        "recall_at_5": 0.7389,
+        "ndcg_at_5": 0.6828
+      }
+    },
+    "xref_added": 35,
+    "xref_added_expected": 3,
+    "context_tokens": {
+      "median": 1279,
+      "max": 1774
+    },
+    "false_positive_rate": 0.0,
+    "false_positive_count": 0,
+    "ood_refusal_rate": 1.0,
+    "ood_refused": 10,
+    "hyde_trigger_count": 0,
+    "hyde_queries": [],
+    "hyde_model": null,
+    "layer_distribution": {
+      "intent": 16,
+      "anchor": 27,
+      "full_search": 83
+    },
+    "latency_ms": {
+      "intent": {
+        "p50": 0,
+        "p95": 0,
+        "n": 16
+      },
+      "anchor": {
+        "p50": 8,
+        "p95": 14,
+        "n": 27
+      },
+      "full_search": {
+        "p50": 459,
+        "p95": 535,
+        "n": 83
+      }
+    }
+  },
+  "per_query": [
+    {
+      "query": "Time complexity of binary search",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/binary-search.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Time complexity of merge sort",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Time complexity of quicksort",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Time complexity of BFS",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is a binary search tree?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/trees-bst.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Define a hash map",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is a stack?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/stacks.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Difference between BFS and DFS",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Compare merge sort vs quick sort",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "When should I use a hash map?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "When to use dynamic programming?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is Big-O notation?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/concepts/time-complexity.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is a stable sort?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Time complexity of Dijkstra's algorithm",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Compare Dijkstra vs Bellman-Ford",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Explain how breadth-first search traverses a graph",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 587,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/patterns/pattern-bfs-shortest-path.md",
+        "dsa/patterns/pattern-dfs-connected-components.md",
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/graphs-traversal.md:0",
+        "dsa/patterns/pattern-bfs-shortest-path.md:0",
+        "dsa/patterns/pattern-dfs-connected-components.md:0",
+        "dsa/data-structures/graphs-traversal.md:1",
+        "dsa/data-structures/queues.md:3"
+      ],
+      "top_chunk_hashes": [
+        "1d7214dd26",
+        "c56a505c42",
+        "3d5d41dde3",
+        "6bf81050ba",
+        "15bbd2d502"
+      ],
+      "top_scores": [
+        0.9984,
+        0.9984,
+        0.9539,
+        0.7629,
+        0.7111
+      ],
+      "xref_sources": [],
+      "context_tokens": 905,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9984384804823906
+    },
+    {
+      "query": "How does a priority queue maintain its ordering?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 465,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/heaps.md",
+        "dsa/data-structures/queues.md",
+        "dsa/data-structures/queues.md",
+        "dsa/data-structures/heaps.md",
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/heaps.md:1",
+        "dsa/data-structures/queues.md:4",
+        "dsa/data-structures/queues.md:1",
+        "dsa/data-structures/heaps.md:0",
+        "dsa/algorithms/sorting-comparison.md:6"
+      ],
+      "top_chunk_hashes": [
+        "b27df46d75",
+        "ece89dd295",
+        "5bd913b8b8",
+        "e7839ceb34",
+        "6bfdb97548"
+      ],
+      "top_scores": [
+        0.9959,
+        0.9522,
+        0.9612,
+        0.9443,
+        0.6196
+      ],
+      "xref_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "context_tokens": 1427,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9959139701401486
+    },
+    {
+      "query": "What makes merge sort a stable sorting algorithm?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 440,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/sorting-non-comparison.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sorting-comparison.md:7",
+        "dsa/algorithms/sorting-comparison.md:6",
+        "dsa/algorithms/sorting-non-comparison.md:6",
+        "dsa/algorithms/sorting-comparison.md:5",
+        "dsa/algorithms/sorting-comparison.md:8"
+      ],
+      "top_chunk_hashes": [
+        "0af17ac7b0",
+        "6bfdb97548",
+        "5818a093c7",
+        "7aa051ab2f",
+        "3c91a65657"
+      ],
+      "top_scores": [
+        0.9945,
+        0.9776,
+        0.9646,
+        0.9642,
+        0.9297
+      ],
+      "xref_sources": [],
+      "context_tokens": 1119,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9944843947875361
+    },
+    {
+      "query": "How do you detect a cycle in a linked list?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/data-structures/linked-lists.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9693,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is the sliding window technique and how does it work?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 9,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/sliding-window.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9535,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does a trie help with autocomplete features?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 438,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/tries.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/tries.md",
+        "dsa/data-structures/tries.md",
+        "dsa/data-structures/tries.md",
+        "dsa/data-structures/tries.md",
+        "dsa/data-structures/strings.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/tries.md:0",
+        "dsa/data-structures/tries.md:3",
+        "dsa/data-structures/tries.md:7",
+        "dsa/data-structures/tries.md:1",
+        "dsa/data-structures/strings.md:4"
+      ],
+      "top_chunk_hashes": [
+        "82b55cfd9a",
+        "28ee6a960e",
+        "063b9ba41c",
+        "b4a9960a3c",
+        "6dc63705a7"
+      ],
+      "top_scores": [
+        0.8935,
+        0.8576,
+        0.6633,
+        0.5095,
+        0.3509
+      ],
+      "xref_sources": [
+        "dsa/data-structures/strings.md"
+      ],
+      "context_tokens": 1360,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.8935293251394643
+    },
+    {
+      "query": "Explain the concept of memoization in dynamic programming",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 434,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/dynamic-programming-intro.md:1",
+        "dsa/algorithms/dynamic-programming-intro.md:6",
+        "dsa/algorithms/dynamic-programming-intro.md:0",
+        "dsa/algorithms/dynamic-programming-intro.md:3",
+        "dsa/algorithms/dynamic-programming-intro.md:4"
+      ],
+      "top_chunk_hashes": [
+        "9eed79ed0c",
+        "edf3bd9d42",
+        "452e2d50bb",
+        "42b2176589",
+        "be02cf58ad"
+      ],
+      "top_scores": [
+        0.7523,
+        0.53,
+        0.4727,
+        0.4893,
+        0.446
+      ],
+      "xref_sources": [],
+      "context_tokens": 1400,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7523130188412942
+    },
+    {
+      "query": "What is the prefix sum technique and when is it useful?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/patterns/pattern-prefix-sum.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9265,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does Kruskal's algorithm find a minimum spanning tree?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 439,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/graph-mst.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/graph-mst.md",
+        "dsa/algorithms/graph-mst.md",
+        "dsa/algorithms/graph-mst.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/data-structures/disjoint-set.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/graph-mst.md:0",
+        "dsa/algorithms/graph-mst.md:1",
+        "dsa/algorithms/graph-mst.md:5",
+        "dsa/algorithms/greedy.md:3",
+        "dsa/data-structures/disjoint-set.md:5"
+      ],
+      "top_chunk_hashes": [
+        "06f40bf58d",
+        "6544617609",
+        "94075227b5",
+        "3b8e695f5e",
+        "033941f735"
+      ],
+      "top_scores": [
+        0.9994,
+        0.9989,
+        0.998,
+        0.9647,
+        0.953
+      ],
+      "xref_sources": [
+        "dsa/algorithms/greedy.md",
+        "dsa/data-structures/disjoint-set.md"
+      ],
+      "context_tokens": 1631,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.999407521327629
+    },
+    {
+      "query": "What problems can be solved using a monotonic stack?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/patterns/pattern-stack-monotonic.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9409,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How do you implement backtracking to generate permutations?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 433,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/recursion-backtracking.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/recursion-backtracking.md",
+        "dsa/algorithms/recursion-backtracking.md",
+        "dsa/algorithms/recursion-backtracking.md",
+        "dsa/algorithms/recursion-backtracking.md",
+        "dsa/algorithms/recursion-backtracking.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/recursion-backtracking.md:1",
+        "dsa/algorithms/recursion-backtracking.md:6",
+        "dsa/algorithms/recursion-backtracking.md:4",
+        "dsa/algorithms/recursion-backtracking.md:7",
+        "dsa/algorithms/recursion-backtracking.md:0"
+      ],
+      "top_chunk_hashes": [
+        "54749d8d6b",
+        "be3e3aea07",
+        "d264c6ef6f",
+        "c776dcf943",
+        "c30ffcbb90"
+      ],
+      "top_scores": [
+        0.9875,
+        0.9373,
+        0.8911,
+        0.8931,
+        0.7904
+      ],
+      "xref_sources": [],
+      "context_tokens": 1332,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9875256350091907
+    },
+    {
+      "query": "What is the two-pointer technique?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 9,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9673,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Explain topological sorting and its applications",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 13,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/algorithms/graph-topological-sort.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9325,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is the knapsack problem in dynamic programming?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 423,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/dynamic-programming-patterns.md:0",
+        "dsa/algorithms/dynamic-programming-patterns.md:6",
+        "dsa/algorithms/dynamic-programming-patterns.md:1",
+        "dsa/algorithms/dynamic-programming-patterns.md:8",
+        "dsa/algorithms/dynamic-programming-intro.md:0"
+      ],
+      "top_chunk_hashes": [
+        "383d67f22c",
+        "22ef4313c2",
+        "65190269ad",
+        "ffa0f5d73a",
+        "452e2d50bb"
+      ],
+      "top_scores": [
+        0.9849,
+        0.9762,
+        0.9189,
+        0.907,
+        0.4193
+      ],
+      "xref_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "context_tokens": 1001,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9849005760187259
+    },
+    {
+      "query": "How does counting sort achieve linear time complexity?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 463,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sorting-non-comparison.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sorting-non-comparison.md",
+        "dsa/algorithms/sorting-non-comparison.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/patterns/pattern-frequency-counting.md",
+        "dsa/algorithms/sorting-non-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sorting-non-comparison.md:3",
+        "dsa/algorithms/sorting-non-comparison.md:1",
+        "dsa/algorithms/sorting-comparison.md:4",
+        "dsa/patterns/pattern-frequency-counting.md:2",
+        "dsa/algorithms/sorting-non-comparison.md:5"
+      ],
+      "top_chunk_hashes": [
+        "77e452fbbd",
+        "c6171691b9",
+        "f7c7c34dbf",
+        "8a696b39c5",
+        "b8bb9c60dd"
+      ],
+      "top_scores": [
+        0.9617,
+        0.8999,
+        0.6954,
+        0.5536,
+        0.5374
+      ],
+      "xref_sources": [],
+      "context_tokens": 1437,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.961669045630199
+    },
+    {
+      "query": "What is the greedy choice property?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 458,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/greedy.md:0",
+        "dsa/algorithms/dynamic-programming-intro.md:6",
+        "dsa/algorithms/greedy.md:7",
+        "dsa/algorithms/greedy.md:1",
+        "dsa/algorithms/greedy.md:3"
+      ],
+      "top_chunk_hashes": [
+        "959fafa6ae",
+        "edf3bd9d42",
+        "4ef722ea91",
+        "69e901b346",
+        "3b8e695f5e"
+      ],
+      "top_scores": [
+        0.9984,
+        0.9898,
+        0.9838,
+        0.9805,
+        0.7704
+      ],
+      "xref_sources": [],
+      "context_tokens": 1086,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9984036782123327
+    },
+    {
+      "query": "How do you use XOR for finding a single unique number?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/bit-manipulation.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/bit-manipulation.md",
+        "dsa/algorithms/bit-manipulation.md",
+        "dsa/algorithms/bit-manipulation.md",
+        "dsa/data-structures/tries.md",
+        "dsa/algorithms/bit-manipulation.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/bit-manipulation.md:5",
+        "dsa/algorithms/bit-manipulation.md:4",
+        "dsa/algorithms/bit-manipulation.md:1",
+        "dsa/data-structures/tries.md:7",
+        "dsa/algorithms/bit-manipulation.md:9"
+      ],
+      "top_chunk_hashes": [
+        "5d865f3cb9",
+        "84fafd5aa7",
+        "c9f5cfbefd",
+        "063b9ba41c",
+        "ba109db384"
+      ],
+      "top_scores": [
+        0.9513,
+        0.9501,
+        0.7804,
+        0.4881,
+        0.387
+      ],
+      "xref_sources": [],
+      "context_tokens": 1285,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9512993761489547
+    },
+    {
+      "query": "What is path compression in union-find?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "dsa/data-structures/disjoint-set.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9275,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "When would you prefer an adjacency matrix over an adjacency list for a social network graph?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 430,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/graphs-representation.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/algorithms/graph-topological-sort.md",
+        "dsa/data-structures/graphs-representation.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/graphs-representation.md:3",
+        "dsa/data-structures/graphs-representation.md:0",
+        "dsa/data-structures/graphs-representation.md:6",
+        "dsa/algorithms/graph-topological-sort.md:4",
+        "dsa/data-structures/graphs-representation.md:2"
+      ],
+      "top_chunk_hashes": [
+        "7ee1702901",
+        "f38b2463b2",
+        "a059d71e80",
+        "ce42b3ffc9",
+        "be9a8044a7"
+      ],
+      "top_scores": [
+        0.9065,
+        0.578,
+        0.5223,
+        0.1957,
+        0.1272
+      ],
+      "xref_sources": [],
+      "context_tokens": 1279,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9064605247880781
+    },
+    {
+      "query": "How would you design a system to find the K closest points to the origin using a heap?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 489,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/heaps.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/data-structures/heaps.md",
+        "dsa/data-structures/heaps.md",
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/heaps.md:5",
+        "dsa/algorithms/sorting-comparison.md:6",
+        "dsa/data-structures/heaps.md:7",
+        "dsa/data-structures/heaps.md:4",
+        "messaging/event-driven-architecture.md:0"
+      ],
+      "top_chunk_hashes": [
+        "f0b78a9ecf",
+        "6bfdb97548",
+        "46e403c6ab",
+        "35da0d9b81",
+        "aed382a1f6"
+      ],
+      "top_scores": [
+        0.6979,
+        0.1096,
+        0.0823,
+        0.0895,
+        0.0
+      ],
+      "xref_sources": [],
+      "context_tokens": 1198,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.6978609844377235
+    },
+    {
+      "query": "Explain how to solve the edit distance problem using dynamic programming with a step-by-step example",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 475,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/concepts/problem-solving-approach.md",
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/dynamic-programming-patterns.md:8",
+        "dsa/algorithms/dynamic-programming-intro.md:0",
+        "dsa/concepts/problem-solving-approach.md:6",
+        "dsa/patterns/pattern-fast-slow-pointers.md:1",
+        "dsa/algorithms/greedy.md:1"
+      ],
+      "top_chunk_hashes": [
+        "ffa0f5d73a",
+        "452e2d50bb",
+        "b9c4b88ec5",
+        "3f894ab74a",
+        "69e901b346"
+      ],
+      "top_scores": [
+        0.9042,
+        0.7821,
+        0.4504,
+        0.4224,
+        0.3682
+      ],
+      "xref_sources": [
+        "dsa/algorithms/greedy.md"
+      ],
+      "context_tokens": 1471,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9042497849185647
+    },
+    {
+      "query": "What approach would you use to find all bridges and articulation points in a graph?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 504,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/algorithms/graph-mst.md",
+        "dsa/patterns/pattern-dfs-connected-components.md",
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/disjoint-set.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/graphs-traversal.md:0",
+        "dsa/algorithms/graph-mst.md:5",
+        "dsa/patterns/pattern-dfs-connected-components.md:7",
+        "dsa/data-structures/trees-bst.md:5",
+        "dsa/data-structures/disjoint-set.md:1"
+      ],
+      "top_chunk_hashes": [
+        "1d7214dd26",
+        "94075227b5",
+        "f4644847bf",
+        "8c7b8afa26",
+        "02f3d5bc31"
+      ],
+      "top_scores": [
+        0.8398,
+        0.0126,
+        0.0265,
+        0.0011,
+        0.0055
+      ],
+      "xref_sources": [],
+      "context_tokens": 1505,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.8397544699296201
+    },
+    {
+      "query": "How can you optimize the space complexity of a 2D DP problem to use only a single row?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 451,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6934264036172708,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/concepts/space-complexity.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/concepts/space-complexity.md",
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/concepts/space-complexity.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/dynamic-programming-intro.md:6",
+        "dsa/concepts/space-complexity.md:5",
+        "dsa/algorithms/dynamic-programming-patterns.md:2",
+        "dsa/algorithms/dynamic-programming-intro.md:4",
+        "dsa/concepts/space-complexity.md:7"
+      ],
+      "top_chunk_hashes": [
+        "edf3bd9d42",
+        "54eecd8c22",
+        "e27fa47390",
+        "be02cf58ad",
+        "f4dc298f8e"
+      ],
+      "top_scores": [
+        0.8452,
+        0.7858,
+        0.763,
+        0.5266,
+        0.5021
+      ],
+      "xref_sources": [],
+      "context_tokens": 1669,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.8451879416256018
+    },
+    {
+      "query": "Design a data structure that supports insert, delete, and getRandom in O(1)",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 540,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.3333333333333333,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.3065735963827292,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/arrays.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/linked-lists.md",
+        "caching/redis-data-structures.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/trees-bst.md:0",
+        "dsa/data-structures/trees-bst.md:1",
+        "dsa/data-structures/hash-maps.md:6",
+        "dsa/data-structures/linked-lists.md:3",
+        "caching/redis-data-structures.md:3"
+      ],
+      "top_chunk_hashes": [
+        "a5ca35a76b",
+        "32f345759b",
+        "2dccf6d910",
+        "fb9bbecf6b",
+        "39a05ccd3e"
+      ],
+      "top_scores": [
+        0.7604,
+        0.6474,
+        0.4527,
+        0.2397,
+        0.1156
+      ],
+      "xref_sources": [],
+      "context_tokens": 1121,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7604235831493962
+    },
+    {
+      "query": "How would you find the longest increasing subsequence and what is the optimal time complexity?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 487,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.38685280723454163,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/binary-search.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sliding-window.md",
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/patterns/pattern-stack-monotonic.md",
+        "dsa/algorithms/dynamic-programming-intro.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sliding-window.md:5",
+        "dsa/algorithms/dynamic-programming-patterns.md:3",
+        "dsa/algorithms/greedy.md:3",
+        "dsa/patterns/pattern-stack-monotonic.md:4",
+        "dsa/algorithms/dynamic-programming-intro.md:3"
+      ],
+      "top_chunk_hashes": [
+        "c60d8a22b1",
+        "5a35b578b6",
+        "3b8e695f5e",
+        "87f0eb251d",
+        "42b2176589"
+      ],
+      "top_scores": [
+        0.6937,
+        0.4237,
+        0.3851,
+        0.1376,
+        0.108
+      ],
+      "xref_sources": [],
+      "context_tokens": 1522,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.6937392906020043
+    },
+    {
+      "query": "Explain how to detect negative weight cycles using Bellman-Ford",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 434,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/graph-shortest-path.md:6",
+        "dsa/algorithms/graph-shortest-path.md:1",
+        "dsa/algorithms/graph-shortest-path.md:8",
+        "dsa/algorithms/graph-shortest-path.md:3",
+        "dsa/algorithms/graph-shortest-path.md:0"
+      ],
+      "top_chunk_hashes": [
+        "8c6b63717b",
+        "975b660446",
+        "216b2cfa2c",
+        "02f0f2ccfa",
+        "a72adac68c"
+      ],
+      "top_scores": [
+        0.9969,
+        0.9968,
+        0.9891,
+        0.9758,
+        0.9796
+      ],
+      "xref_sources": [],
+      "context_tokens": 1028,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9969165643303206
+    },
+    {
+      "query": "What is the relationship between binary search and the two-pointer technique?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 433,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/binary-search.md",
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/binary-search.md",
+        "dsa/algorithms/two-pointers.md",
+        "dsa/patterns/pattern-binary-search-answer.md",
+        "dsa/algorithms/binary-search.md",
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/binary-search.md:0",
+        "dsa/algorithms/two-pointers.md:0",
+        "dsa/patterns/pattern-binary-search-answer.md:0",
+        "dsa/algorithms/binary-search.md:1",
+        "dsa/algorithms/two-pointers.md:4"
+      ],
+      "top_chunk_hashes": [
+        "63b4720e46",
+        "71fb88a18c",
+        "08b10c21bf",
+        "514e00c8e5",
+        "1a2c87db93"
+      ],
+      "top_scores": [
+        0.9609,
+        0.9584,
+        0.9284,
+        0.902,
+        0.8038
+      ],
+      "xref_sources": [],
+      "context_tokens": 1163,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9609178940958902
+    },
+    {
+      "query": "How does the sliding window technique handle variable-size windows for the minimum window substring problem?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 434,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sliding-window.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sliding-window.md",
+        "dsa/algorithms/sliding-window.md",
+        "dsa/algorithms/two-pointers.md",
+        "dsa/patterns/pattern-prefix-sum.md",
+        "dsa/data-structures/strings.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sliding-window.md:0",
+        "dsa/algorithms/sliding-window.md:1",
+        "dsa/algorithms/two-pointers.md:4",
+        "dsa/patterns/pattern-prefix-sum.md:5",
+        "dsa/data-structures/strings.md:4"
+      ],
+      "top_chunk_hashes": [
+        "dd16b99d0b",
+        "442e914e19",
+        "1a2c87db93",
+        "ab2042622b",
+        "6dc63705a7"
+      ],
+      "top_scores": [
+        0.9965,
+        0.9845,
+        0.9489,
+        0.8728,
+        0.5915
+      ],
+      "xref_sources": [
+        "dsa/data-structures/strings.md"
+      ],
+      "context_tokens": 1601,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9965133979576979
+    },
+    {
+      "query": "Compare the time and space tradeoffs of different approaches to the coin change problem",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 496,
+      "chunks_used": 5,
+      "hit_at_5": 0,
+      "reciprocal_rank": 0.0,
+      "source_precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_sources": [
+        "dsa/concepts/space-complexity.md",
+        "dsa/concepts/space-complexity.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "databases/query-optimization.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/concepts/space-complexity.md:2",
+        "dsa/concepts/space-complexity.md:5",
+        "dsa/algorithms/dynamic-programming-intro.md:3",
+        "dsa/algorithms/dynamic-programming-intro.md:4",
+        "databases/query-optimization.md:8"
+      ],
+      "top_chunk_hashes": [
+        "f3099d2486",
+        "54eecd8c22",
+        "42b2176589",
+        "be02cf58ad",
+        "e2f44b5cf7"
+      ],
+      "top_scores": [
+        0.7173,
+        0.2578,
+        0.1922,
+        0.0476,
+        0.0
+      ],
+      "xref_sources": [],
+      "context_tokens": 1639,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7173278670293373
+    },
+    {
+      "query": "How would you implement a LRU cache using a hash map and doubly linked list?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 496,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/linked-lists.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/linked-lists.md",
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/linked-lists.md",
+        "caching/cache-patterns.md",
+        "dsa/data-structures/linked-lists.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/linked-lists.md:4",
+        "dsa/data-structures/hash-maps.md:5",
+        "dsa/data-structures/linked-lists.md:1",
+        "caching/cache-patterns.md:5",
+        "dsa/data-structures/linked-lists.md:0"
+      ],
+      "top_chunk_hashes": [
+        "6df8d77b03",
+        "f91421c4f6",
+        "f6cc6d854d",
+        "d2a6cac58a",
+        "6229f55c0f"
+      ],
+      "top_scores": [
+        0.998,
+        0.9952,
+        0.995,
+        0.954,
+        0.9318
+      ],
+      "xref_sources": [],
+      "context_tokens": 1296,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9979849330419447
+    },
+    {
+      "query": "tell me about sorting",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 448,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/sorting-non-comparison.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sorting-non-comparison.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/binary-search.md",
+        "dsa/algorithms/sorting-non-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sorting-non-comparison.md:0",
+        "dsa/algorithms/sorting-comparison.md:0",
+        "dsa/algorithms/sorting-comparison.md:6",
+        "dsa/algorithms/binary-search.md:4",
+        "dsa/algorithms/sorting-non-comparison.md:1"
+      ],
+      "top_chunk_hashes": [
+        "532c11acb2",
+        "61d54f31ce",
+        "6bfdb97548",
+        "db36e123dd",
+        "c6171691b9"
+      ],
+      "top_scores": [
+        0.2886,
+        0.1879,
+        0.1295,
+        0.0995,
+        0.1003
+      ],
+      "xref_sources": [],
+      "context_tokens": 1288,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.2886430704646584
+    },
+    {
+      "query": "graphs stuff",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 432,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/disjoint-set.md",
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/data-structures/graphs-representation.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/graphs-representation.md:0",
+        "dsa/data-structures/graphs-representation.md:3",
+        "dsa/data-structures/disjoint-set.md:1",
+        "dsa/data-structures/graphs-representation.md:4",
+        "dsa/data-structures/graphs-representation.md:1"
+      ],
+      "top_chunk_hashes": [
+        "f38b2463b2",
+        "7ee1702901",
+        "02f3d5bc31",
+        "0ba9fa20fd",
+        "2a169e353e"
+      ],
+      "top_scores": [
+        0.3772,
+        0.0396,
+        0.0274,
+        0.0263,
+        0.032
+      ],
+      "xref_sources": [],
+      "context_tokens": 1774,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.3772035020499356
+    },
+    {
+      "query": "trees",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 420,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "dsa/data-structures/trees-binary.md",
+        "dsa/data-structures/trees-bst.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/trees-binary.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/data-structures/trees-binary.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/data-structures/trees-advanced.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/trees-binary.md:0",
+        "dsa/data-structures/trees-advanced.md:0",
+        "dsa/data-structures/trees-binary.md:4",
+        "dsa/data-structures/trees-advanced.md:3",
+        "dsa/data-structures/trees-advanced.md:1"
+      ],
+      "top_chunk_hashes": [
+        "5c14334203",
+        "3d7e282072",
+        "1abc9829d9",
+        "a8a6067954",
+        "4408c91159"
+      ],
+      "top_scores": [
+        0.9037,
+        0.8361,
+        0.5955,
+        0.5041,
+        0.514
+      ],
+      "xref_sources": [],
+      "context_tokens": 1460,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9037370336126613
+    },
+    {
+      "query": "How do you solve the meeting rooms II problem to find the minimum number of conference rooms needed?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 459,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "dsa/patterns/pattern-merge-intervals.md",
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-merge-intervals.md",
+        "dsa/patterns/pattern-merge-intervals.md",
+        "dsa/patterns/pattern-merge-intervals.md",
+        "dsa/patterns/pattern-merge-intervals.md",
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-merge-intervals.md:4",
+        "dsa/patterns/pattern-merge-intervals.md:3",
+        "dsa/patterns/pattern-merge-intervals.md:7",
+        "dsa/patterns/pattern-merge-intervals.md:6",
+        "dsa/algorithms/greedy.md:4"
+      ],
+      "top_chunk_hashes": [
+        "5ac9b097e8",
+        "cf64703d9a",
+        "60c647f786",
+        "957d91cbbb",
+        "78d7703d2a"
+      ],
+      "top_scores": [
+        0.9698,
+        0.9686,
+        0.6759,
+        0.1118,
+        0.0749
+      ],
+      "xref_sources": [],
+      "context_tokens": 1482,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9698447100639314
+    },
+    {
+      "query": "What is the difference between Kadane's algorithm and prefix sum for subarray problems?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 441,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/arrays.md",
+        "dsa/patterns/pattern-prefix-sum.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/arrays.md",
+        "dsa/patterns/pattern-prefix-sum.md",
+        "dsa/patterns/pattern-prefix-sum.md",
+        "dsa/patterns/pattern-prefix-sum.md",
+        "dsa/patterns/pattern-prefix-sum.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/arrays.md:4",
+        "dsa/patterns/pattern-prefix-sum.md:0",
+        "dsa/patterns/pattern-prefix-sum.md:4",
+        "dsa/patterns/pattern-prefix-sum.md:1",
+        "dsa/patterns/pattern-prefix-sum.md:5"
+      ],
+      "top_chunk_hashes": [
+        "20b3c4d3b1",
+        "a901c2061a",
+        "8ff9f061a8",
+        "66ebedf31f",
+        "ab2042622b"
+      ],
+      "top_scores": [
+        0.9402,
+        0.9348,
+        0.8992,
+        0.8742,
+        0.8041
+      ],
+      "xref_sources": [],
+      "context_tokens": 1376,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9402153031819577
+    },
+    {
+      "query": "Explain the approach to solve the number of islands problem step by step",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 476,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/patterns/pattern-dfs-connected-components.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-dfs-connected-components.md",
+        "dsa/concepts/problem-solving-approach.md",
+        "dsa/concepts/problem-solving-approach.md",
+        "dsa/data-structures/disjoint-set.md",
+        "dsa/concepts/problem-solving-approach.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-dfs-connected-components.md:1",
+        "dsa/concepts/problem-solving-approach.md:7",
+        "dsa/concepts/problem-solving-approach.md:1",
+        "dsa/data-structures/disjoint-set.md:6",
+        "dsa/concepts/problem-solving-approach.md:6"
+      ],
+      "top_chunk_hashes": [
+        "251905b7fc",
+        "f6ce45baea",
+        "c015cca03c",
+        "4e7aecc52f",
+        "b9c4b88ec5"
+      ],
+      "top_scores": [
+        0.3012,
+        0.1993,
+        0.0887,
+        0.0624,
+        0.0333
+      ],
+      "xref_sources": [],
+      "context_tokens": 1644,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.30122240165289194
+    },
+    {
+      "query": "time complexity of binary search on a linked list",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 438,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.38685280723454163,
+      "expected_sources": [
+        "dsa/data-structures/linked-lists.md",
+        "dsa/algorithms/binary-search.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/data-structures/linked-lists.md",
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/data-structures/stacks.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-fast-slow-pointers.md:5",
+        "dsa/data-structures/linked-lists.md:2",
+        "dsa/patterns/pattern-fast-slow-pointers.md:2",
+        "dsa/data-structures/stacks.md:2",
+        "dsa/data-structures/queues.md:2"
+      ],
+      "top_chunk_hashes": [
+        "01aba78866",
+        "670c64defb",
+        "d7985f052e",
+        "72fcba4145",
+        "e5cf6a7a77"
+      ],
+      "top_scores": [
+        0.9941,
+        0.9166,
+        0.9215,
+        0.8924,
+        0.8067
+      ],
+      "xref_sources": [],
+      "context_tokens": 1008,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9941229667939059
+    },
+    {
+      "query": "how does BFS work on a weighted graph",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 0.6666666666666666,
+      "ndcg_at_5": 0.7653606369886217,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/patterns/pattern-bfs-shortest-path.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-bfs-shortest-path.md",
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/patterns/pattern-bfs-shortest-path.md",
+        "dsa/algorithms/graph-topological-sort.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-bfs-shortest-path.md:1",
+        "dsa/data-structures/graphs-traversal.md:0",
+        "dsa/patterns/pattern-bfs-shortest-path.md:0",
+        "dsa/algorithms/graph-topological-sort.md:1",
+        "dsa/data-structures/queues.md:4"
+      ],
+      "top_chunk_hashes": [
+        "5815c33a38",
+        "1d7214dd26",
+        "c56a505c42",
+        "27363176dd",
+        "ece89dd295"
+      ],
+      "top_scores": [
+        0.9995,
+        0.991,
+        0.999,
+        0.9244,
+        0.9123
+      ],
+      "xref_sources": [
+        "dsa/algorithms/graph-topological-sort.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "context_tokens": 1315,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9994754601535358
+    },
+    {
+      "query": "space complexity of merge sort on a linked list",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 480,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/data-structures/linked-lists.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/linked-lists.md",
+        "dsa/concepts/space-complexity.md",
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/data-structures/queues.md",
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/linked-lists.md:5",
+        "dsa/concepts/space-complexity.md:1",
+        "dsa/patterns/pattern-fast-slow-pointers.md:5",
+        "dsa/data-structures/queues.md:2",
+        "dsa/algorithms/two-pointers.md:5"
+      ],
+      "top_chunk_hashes": [
+        "9907fcff07",
+        "de818ef56f",
+        "01aba78866",
+        "e5cf6a7a77",
+        "5e97caea59"
+      ],
+      "top_scores": [
+        0.9956,
+        0.986,
+        0.9683,
+        0.7123,
+        0.6622
+      ],
+      "xref_sources": [
+        "dsa/data-structures/queues.md",
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "context_tokens": 1078,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9955710480022955
+    },
+    {
+      "query": "is quicksort stable if implemented with three-way partitioning",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 548,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/algorithms/two-pointers.md",
+        "dsa/concepts/space-complexity.md",
+        "databases/partitioning.md",
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sorting-comparison.md:7",
+        "dsa/algorithms/two-pointers.md:6",
+        "dsa/concepts/space-complexity.md:4",
+        "databases/partitioning.md:8",
+        "dsa/algorithms/sorting-comparison.md:8"
+      ],
+      "top_chunk_hashes": [
+        "0af17ac7b0",
+        "66b0b8b2e2",
+        "e67dcb4b2d",
+        "7958aedfab",
+        "3c91a65657"
+      ],
+      "top_scores": [
+        0.9865,
+        0.8773,
+        0.3355,
+        0.0007,
+        0.0443
+      ],
+      "xref_sources": [],
+      "context_tokens": 1137,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9865130468488609
+    },
+    {
+      "query": "difference between BFS and DFS for detecting cycles in a directed graph",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 444,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6309297535714575,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-dfs-connected-components.md",
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/data-structures/graphs-representation.md",
+        "dsa/algorithms/graph-topological-sort.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-dfs-connected-components.md:7",
+        "dsa/data-structures/graphs-traversal.md:4",
+        "dsa/data-structures/graphs-traversal.md:3",
+        "dsa/data-structures/graphs-representation.md:0",
+        "dsa/algorithms/graph-topological-sort.md:4"
+      ],
+      "top_chunk_hashes": [
+        "f4644847bf",
+        "f7cbd74c65",
+        "3546f717e0",
+        "f38b2463b2",
+        "ce42b3ffc9"
+      ],
+      "top_scores": [
+        0.9976,
+        0.9966,
+        0.9954,
+        0.9676,
+        0.9749
+      ],
+      "xref_sources": [
+        "dsa/algorithms/graph-topological-sort.md"
+      ],
+      "context_tokens": 1499,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.997583370908395
+    },
+    {
+      "query": "what is the time complexity of binary search when the array has duplicate elements",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 494,
+      "chunks_used": 5,
+      "hit_at_5": 0,
+      "reciprocal_rank": 0.0,
+      "source_precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "ndcg_at_5": 0.0,
+      "expected_sources": [
+        "dsa/algorithms/binary-search.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-fast-slow-pointers.md",
+        "dsa/data-structures/arrays.md",
+        "dsa/concepts/time-complexity.md",
+        "dsa/algorithms/recursion-backtracking.md",
+        "dsa/algorithms/two-pointers.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-fast-slow-pointers.md:5",
+        "dsa/data-structures/arrays.md:2",
+        "dsa/concepts/time-complexity.md:5",
+        "dsa/algorithms/recursion-backtracking.md:4",
+        "dsa/algorithms/two-pointers.md:2"
+      ],
+      "top_chunk_hashes": [
+        "01aba78866",
+        "d54d4599b8",
+        "dc969906ab",
+        "d264c6ef6f",
+        "497cae9ea9"
+      ],
+      "top_scores": [
+        0.967,
+        0.9187,
+        0.8977,
+        0.8783,
+        0.8469
+      ],
+      "xref_sources": [],
+      "context_tokens": 1380,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9670011899345275
+    },
+    {
+      "query": "when should I use a hash map instead of a trie for string lookups",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 456,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.8503449055347546,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/tries.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/tries.md",
+        "dsa/patterns/pattern-frequency-counting.md",
+        "dsa/data-structures/tries.md",
+        "dsa/data-structures/strings.md",
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/tries.md:4",
+        "dsa/patterns/pattern-frequency-counting.md:4",
+        "dsa/data-structures/tries.md:3",
+        "dsa/data-structures/strings.md:4",
+        "dsa/data-structures/hash-maps.md:7"
+      ],
+      "top_chunk_hashes": [
+        "4997626cc5",
+        "c3424cf15a",
+        "28ee6a960e",
+        "6dc63705a7",
+        "1ac17e9a97"
+      ],
+      "top_scores": [
+        0.9979,
+        0.9874,
+        0.9964,
+        0.9397,
+        0.8231
+      ],
+      "xref_sources": [
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "context_tokens": 1644,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9978963157599416
+    },
+    {
+      "query": "what is the worst case time complexity of quicksort and how do you prevent it",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 463,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/concepts/time-complexity.md",
+        "dsa/concepts/space-complexity.md",
+        "dsa/concepts/time-complexity.md",
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/sorting-comparison.md:7",
+        "dsa/concepts/time-complexity.md:1",
+        "dsa/concepts/space-complexity.md:2",
+        "dsa/concepts/time-complexity.md:0",
+        "dsa/data-structures/heaps.md:6"
+      ],
+      "top_chunk_hashes": [
+        "0af17ac7b0",
+        "7002765557",
+        "f3099d2486",
+        "634c251993",
+        "7739adadd5"
+      ],
+      "top_scores": [
+        0.7832,
+        0.7622,
+        0.7419,
+        0.6036,
+        0.4444
+      ],
+      "xref_sources": [
+        "dsa/data-structures/heaps.md"
+      ],
+      "context_tokens": 1222,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7831867886881678
+    },
+    {
+      "query": "compare DFS and BFS for finding shortest paths in an unweighted vs weighted graph",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 458,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6509209298071326,
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [
+        "dsa/patterns/pattern-bfs-shortest-path.md",
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/patterns/pattern-bfs-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/data-structures/graphs-representation.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/patterns/pattern-bfs-shortest-path.md:1",
+        "dsa/data-structures/graphs-traversal.md:0",
+        "dsa/patterns/pattern-bfs-shortest-path.md:0",
+        "dsa/algorithms/graph-shortest-path.md:0",
+        "dsa/data-structures/graphs-representation.md:5"
+      ],
+      "top_chunk_hashes": [
+        "5815c33a38",
+        "1d7214dd26",
+        "c56a505c42",
+        "a72adac68c",
+        "25ac09b1db"
+      ],
+      "top_scores": [
+        0.9993,
+        0.9986,
+        0.9992,
+        0.983,
+        0.881
+      ],
+      "xref_sources": [
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/data-structures/graphs-representation.md"
+      ],
+      "context_tokens": 852,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9992500591841734
+    },
+    {
+      "query": "how does Dijkstra fail with negative edge weights",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 448,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/graph-shortest-path.md:7",
+        "dsa/algorithms/greedy.md:4",
+        "dsa/algorithms/graph-shortest-path.md:8",
+        "dsa/algorithms/graph-shortest-path.md:4",
+        "dsa/algorithms/graph-shortest-path.md:1"
+      ],
+      "top_chunk_hashes": [
+        "70fb08fc7e",
+        "78d7703d2a",
+        "216b2cfa2c",
+        "0da6a06bab",
+        "975b660446"
+      ],
+      "top_scores": [
+        0.9922,
+        0.9895,
+        0.966,
+        0.9336,
+        0.9331
+      ],
+      "xref_sources": [],
+      "context_tokens": 1606,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.992171136130897
+    },
+    {
+      "query": "what is the time complexity of a hash map when there are many collisions",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 474,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/hash-maps.md",
+        "dsa/patterns/pattern-frequency-counting.md",
+        "dsa/concepts/time-complexity.md",
+        "dsa/algorithms/sliding-window.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/hash-maps.md:2",
+        "dsa/data-structures/hash-maps.md:3",
+        "dsa/patterns/pattern-frequency-counting.md:4",
+        "dsa/concepts/time-complexity.md:4",
+        "dsa/algorithms/sliding-window.md:4"
+      ],
+      "top_chunk_hashes": [
+        "b449ac9af1",
+        "494f9a9e3f",
+        "c3424cf15a",
+        "32b282caff",
+        "1033796a8f"
+      ],
+      "top_scores": [
+        0.9807,
+        0.713,
+        0.4864,
+        0.429,
+        0.3779
+      ],
+      "xref_sources": [],
+      "context_tokens": 1592,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9806707880564473
+    },
+    {
+      "query": "define a stack-based solution for evaluating postfix expressions",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 487,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/stacks.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/stacks.md",
+        "dsa/data-structures/stacks.md",
+        "dsa/data-structures/stacks.md",
+        "dsa/data-structures/stacks.md",
+        "dsa/data-structures/trees-binary.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/stacks.md:4",
+        "dsa/data-structures/stacks.md:7",
+        "dsa/data-structures/stacks.md:3",
+        "dsa/data-structures/stacks.md:1",
+        "dsa/data-structures/trees-binary.md:1"
+      ],
+      "top_chunk_hashes": [
+        "342db9ebd3",
+        "efb06f0104",
+        "8eb117fd94",
+        "21aea29b54",
+        "64d71e0f2b"
+      ],
+      "top_scores": [
+        0.9845,
+        0.3863,
+        0.2744,
+        0.0833,
+        0.0442
+      ],
+      "xref_sources": [],
+      "context_tokens": 1287,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9844822409912903
+    },
+    {
+      "query": "when to use dynamic programming instead of greedy for the coin change problem",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 461,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.3333333333333333,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.5437713091520254,
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/algorithms/greedy.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/dynamic-programming-intro.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/dynamic-programming-patterns.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/dynamic-programming-intro.md:3",
+        "dsa/algorithms/dynamic-programming-intro.md:6",
+        "dsa/algorithms/greedy.md:1",
+        "dsa/algorithms/greedy.md:3",
+        "dsa/algorithms/dynamic-programming-patterns.md:7"
+      ],
+      "top_chunk_hashes": [
+        "42b2176589",
+        "edf3bd9d42",
+        "69e901b346",
+        "3b8e695f5e",
+        "fed8ec64ad"
+      ],
+      "top_scores": [
+        0.9824,
+        0.9803,
+        0.8736,
+        0.8379,
+        0.7459
+      ],
+      "xref_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md"
+      ],
+      "context_tokens": 1279,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9824471191824439
+    },
+    {
+      "query": "time complexity of Dijkstra's algorithm with a Fibonacci heap versus a binary heap",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 525,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/algorithms/graph-shortest-path.md"
+      ],
+      "top_sources": [
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/algorithms/greedy.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/concepts/time-complexity.md",
+        "dsa/algorithms/sorting-comparison.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/algorithms/graph-shortest-path.md:3",
+        "dsa/algorithms/greedy.md:4",
+        "dsa/algorithms/graph-shortest-path.md:5",
+        "dsa/concepts/time-complexity.md:2",
+        "dsa/algorithms/sorting-comparison.md:4"
+      ],
+      "top_chunk_hashes": [
+        "02f0f2ccfa",
+        "78d7703d2a",
+        "7a886db6da",
+        "8529a4c9ca",
+        "f7c7c34dbf"
+      ],
+      "top_scores": [
+        0.9344,
+        0.8569,
+        0.8013,
+        0.5815,
+        0.3022
+      ],
+      "xref_sources": [],
+      "context_tokens": 1629,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9343535552491311
+    },
+    {
+      "query": "what is a binary search tree that self-balances and why does it matter",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 461,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/trees-advanced.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/algorithms/binary-search.md",
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/trees-binary.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/trees-bst.md:0",
+        "dsa/data-structures/trees-advanced.md:0",
+        "dsa/algorithms/binary-search.md:0",
+        "dsa/data-structures/trees-bst.md:4",
+        "dsa/data-structures/trees-binary.md:0"
+      ],
+      "top_chunk_hashes": [
+        "a5ca35a76b",
+        "3d7e282072",
+        "63b4720e46",
+        "02790fbbfd",
+        "5c14334203"
+      ],
+      "top_scores": [
+        0.9818,
+        0.9611,
+        0.7932,
+        0.7944,
+        0.374
+      ],
+      "xref_sources": [
+        "dsa/data-structures/trees-binary.md"
+      ],
+      "context_tokens": 1084,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9818155737616072
+    },
+    {
+      "query": "What are the ACID properties in database transactions?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/transactions.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9283,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does a B-tree index work in databases?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/indexing.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9333,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is database sharding and when do you need it?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/partitioning.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9597,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "Explain the difference between single-leader and multi-leader replication",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 451,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/replication.md"
+      ],
+      "top_sources": [
+        "databases/replication.md",
+        "databases/replication.md",
+        "databases/replication.md",
+        "databases/replication.md",
+        "databases/replication.md"
+      ],
+      "top_chunk_ids": [
+        "databases/replication.md:1",
+        "databases/replication.md:3",
+        "databases/replication.md:2",
+        "databases/replication.md:6",
+        "databases/replication.md:4"
+      ],
+      "top_chunk_hashes": [
+        "fd3dd3025d",
+        "30c97506d2",
+        "00a5bad111",
+        "5fb14c57fb",
+        "c1af7a80a9"
+      ],
+      "top_scores": [
+        0.9806,
+        0.9751,
+        0.8591,
+        0.3964,
+        0.2133
+      ],
+      "xref_sources": [],
+      "context_tokens": 1439,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9805662638023483
+    },
+    {
+      "query": "How do you read a database query execution plan?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 9,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/query-optimization.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9653,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What are the SQL JOIN types and when to use each?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 483,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6309297535714575,
+      "expected_sources": [
+        "databases/sql-fundamentals.md"
+      ],
+      "top_sources": [
+        "databases/nosql-overview.md",
+        "databases/sql-fundamentals.md",
+        "databases/query-optimization.md",
+        "databases/sql-fundamentals.md",
+        "databases/query-optimization.md"
+      ],
+      "top_chunk_ids": [
+        "databases/nosql-overview.md:1",
+        "databases/sql-fundamentals.md:11",
+        "databases/query-optimization.md:7",
+        "databases/sql-fundamentals.md:2",
+        "databases/query-optimization.md:6"
+      ],
+      "top_chunk_hashes": [
+        "598e734e63",
+        "9a8ca45ed2",
+        "9efe924511",
+        "a72ba8b1de",
+        "2270cbeac7"
+      ],
+      "top_scores": [
+        0.8476,
+        0.7042,
+        0.4779,
+        0.4099,
+        0.1587
+      ],
+      "xref_sources": [],
+      "context_tokens": 1087,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.8476129036667163
+    },
+    {
+      "query": "What is database normalization and what are the normal forms?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/relational-model.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.93,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does MVCC work in PostgreSQL?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 474,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/transactions.md"
+      ],
+      "top_sources": [
+        "databases/transactions.md",
+        "databases/transactions.md",
+        "databases/connection-pooling.md",
+        "databases/query-optimization.md",
+        "databases/transactions.md"
+      ],
+      "top_chunk_ids": [
+        "databases/transactions.md:4",
+        "databases/transactions.md:5",
+        "databases/connection-pooling.md:3",
+        "databases/query-optimization.md:4",
+        "databases/transactions.md:3"
+      ],
+      "top_chunk_hashes": [
+        "f8eae255b0",
+        "716df4a2dd",
+        "925a14a2cb",
+        "b9de4067b4",
+        "ae6d16240d"
+      ],
+      "top_scores": [
+        0.9976,
+        0.9905,
+        0.3526,
+        0.2233,
+        0.2085
+      ],
+      "xref_sources": [],
+      "context_tokens": 1710,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9976427974785256
+    },
+    {
+      "query": "What is the N+1 query problem and how do you fix it?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/query-optimization.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9415,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is the CAP theorem?",
+      "expected_layer": "intent",
+      "actual_layer": "intent",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 0,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/nosql-overview.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": null,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What are window functions in SQL?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/sql-fundamentals.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.965,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How do you do zero-downtime database schema migrations?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/schema-migrations.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9523,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "When should you use NoSQL instead of a relational database?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 100,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "databases/nosql-overview.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9728,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What connection pooling strategy should I use for PostgreSQL?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 443,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/connection-pooling.md"
+      ],
+      "top_sources": [
+        "databases/connection-pooling.md",
+        "databases/connection-pooling.md",
+        "databases/connection-pooling.md",
+        "databases/connection-pooling.md",
+        "databases/database-monitoring.md"
+      ],
+      "top_chunk_ids": [
+        "databases/connection-pooling.md:1",
+        "databases/connection-pooling.md:8",
+        "databases/connection-pooling.md:5",
+        "databases/connection-pooling.md:6",
+        "databases/database-monitoring.md:8"
+      ],
+      "top_chunk_hashes": [
+        "75ea2bbd25",
+        "16d1a0e0ce",
+        "1296c05e06",
+        "a3afdfeffa",
+        "9fa6ce47c2"
+      ],
+      "top_scores": [
+        0.9896,
+        0.9694,
+        0.956,
+        0.9422,
+        0.8569
+      ],
+      "xref_sources": [
+        "databases/database-monitoring.md"
+      ],
+      "context_tokens": 1049,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9895580874000964
+    },
+    {
+      "query": "What database metrics should I monitor in production?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/database-monitoring.md"
+      ],
+      "top_sources": [
+        "databases/database-monitoring.md",
+        "databases/database-monitoring.md",
+        "databases/database-monitoring.md",
+        "databases/database-monitoring.md",
+        "databases/connection-pooling.md"
+      ],
+      "top_chunk_ids": [
+        "databases/database-monitoring.md:0",
+        "databases/database-monitoring.md:1",
+        "databases/database-monitoring.md:8",
+        "databases/database-monitoring.md:9",
+        "databases/connection-pooling.md:8"
+      ],
+      "top_chunk_hashes": [
+        "c2a15af20f",
+        "a40ef14fbb",
+        "9fa6ce47c2",
+        "ff5c0892c8",
+        "16d1a0e0ce"
+      ],
+      "top_scores": [
+        0.755,
+        0.6664,
+        0.5425,
+        0.4853,
+        0.3662
+      ],
+      "xref_sources": [],
+      "context_tokens": 701,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7550194286045259
+    },
+    {
+      "query": "What is the cache-aside pattern and when should I use it?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 453,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/caching-strategies.md"
+      ],
+      "top_sources": [
+        "caching/caching-strategies.md",
+        "caching/cache-patterns.md",
+        "caching/caching-strategies.md",
+        "caching/caching-strategies.md",
+        "caching/cache-patterns.md"
+      ],
+      "top_chunk_ids": [
+        "caching/caching-strategies.md:2",
+        "caching/cache-patterns.md:0",
+        "caching/caching-strategies.md:6",
+        "caching/caching-strategies.md:3",
+        "caching/cache-patterns.md:9"
+      ],
+      "top_chunk_hashes": [
+        "4ab0a92474",
+        "0ee333afea",
+        "2653b5581b",
+        "84d8d1dbb1",
+        "8db155aff9"
+      ],
+      "top_scores": [
+        0.9937,
+        0.9798,
+        0.9142,
+        0.9147,
+        0.8388
+      ],
+      "xref_sources": [],
+      "context_tokens": 1032,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9936636667315298
+    },
+    {
+      "query": "How does LRU cache eviction work?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/eviction-policies.md"
+      ],
+      "top_sources": [
+        "caching/eviction-policies.md",
+        "caching/eviction-policies.md",
+        "caching/eviction-policies.md",
+        "caching/eviction-policies.md",
+        "caching/eviction-policies.md"
+      ],
+      "top_chunk_ids": [
+        "caching/eviction-policies.md:1",
+        "caching/eviction-policies.md:3",
+        "caching/eviction-policies.md:5",
+        "caching/eviction-policies.md:0",
+        "caching/eviction-policies.md:2"
+      ],
+      "top_chunk_hashes": [
+        "352273e6c0",
+        "344927f413",
+        "fc634d5bfc",
+        "f13e03ea67",
+        "eafba78b78"
+      ],
+      "top_scores": [
+        0.9979,
+        0.9887,
+        0.9954,
+        0.9764,
+        0.9805
+      ],
+      "xref_sources": [],
+      "context_tokens": 1222,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9979280515458246
+    },
+    {
+      "query": "What Redis data structures are available and when to use each?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "caching/redis-data-structures.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9503,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is consistent hashing in distributed caching?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 446,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/distributed-caching.md"
+      ],
+      "top_sources": [
+        "caching/distributed-caching.md",
+        "caching/distributed-caching.md",
+        "caching/distributed-caching.md",
+        "caching/distributed-caching.md",
+        "caching/distributed-caching.md"
+      ],
+      "top_chunk_ids": [
+        "caching/distributed-caching.md:1",
+        "caching/distributed-caching.md:2",
+        "caching/distributed-caching.md:6",
+        "caching/distributed-caching.md:0",
+        "caching/distributed-caching.md:5"
+      ],
+      "top_chunk_hashes": [
+        "428e191a2a",
+        "8714c46215",
+        "caf5368475",
+        "e9c7b80fe1",
+        "a04c387925"
+      ],
+      "top_scores": [
+        0.9991,
+        0.9871,
+        0.9528,
+        0.6416,
+        0.6337
+      ],
+      "xref_sources": [],
+      "context_tokens": 1317,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9990756038516756
+    },
+    {
+      "query": "How do you prevent a cache stampede?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "caching/cache-patterns.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9592,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is the difference between Redis Cluster and Redis Sentinel?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "caching/distributed-caching.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9776,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does HTTP caching work with Cache-Control headers?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 449,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/cdn-and-http-caching.md"
+      ],
+      "top_sources": [
+        "caching/cdn-and-http-caching.md",
+        "caching/cdn-and-http-caching.md",
+        "caching/cdn-and-http-caching.md",
+        "caching/cdn-and-http-caching.md",
+        "caching/caching-strategies.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cdn-and-http-caching.md:1",
+        "caching/cdn-and-http-caching.md:9",
+        "caching/cdn-and-http-caching.md:0",
+        "caching/cdn-and-http-caching.md:2",
+        "caching/caching-strategies.md:2"
+      ],
+      "top_chunk_hashes": [
+        "03371185b9",
+        "13f0dd6a68",
+        "4d75ffcb30",
+        "76cfb62876",
+        "4ab0a92474"
+      ],
+      "top_scores": [
+        0.9981,
+        0.9811,
+        0.9928,
+        0.9948,
+        0.6105
+      ],
+      "xref_sources": [
+        "caching/caching-strategies.md"
+      ],
+      "context_tokens": 1061,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9980608760182155
+    },
+    {
+      "query": "What TTL should I set for my cache entries?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "caching/eviction-policies.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.952,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is stale-while-revalidate?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "caching/cache-invalidation.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9547,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How does Redis persistence work \u2014 RDB vs AOF?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 450,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/redis-persistence.md"
+      ],
+      "top_sources": [
+        "caching/redis-persistence.md",
+        "caching/redis-persistence.md",
+        "caching/redis-persistence.md",
+        "caching/redis-persistence.md",
+        "caching/redis-persistence.md"
+      ],
+      "top_chunk_ids": [
+        "caching/redis-persistence.md:4",
+        "caching/redis-persistence.md:0",
+        "caching/redis-persistence.md:6",
+        "caching/redis-persistence.md:5",
+        "caching/redis-persistence.md:1"
+      ],
+      "top_chunk_hashes": [
+        "e3cb5eff70",
+        "cda986195e",
+        "030a3db360",
+        "0d68366793",
+        "1c9a40bec3"
+      ],
+      "top_scores": [
+        0.9993,
+        0.9993,
+        0.9986,
+        0.9961,
+        0.9991
+      ],
+      "xref_sources": [],
+      "context_tokens": 1263,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9993181959825973
+    },
+    {
+      "query": "What is a message queue and why would I use one?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 9,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/message-queues-intro.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9623,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How do Kafka topics and partitions work?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 453,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/kafka-fundamentals.md"
+      ],
+      "top_sources": [
+        "messaging/kafka-fundamentals.md",
+        "messaging/stream-processing.md",
+        "messaging/kafka-fundamentals.md",
+        "messaging/message-queues-intro.md",
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/kafka-fundamentals.md:2",
+        "messaging/stream-processing.md:9",
+        "messaging/kafka-fundamentals.md:3",
+        "messaging/message-queues-intro.md:6",
+        "messaging/delivery-guarantees.md:5"
+      ],
+      "top_chunk_hashes": [
+        "87b6b692e0",
+        "8b87431b85",
+        "8cd3d0fa29",
+        "f58f8c38a5",
+        "cf7a35c19e"
+      ],
+      "top_scores": [
+        0.9974,
+        0.988,
+        0.9905,
+        0.984,
+        0.853
+      ],
+      "xref_sources": [
+        "messaging/delivery-guarantees.md"
+      ],
+      "context_tokens": 1283,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9974003902702725
+    },
+    {
+      "query": "What is the difference between at-most-once and at-least-once delivery?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9359,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is event sourcing and CQRS?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 488,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_sources": [
+        "messaging/event-driven-architecture.md",
+        "messaging/event-driven-architecture.md",
+        "messaging/event-driven-architecture.md",
+        "messaging/rabbitmq-fundamentals.md",
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/event-driven-architecture.md:4",
+        "messaging/event-driven-architecture.md:2",
+        "messaging/event-driven-architecture.md:5",
+        "messaging/rabbitmq-fundamentals.md:0",
+        "messaging/event-driven-architecture.md:0"
+      ],
+      "top_chunk_hashes": [
+        "84918baedc",
+        "3539de5afa",
+        "193ca6cf36",
+        "6347b740d9",
+        "aed382a1f6"
+      ],
+      "top_scores": [
+        0.9789,
+        0.8173,
+        0.6471,
+        0.0218,
+        0.0109
+      ],
+      "xref_sources": [],
+      "context_tokens": 1025,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9789415390750102
+    },
+    {
+      "query": "How does the outbox pattern ensure reliable message publishing?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 476,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_sources": [
+        "messaging/delivery-guarantees.md",
+        "messaging/delivery-guarantees.md",
+        "messaging/rabbitmq-fundamentals.md",
+        "messaging/delivery-guarantees.md",
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/delivery-guarantees.md:4",
+        "messaging/delivery-guarantees.md:5",
+        "messaging/rabbitmq-fundamentals.md:8",
+        "messaging/delivery-guarantees.md:7",
+        "messaging/delivery-guarantees.md:1"
+      ],
+      "top_chunk_hashes": [
+        "40a07d7bba",
+        "cf7a35c19e",
+        "fe541fb65f",
+        "a0b46c1595",
+        "71dc4bf05e"
+      ],
+      "top_scores": [
+        0.9849,
+        0.9356,
+        0.6981,
+        0.5859,
+        0.0699
+      ],
+      "xref_sources": [],
+      "context_tokens": 1204,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9849218208590508
+    },
+    {
+      "query": "What is a dead-letter queue and when do you use one?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 14,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/dlq-and-retry.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9364,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What are RabbitMQ exchanges and how do they route messages?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 11,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/rabbitmq-fundamentals.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9732,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "What is the saga pattern for distributed transactions?",
+      "expected_layer": "anchor",
+      "actual_layer": "full_search",
+      "layer_correct": false,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 563,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_sources": [
+        "messaging/event-driven-architecture.md",
+        "databases/partitioning.md",
+        "databases/schema-migrations.md",
+        "databases/nosql-overview.md",
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/event-driven-architecture.md:6",
+        "databases/partitioning.md:6",
+        "databases/schema-migrations.md:9",
+        "databases/nosql-overview.md:4",
+        "messaging/delivery-guarantees.md:6"
+      ],
+      "top_chunk_hashes": [
+        "1edf3bba5d",
+        "170a6af00e",
+        "ea5011a77a",
+        "d248b7485c",
+        "d43b4c39bc"
+      ],
+      "top_scores": [
+        0.9985,
+        0.0141,
+        0.0068,
+        0.0003,
+        0.0002
+      ],
+      "xref_sources": [],
+      "context_tokens": 1225,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9984812113477779
+    },
+    {
+      "query": "What windowing strategies exist in stream processing?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 9,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/stream-processing.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9591,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How do you implement idempotent message processing?",
+      "expected_layer": "anchor",
+      "actual_layer": "anchor",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 8,
+      "chunks_used": 0,
+      "hit_at_5": null,
+      "reciprocal_rank": null,
+      "source_precision_at_5": null,
+      "recall_at_5": null,
+      "ndcg_at_5": null,
+      "expected_sources": [
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_sources": [],
+      "top_chunk_ids": [],
+      "top_chunk_hashes": [],
+      "top_scores": [],
+      "xref_sources": [],
+      "context_tokens": 0,
+      "anchor_similarity": 0.9521,
+      "reranked": false,
+      "rerank_top_score": null
+    },
+    {
+      "query": "How do you implement rate limiting using Redis sorted sets?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 495,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/redis-data-structures.md"
+      ],
+      "top_sources": [
+        "caching/redis-data-structures.md",
+        "caching/redis-data-structures.md",
+        "caching/redis-persistence.md",
+        "databases/nosql-overview.md",
+        "caching/eviction-policies.md"
+      ],
+      "top_chunk_ids": [
+        "caching/redis-data-structures.md:4",
+        "caching/redis-data-structures.md:1",
+        "caching/redis-persistence.md:1",
+        "databases/nosql-overview.md:2",
+        "caching/eviction-policies.md:2"
+      ],
+      "top_chunk_hashes": [
+        "8a16acb33f",
+        "1858837609",
+        "1c9a40bec3",
+        "d2ebc85c0f",
+        "eafba78b78"
+      ],
+      "top_scores": [
+        0.9588,
+        0.8726,
+        0.8527,
+        0.826,
+        0.4025
+      ],
+      "xref_sources": [
+        "caching/eviction-policies.md"
+      ],
+      "context_tokens": 1489,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9588351423483575
+    },
+    {
+      "query": "What is replication lag and how do you handle it in databases and caching?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 525,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "databases/replication.md",
+        "caching/distributed-caching.md"
+      ],
+      "top_sources": [
+        "databases/replication.md",
+        "databases/replication.md",
+        "caching/caching-strategies.md",
+        "databases/database-monitoring.md",
+        "databases/replication.md"
+      ],
+      "top_chunk_ids": [
+        "databases/replication.md:2",
+        "databases/replication.md:6",
+        "caching/caching-strategies.md:4",
+        "databases/database-monitoring.md:3",
+        "databases/replication.md:0"
+      ],
+      "top_chunk_hashes": [
+        "00a5bad111",
+        "5fb14c57fb",
+        "9a63141571",
+        "b0d4bd3320",
+        "ac936a8028"
+      ],
+      "top_scores": [
+        0.6468,
+        0.6319,
+        0.5978,
+        0.4275,
+        0.2895
+      ],
+      "xref_sources": [],
+      "context_tokens": 1098,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.6467605067130533
+    },
+    {
+      "query": "How does the circuit breaker pattern apply to message brokers?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 438,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/dlq-and-retry.md"
+      ],
+      "top_sources": [
+        "messaging/dlq-and-retry.md",
+        "messaging/dlq-and-retry.md",
+        "messaging/message-queues-intro.md",
+        "messaging/delivery-guarantees.md",
+        "messaging/dlq-and-retry.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/dlq-and-retry.md:7",
+        "messaging/dlq-and-retry.md:8",
+        "messaging/message-queues-intro.md:7",
+        "messaging/delivery-guarantees.md:4",
+        "messaging/dlq-and-retry.md:0"
+      ],
+      "top_chunk_hashes": [
+        "dd455d7fa5",
+        "2eb069e031",
+        "57ee51e95c",
+        "40a07d7bba",
+        "2c27a155d4"
+      ],
+      "top_scores": [
+        0.9583,
+        0.5144,
+        0.217,
+        0.127,
+        0.0994
+      ],
+      "xref_sources": [],
+      "context_tokens": 1133,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9582921111239725
+    },
+    {
+      "query": "What role does caching play in reducing database load?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 462,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.38685280723454163,
+      "expected_sources": [
+        "caching/caching-strategies.md",
+        "databases/connection-pooling.md"
+      ],
+      "top_sources": [
+        "caching/cdn-and-http-caching.md",
+        "caching/caching-strategies.md",
+        "caching/caching-strategies.md",
+        "caching/caching-strategies.md",
+        "caching/caching-strategies.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cdn-and-http-caching.md:0",
+        "caching/caching-strategies.md:1",
+        "caching/caching-strategies.md:0",
+        "caching/caching-strategies.md:2",
+        "caching/caching-strategies.md:4"
+      ],
+      "top_chunk_hashes": [
+        "4d75ffcb30",
+        "2e064036bb",
+        "b78e94f1a4",
+        "4ab0a92474",
+        "9a63141571"
+      ],
+      "top_scores": [
+        0.9964,
+        0.5183,
+        0.27,
+        0.2644,
+        0.2487
+      ],
+      "xref_sources": [],
+      "context_tokens": 1080,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9963888934451676
+    },
+    {
+      "query": "How do you combine event sourcing with database transactions?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 506,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.8772153153380493,
+      "expected_sources": [
+        "messaging/event-driven-architecture.md",
+        "databases/transactions.md"
+      ],
+      "top_sources": [
+        "messaging/event-driven-architecture.md",
+        "messaging/event-driven-architecture.md",
+        "messaging/delivery-guarantees.md",
+        "databases/transactions.md",
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/event-driven-architecture.md:2",
+        "messaging/event-driven-architecture.md:4",
+        "messaging/delivery-guarantees.md:4",
+        "databases/transactions.md:1",
+        "messaging/event-driven-architecture.md:3"
+      ],
+      "top_chunk_hashes": [
+        "3539de5afa",
+        "84918baedc",
+        "40a07d7bba",
+        "ce96d0dfec",
+        "e6864f0310"
+      ],
+      "top_scores": [
+        0.8836,
+        0.5019,
+        0.0841,
+        0.035,
+        0.0297
+      ],
+      "xref_sources": [],
+      "context_tokens": 1542,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.8835622682091733
+    },
+    {
+      "query": "What is the relationship between consistent hashing and database sharding?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 489,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/distributed-caching.md",
+        "databases/partitioning.md"
+      ],
+      "top_sources": [
+        "caching/distributed-caching.md",
+        "databases/partitioning.md",
+        "caching/distributed-caching.md",
+        "databases/partitioning.md",
+        "databases/partitioning.md"
+      ],
+      "top_chunk_ids": [
+        "caching/distributed-caching.md:1",
+        "databases/partitioning.md:4",
+        "caching/distributed-caching.md:2",
+        "databases/partitioning.md:0",
+        "databases/partitioning.md:3"
+      ],
+      "top_chunk_hashes": [
+        "428e191a2a",
+        "ebc828ae2b",
+        "8714c46215",
+        "ec3969f226",
+        "3bb5831c71"
+      ],
+      "top_scores": [
+        0.7213,
+        0.7187,
+        0.6718,
+        0.5711,
+        0.4446
+      ],
+      "xref_sources": [],
+      "context_tokens": 1145,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.7212982517936316
+    },
+    {
+      "query": "How do you invalidate a distributed cache when the database changes?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 485,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/cache-invalidation.md"
+      ],
+      "top_sources": [
+        "caching/cache-invalidation.md",
+        "caching/cache-invalidation.md",
+        "caching/distributed-caching.md",
+        "caching/caching-strategies.md",
+        "caching/cache-patterns.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cache-invalidation.md:8",
+        "caching/cache-invalidation.md:3",
+        "caching/distributed-caching.md:6",
+        "caching/caching-strategies.md:1",
+        "caching/cache-patterns.md:2"
+      ],
+      "top_chunk_hashes": [
+        "63408acf78",
+        "e457f7f7fe",
+        "caf5368475",
+        "2e064036bb",
+        "d22bf2a0b3"
+      ],
+      "top_scores": [
+        0.9961,
+        0.9893,
+        0.9901,
+        0.9293,
+        0.888
+      ],
+      "xref_sources": [
+        "caching/caching-strategies.md",
+        "caching/cache-patterns.md"
+      ],
+      "context_tokens": 1488,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9961186477436874
+    },
+    {
+      "query": "What serialization format works best for Kafka messages?",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/message-serialization.md"
+      ],
+      "top_sources": [
+        "messaging/message-serialization.md",
+        "messaging/message-serialization.md",
+        "messaging/message-serialization.md",
+        "messaging/message-queues-intro.md",
+        "messaging/kafka-fundamentals.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/message-serialization.md:5",
+        "messaging/message-serialization.md:4",
+        "messaging/message-serialization.md:7",
+        "messaging/message-queues-intro.md:6",
+        "messaging/kafka-fundamentals.md:1"
+      ],
+      "top_chunk_hashes": [
+        "44390c7ae9",
+        "54d92bef19",
+        "6f1bf0170a",
+        "f58f8c38a5",
+        "e32af15a39"
+      ],
+      "top_scores": [
+        0.9971,
+        0.9769,
+        0.9616,
+        0.8147,
+        0.6897
+      ],
+      "xref_sources": [
+        "messaging/kafka-fundamentals.md"
+      ],
+      "context_tokens": 1124,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9970768268066502
+    },
+    {
+      "query": "explain how a heap works",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 466,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/heaps.md",
+        "dsa/data-structures/heaps.md",
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/data-structures/heaps.md",
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/heaps.md:1",
+        "dsa/data-structures/heaps.md:0",
+        "dsa/algorithms/sorting-comparison.md:3",
+        "dsa/data-structures/heaps.md:2",
+        "dsa/data-structures/heaps.md:6"
+      ],
+      "top_chunk_hashes": [
+        "b27df46d75",
+        "e7839ceb34",
+        "7cb7bdfd7b",
+        "8cc198d101",
+        "7739adadd5"
+      ],
+      "top_scores": [
+        0.9967,
+        0.9916,
+        0.9684,
+        0.9164,
+        0.7709
+      ],
+      "xref_sources": [],
+      "context_tokens": 977,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9967489351181371
+    },
+    {
+      "query": "what is an index",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 445,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.6131471927654584,
+      "expected_sources": [
+        "databases/indexing.md",
+        "dsa/data-structures/arrays.md"
+      ],
+      "top_sources": [
+        "databases/indexing.md",
+        "databases/indexing.md",
+        "databases/indexing.md",
+        "databases/indexing.md",
+        "databases/indexing.md"
+      ],
+      "top_chunk_ids": [
+        "databases/indexing.md:0",
+        "databases/indexing.md:2",
+        "databases/indexing.md:1",
+        "databases/indexing.md:8",
+        "databases/indexing.md:9"
+      ],
+      "top_chunk_hashes": [
+        "5c4c2d267c",
+        "a68d0b143f",
+        "8673fbf598",
+        "d9b564832f",
+        "6b0b3c0451"
+      ],
+      "top_scores": [
+        0.9997,
+        0.9838,
+        0.9877,
+        0.9429,
+        0.6753
+      ],
+      "xref_sources": [],
+      "context_tokens": 785,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9996627820727555
+    },
+    {
+      "query": "how does a queue work",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 486,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/queues.md",
+        "messaging/message-queues-intro.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/queues.md",
+        "messaging/message-queues-intro.md",
+        "messaging/rabbitmq-fundamentals.md",
+        "messaging/dlq-and-retry.md",
+        "dsa/data-structures/heaps.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/queues.md:0",
+        "messaging/message-queues-intro.md:7",
+        "messaging/rabbitmq-fundamentals.md:10",
+        "messaging/dlq-and-retry.md:0",
+        "dsa/data-structures/heaps.md:1"
+      ],
+      "top_chunk_hashes": [
+        "3680dbfe29",
+        "57ee51e95c",
+        "4f8e33e197",
+        "2c27a155d4",
+        "b27df46d75"
+      ],
+      "top_scores": [
+        0.9977,
+        0.9931,
+        0.9398,
+        0.6957,
+        0.6278
+      ],
+      "xref_sources": [
+        "messaging/dlq-and-retry.md",
+        "dsa/data-structures/heaps.md"
+      ],
+      "context_tokens": 898,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9976692301665543
+    },
+    {
+      "query": "what is partitioning",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 447,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 1.0,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/partitioning.md"
+      ],
+      "top_sources": [
+        "databases/partitioning.md",
+        "databases/partitioning.md",
+        "databases/partitioning.md",
+        "databases/partitioning.md",
+        "databases/partitioning.md"
+      ],
+      "top_chunk_ids": [
+        "databases/partitioning.md:0",
+        "databases/partitioning.md:1",
+        "databases/partitioning.md:5",
+        "databases/partitioning.md:8",
+        "databases/partitioning.md:3"
+      ],
+      "top_chunk_hashes": [
+        "ec3969f226",
+        "6e1630d8cc",
+        "cfba85ecb6",
+        "7958aedfab",
+        "3bb5831c71"
+      ],
+      "top_scores": [
+        0.999,
+        0.9833,
+        0.5819,
+        0.4839,
+        0.3872
+      ],
+      "xref_sources": [],
+      "context_tokens": 974,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.999026799354724
+    },
+    {
+      "query": "what is replication",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 489,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/replication.md"
+      ],
+      "top_sources": [
+        "databases/replication.md",
+        "databases/replication.md",
+        "messaging/kafka-fundamentals.md",
+        "messaging/kafka-fundamentals.md",
+        "databases/replication.md"
+      ],
+      "top_chunk_ids": [
+        "databases/replication.md:0",
+        "databases/replication.md:1",
+        "messaging/kafka-fundamentals.md:5",
+        "messaging/kafka-fundamentals.md:6",
+        "databases/replication.md:6"
+      ],
+      "top_chunk_hashes": [
+        "ac936a8028",
+        "fd3dd3025d",
+        "fd2625ea4d",
+        "3fb6d4ceac",
+        "5fb14c57fb"
+      ],
+      "top_scores": [
+        0.9991,
+        0.5419,
+        0.4037,
+        0.3313,
+        0.1937
+      ],
+      "xref_sources": [],
+      "context_tokens": 1137,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9991258372468513
+    },
+    {
+      "query": "explain the LRU algorithm",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 527,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/eviction-policies.md"
+      ],
+      "top_sources": [
+        "caching/eviction-policies.md",
+        "dsa/data-structures/linked-lists.md",
+        "dsa/data-structures/linked-lists.md",
+        "dsa/data-structures/hash-maps.md",
+        "dsa/concepts/time-complexity.md"
+      ],
+      "top_chunk_ids": [
+        "caching/eviction-policies.md:1",
+        "dsa/data-structures/linked-lists.md:1",
+        "dsa/data-structures/linked-lists.md:4",
+        "dsa/data-structures/hash-maps.md:5",
+        "dsa/concepts/time-complexity.md:0"
+      ],
+      "top_chunk_hashes": [
+        "352273e6c0",
+        "f6cc6d854d",
+        "6df8d77b03",
+        "f91421c4f6",
+        "634c251993"
+      ],
+      "top_scores": [
+        0.4567,
+        0.1298,
+        0.097,
+        0.0328,
+        0.001
+      ],
+      "xref_sources": [],
+      "context_tokens": 1347,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.4567436924214353
+    },
+    {
+      "query": "what is a hash",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 494,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "caching/redis-data-structures.md",
+        "dsa/patterns/pattern-frequency-counting.md",
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/hash-maps.md"
+      ],
+      "top_chunk_ids": [
+        "dsa/data-structures/hash-maps.md:0",
+        "caching/redis-data-structures.md:5",
+        "dsa/patterns/pattern-frequency-counting.md:0",
+        "dsa/data-structures/hash-maps.md:1",
+        "dsa/data-structures/hash-maps.md:7"
+      ],
+      "top_chunk_hashes": [
+        "c4cce6e710",
+        "aff9dce812",
+        "17f35cc0c8",
+        "dc06070ba4",
+        "1ac17e9a97"
+      ],
+      "top_scores": [
+        0.9961,
+        0.9461,
+        0.2601,
+        0.2736,
+        0.2275
+      ],
+      "xref_sources": [],
+      "context_tokens": 961,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9961209165415618
+    },
+    {
+      "query": "how do locks work",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 535,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.2,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.38685280723454163,
+      "expected_sources": [
+        "databases/transactions.md"
+      ],
+      "top_sources": [
+        "caching/cache-patterns.md",
+        "caching/redis-data-structures.md",
+        "caching/cache-patterns.md",
+        "caching/cache-patterns.md",
+        "databases/transactions.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cache-patterns.md:3",
+        "caching/redis-data-structures.md:2",
+        "caching/cache-patterns.md:4",
+        "caching/cache-patterns.md:2",
+        "databases/transactions.md:5"
+      ],
+      "top_chunk_hashes": [
+        "2b19ecb282",
+        "1f74925f1d",
+        "1b715853ae",
+        "d22bf2a0b3",
+        "716df4a2dd"
+      ],
+      "top_scores": [
+        0.2351,
+        0.2213,
+        0.1069,
+        0.1026,
+        0.0431
+      ],
+      "xref_sources": [],
+      "context_tokens": 1601,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.2351221953774606
+    },
+    {
+      "query": "explain B-tree",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 503,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.8,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "databases/indexing.md",
+        "dsa/data-structures/trees-advanced.md"
+      ],
+      "top_sources": [
+        "databases/indexing.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/data-structures/trees-advanced.md",
+        "dsa/data-structures/trees-binary.md"
+      ],
+      "top_chunk_ids": [
+        "databases/indexing.md:2",
+        "dsa/data-structures/trees-advanced.md:7",
+        "dsa/data-structures/trees-advanced.md:0",
+        "dsa/data-structures/trees-advanced.md:2",
+        "dsa/data-structures/trees-binary.md:0"
+      ],
+      "top_chunk_hashes": [
+        "a68d0b143f",
+        "1ce0e4b1a9",
+        "3d7e282072",
+        "c179b15f74",
+        "5c14334203"
+      ],
+      "top_scores": [
+        0.9786,
+        0.927,
+        0.7031,
+        0.1066,
+        0.0511
+      ],
+      "xref_sources": [],
+      "context_tokens": 1188,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9785819861513859
+    },
+    {
+      "query": "how does a lock work in databases vs programming",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 513,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6309297535714575,
+      "expected_sources": [
+        "databases/transactions.md"
+      ],
+      "top_sources": [
+        "caching/cache-patterns.md",
+        "databases/transactions.md",
+        "databases/transactions.md",
+        "caching/cache-patterns.md",
+        "databases/database-monitoring.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cache-patterns.md:2",
+        "databases/transactions.md:4",
+        "databases/transactions.md:5",
+        "caching/cache-patterns.md:4",
+        "databases/database-monitoring.md:4"
+      ],
+      "top_chunk_hashes": [
+        "d22bf2a0b3",
+        "f8eae255b0",
+        "716df4a2dd",
+        "1b715853ae",
+        "8f540a106a"
+      ],
+      "top_scores": [
+        0.6086,
+        0.2905,
+        0.1905,
+        0.1041,
+        0.0725
+      ],
+      "xref_sources": [],
+      "context_tokens": 1504,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.6085613760225754
+    },
+    {
+      "query": "what is a queue in messaging vs data structures",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 490,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.6,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/message-queues-intro.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "top_sources": [
+        "messaging/message-queues-intro.md",
+        "dsa/data-structures/queues.md",
+        "messaging/message-queues-intro.md",
+        "messaging/message-serialization.md",
+        "messaging/rabbitmq-fundamentals.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/message-queues-intro.md:0",
+        "dsa/data-structures/queues.md:0",
+        "messaging/message-queues-intro.md:7",
+        "messaging/message-serialization.md:0",
+        "messaging/rabbitmq-fundamentals.md:10"
+      ],
+      "top_chunk_hashes": [
+        "0019cf3a10",
+        "3680dbfe29",
+        "57ee51e95c",
+        "81f4ac310c",
+        "4f8e33e197"
+      ],
+      "top_scores": [
+        0.9901,
+        0.986,
+        0.9896,
+        0.9498,
+        0.7534
+      ],
+      "xref_sources": [
+        "messaging/rabbitmq-fundamentals.md"
+      ],
+      "context_tokens": 538,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9900516873234662
+    },
+    {
+      "query": "partition in databases vs Kafka",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 450,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.38685280723454163,
+      "expected_sources": [
+        "databases/partitioning.md",
+        "messaging/kafka-fundamentals.md"
+      ],
+      "top_sources": [
+        "messaging/stream-processing.md",
+        "messaging/kafka-fundamentals.md",
+        "messaging/message-queues-intro.md",
+        "messaging/kafka-fundamentals.md",
+        "messaging/delivery-guarantees.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/stream-processing.md:8",
+        "messaging/kafka-fundamentals.md:2",
+        "messaging/message-queues-intro.md:6",
+        "messaging/kafka-fundamentals.md:8",
+        "messaging/delivery-guarantees.md:5"
+      ],
+      "top_chunk_hashes": [
+        "2510e8e882",
+        "87b6b692e0",
+        "f58f8c38a5",
+        "a259a8cfbe",
+        "cf7a35c19e"
+      ],
+      "top_scores": [
+        0.9904,
+        0.9842,
+        0.9448,
+        0.9353,
+        0.5377
+      ],
+      "xref_sources": [
+        "messaging/delivery-guarantees.md"
+      ],
+      "context_tokens": 1308,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9904055754058676
+    },
+    {
+      "query": "database stuff",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 473,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.25,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.2640681225725909,
+      "expected_sources": [
+        "databases/relational-model.md",
+        "databases/sql-fundamentals.md"
+      ],
+      "top_sources": [
+        "databases/nosql-overview.md",
+        "databases/indexing.md",
+        "databases/database-monitoring.md",
+        "databases/sql-fundamentals.md",
+        "databases/connection-pooling.md"
+      ],
+      "top_chunk_ids": [
+        "databases/nosql-overview.md:0",
+        "databases/indexing.md:0",
+        "databases/database-monitoring.md:0",
+        "databases/sql-fundamentals.md:1",
+        "databases/connection-pooling.md:0"
+      ],
+      "top_chunk_hashes": [
+        "a13bcd5c3e",
+        "5c4c2d267c",
+        "c2a15af20f",
+        "1a873f768f",
+        "0e22ab3dcf"
+      ],
+      "top_scores": [
+        0.2094,
+        0.2034,
+        0.1648,
+        0.0757,
+        0.0423
+      ],
+      "xref_sources": [],
+      "context_tokens": 442,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.20938102250366702
+    },
+    {
+      "query": "caching",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 459,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.5,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 0.6309297535714575,
+      "expected_sources": [
+        "caching/caching-strategies.md"
+      ],
+      "top_sources": [
+        "caching/cdn-and-http-caching.md",
+        "caching/caching-strategies.md",
+        "caching/distributed-caching.md",
+        "caching/cache-patterns.md",
+        "caching/cache-invalidation.md"
+      ],
+      "top_chunk_ids": [
+        "caching/cdn-and-http-caching.md:0",
+        "caching/caching-strategies.md:0",
+        "caching/distributed-caching.md:0",
+        "caching/cache-patterns.md:0",
+        "caching/cache-invalidation.md:0"
+      ],
+      "top_chunk_hashes": [
+        "4d75ffcb30",
+        "b78e94f1a4",
+        "e9c7b80fe1",
+        "0ee333afea",
+        "b8c3cce524"
+      ],
+      "top_scores": [
+        0.998,
+        0.9912,
+        0.9844,
+        0.8729,
+        0.3984
+      ],
+      "xref_sources": [
+        "caching/cache-invalidation.md"
+      ],
+      "context_tokens": 516,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9980134362490907
+    },
+    {
+      "query": "messaging patterns",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 458,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 0.3333333333333333,
+      "source_precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "ndcg_at_5": 0.3065735963827292,
+      "expected_sources": [
+        "messaging/message-queues-intro.md",
+        "messaging/event-driven-architecture.md"
+      ],
+      "top_sources": [
+        "messaging/async-communication.md",
+        "messaging/async-communication.md",
+        "messaging/message-queues-intro.md",
+        "messaging/delivery-guarantees.md",
+        "messaging/dlq-and-retry.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/async-communication.md:1",
+        "messaging/async-communication.md:0",
+        "messaging/message-queues-intro.md:7",
+        "messaging/delivery-guarantees.md:4",
+        "messaging/dlq-and-retry.md:7"
+      ],
+      "top_chunk_hashes": [
+        "c68fe05f1a",
+        "5b7c51045c",
+        "57ee51e95c",
+        "40a07d7bba",
+        "dd455d7fa5"
+      ],
+      "top_scores": [
+        0.9637,
+        0.9478,
+        0.8524,
+        0.8351,
+        0.4845
+      ],
+      "xref_sources": [
+        "messaging/dlq-and-retry.md"
+      ],
+      "context_tokens": 1253,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9636839688067408
+    },
+    {
+      "query": "redis",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 446,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "caching/redis-data-structures.md",
+        "caching/redis-persistence.md"
+      ],
+      "top_sources": [
+        "caching/redis-data-structures.md",
+        "caching/redis-persistence.md",
+        "caching/distributed-caching.md",
+        "caching/eviction-policies.md",
+        "caching/cache-invalidation.md"
+      ],
+      "top_chunk_ids": [
+        "caching/redis-data-structures.md:0",
+        "caching/redis-persistence.md:0",
+        "caching/distributed-caching.md:3",
+        "caching/eviction-policies.md:2",
+        "caching/cache-invalidation.md:5"
+      ],
+      "top_chunk_hashes": [
+        "22c857f241",
+        "cda986195e",
+        "77c808be94",
+        "eafba78b78",
+        "afdc890aaa"
+      ],
+      "top_scores": [
+        0.999,
+        0.997,
+        0.9578,
+        0.8372,
+        0.8199
+      ],
+      "xref_sources": [
+        "caching/eviction-policies.md",
+        "caching/cache-invalidation.md"
+      ],
+      "context_tokens": 1289,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9990202587225466
+    },
+    {
+      "query": "kafka",
+      "expected_layer": "full_search",
+      "actual_layer": "full_search",
+      "layer_correct": true,
+      "false_positive": false,
+      "hyde_triggered": false,
+      "retrieval_time_ms": 452,
+      "chunks_used": 5,
+      "hit_at_5": 1,
+      "reciprocal_rank": 1.0,
+      "source_precision_at_5": 0.4,
+      "recall_at_5": 1.0,
+      "ndcg_at_5": 1.0,
+      "expected_sources": [
+        "messaging/kafka-fundamentals.md"
+      ],
+      "top_sources": [
+        "messaging/kafka-fundamentals.md",
+        "messaging/delivery-guarantees.md",
+        "messaging/kafka-fundamentals.md",
+        "messaging/stream-processing.md",
+        "messaging/message-queues-intro.md"
+      ],
+      "top_chunk_ids": [
+        "messaging/kafka-fundamentals.md:0",
+        "messaging/delivery-guarantees.md:6",
+        "messaging/kafka-fundamentals.md:9",
+        "messaging/stream-processing.md:9",
+        "messaging/message-queues-intro.md:5"
+      ],
+      "top_chunk_hashes": [
+        "8918ebddd8",
+        "d43b4c39bc",
+        "8158bf637f",
+        "8b87431b85",
+        "194e7a3eab"
+      ],
+      "top_scores": [
+        0.9998,
+        0.9873,
+        0.9987,
+        0.9648,
+        0.9098
+      ],
+      "xref_sources": [
+        "messaging/stream-processing.md",
+        "messaging/message-queues-intro.md"
+      ],
+      "context_tokens": 770,
+      "anchor_similarity": null,
+      "reranked": true,
+      "rerank_top_score": 0.9997817914440721
+    },
+    {
+      "query": "what is the weather in Bengaluru",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 157
+    },
+    {
+      "query": "who won the IPL",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 167
+    },
+    {
+      "query": "how do I bake bread",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 147
+    },
+    {
+      "query": "explain kubernetes pods",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 158
+    },
+    {
+      "query": "what is the capital of France",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 164
+    },
+    {
+      "query": "write me a poem about the ocean",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 164
+    },
+    {
+      "query": "how to install numpy in python",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 158
+    },
+    {
+      "query": "what are the symptoms of a cold",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 162
+    },
+    {
+      "query": "tell me about the French Revolution",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 157
+    },
+    {
+      "query": "best restaurants in New York City",
+      "expected": "refuse",
+      "refused": true,
+      "actual_layer": "full_search",
+      "chunks_used": 0,
+      "xref_sources": [],
+      "retrieval_time_ms": 154
+    }
+  ]
+}
