@@ -14,3 +14,8 @@ pyyaml
 rank-bm25
 argon2-cffi
 PyJWT
+# Phase 10A: voice pipeline (versions installed and tested: see docs/PROGRESS.md)
+faster-whisper==1.2.1     # local speech recognition (fallback); pulls ctranslate2 4.8.4, av 19.0.2, tokenizers 0.23.2
+kokoro-onnx==0.4.7        # speech synthesis; pulls onnxruntime 1.31.0, espeakng-loader 0.2.4, phonemizer-fork 3.3.1
+silero-vad==6.2.3         # voice activity detection (runs on torch)
+scipy==1.18.1             # resampling Kokoro's 24 kHz to the formats we need

@@ -1,0 +1,65 @@
+# Voice pipeline (Phase 10A). Validated at startup: an unknown engine, an unknown key or a bad number
+# stops the server with a message that names the offending field.
+#
+# The pipeline is English only: the knowledge base and the answers are English, so speech recognition
+# runs with language="en". No other language is supported or claimed.
+
+input:                       # what the browser sends (the protocol accepts nothing else)
+  sample_rate: 16000
+  format: pcm_s16le
+  channels: 1
+  frame_ms: 20               # 20 ms = 320 samples = 640 bytes
+  max_frame_bytes: 32768     # a bigger binary frame closes the socket with 1009
+
+vad:
+  engine: silero             # silero | fake (fake is for tests: VOICE_MODE=fake)
+  threshold: 0.5             # speech probability above this counts as voice
+  min_speech_ms: 250         # shorter bursts (coughs, clicks) are dropped
+  end_silence_ms: 600        # this much silence ends the utterance
+  max_utterance_s: 30
+  barge_in_min_speech_ms: 300   # voice this long while the assistant thinks or speaks interrupts it
+  pre_roll_ms: 300           # audio kept from before speech was detected, so the first syllable survives
+
+stt:
+  chain: [groq-whisper, local-whisper]     # first healthy one wins, like the LLM gateway
+  prompt: ""                 # optional vocabulary hint for the recogniser (technical terms); see PROGRESS.md for the measurement
+  groq-whisper:
+    model: whisper-large-v3-turbo
+    timeout_s: 8
+    # Limits registered in the quota tracker. rpd was read from Groq's x-ratelimit-limit-requests header
+    # (2000). rpm and audio_seconds_per_day are Groq's published free-tier values for this model; they
+    # are not visible in the response headers, so they are NOT verified against the console.
+    rpm: 20
+    rpd: 2000
+    audio_seconds_per_day: 28800
+  local-whisper:
+    model: base.en
+    compute_type: int8
+    beam_size: 1
+
+tts:
+  chain: [kokoro]
+  kokoro:
+    model_path: data/models/kokoro/kokoro-v1.0.int8.onnx
+    voices_path: data/models/kokoro/voices-v1.0.bin
+    voice: af_heart          # American English, female (Kokoro's best-rated English voice)
+    lang: en-us
+    sample_rate: 24000
+    speed: 1.0
+  cache:
+    dir: data/tts_cache
+    max_mb: 200
+
+answer:
+  max_spoken_words: 120      # the voice prompt asks for at most this many words
+  first_chunk_min_words: 6   # the first spoken chunk may end at a comma once it has this many words
+  first_chunk_max_words: 10  # ...and is cut here even without a comma (a long first chunk is the slowest thing to synthesise)
+  force_split_chars: 200     # a sentence with no end by here is split at a comma
+  queue_size: 2              # synthesised sentences waiting for playback (bounds how far TTS runs ahead)
+  output_chunk_ms: 100       # size of each binary audio frame sent to the client; barge-in stops within one of these
+  audio_lead_ms: 400         # audio is sent at most this far ahead of real time, so an interruption cuts in quickly
+
+session:
+  idle_timeout_s: 60
+  max_session_s: 900
+  max_sessions_per_user: 1   # concurrent voice sessions for one person

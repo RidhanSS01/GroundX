@@ -20,6 +20,7 @@ from app.api.health import router as health_router
 from app.api.kb import router as kb_router, load_ambiguity_config
 from app.api.me import router as me_router
 from app.api.public import router as public_router
+from app.api.voice_ws import router as voice_router
 from app.auth.repo import ensure_indexes as ensure_auth_indexes
 from app.auth.setup import configure_security, init_auth_state
 from app.core.config import get_settings
@@ -27,6 +28,8 @@ from app.ratelimit.limiter import RateLimiter
 from app.ratelimit.plans import load_plans
 from app.services import conversations as conversations_service
 from app.services.rewrite import load_rewrite_config
+from app.voice.config import load_voice_config
+from app.voice.services import build_voice_services
 from app.services.anchor_matcher import AnchorMatcher
 from app.services.bm25_index import BM25Index
 from app.services.embeddings import EmbeddingService
@@ -136,6 +139,13 @@ async def lifespan(app: FastAPI):
         ewma_tracker=ewma,
     )
 
+    # Voice: config is validated now (a mistake stops startup); the models load in the background.
+    app.state.voice = build_voice_services(
+        load_voice_config(str(project_root / settings.VOICE_CONFIG_PATH)), settings, project_root,
+        provider_registry=provider_registry, quota=quota,
+    )
+    app.state.voice.start_loading()
+
     db = app.state.mongodb
     await ensure_auth_indexes(db)
     await conversations_service.ensure_indexes(db)
@@ -160,6 +170,7 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    await app.state.voice.aclose()
     await provider_registry.aclose()          # each provider's shared HTTP client
     mongo_client.close()
     await app.state.redis.aclose()
@@ -179,4 +190,5 @@ app.include_router(admin_router)
 app.include_router(admin_dashboard_router)
 app.include_router(kb_router)
 app.include_router(public_router)
+app.include_router(voice_router)
 app.include_router(feedback_router)

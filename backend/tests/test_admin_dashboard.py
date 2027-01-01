@@ -321,3 +321,17 @@ class TestVoiceOverview:
         rows = [dict(log("a"), channel="voice", voice={"ttfa_ms": 800}), dict(log("b"), channel="voice", voice={"ttfa_ms": None, "interrupted": True})]
         o = await admin_stats.overview(FakeDB(query_log=rows), "today", NOW)
         assert o["voice"]["questions"] == 2 and o["voice"]["ttfa_ms"]["n"] == 1
+
+
+class TestVoiceStatusEndpoint:
+    async def test_admin_sees_engine_state_and_a_guest_does_not(self, world, admin):
+        from tests.voice_helpers import make_services
+        world.app.state.voice = make_services()
+        data = (await admin.get("/api/admin/voice")).json()
+        assert data["enabled"] is True and data["mode"] == "fake" and "stt" in data and "tts" in data
+        async with world.client() as guest:
+            assert (await guest.get("/api/admin/voice")).status_code == 401
+
+    async def test_disabled_when_the_server_has_no_voice(self, world, admin):
+        world.app.state.voice = None
+        assert (await admin.get("/api/admin/voice")).json() == {"enabled": False}
