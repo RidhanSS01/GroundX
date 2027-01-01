@@ -19,6 +19,7 @@ from app.adapters.errors import (
     AuthError,
     BadRequestError,
     LLMAdapterError,
+    ModelNotFoundError,
     RateLimitedError,
 )
 from app.services.classifier import Classification, classify_query
@@ -136,6 +137,7 @@ async def gateway_complete(
     deadline_s: float = 45.0,
     retry_base_s: float = 0.5,
     retry_cap_s: float = 4.0,
+    trace: dict | None = None,
 ) -> tuple[LLMResponse, Classification]:
     t0 = time.perf_counter()
     classification = classify_query(query_text) if not query_type else Classification(
@@ -154,15 +156,26 @@ async def gateway_complete(
         policy = registry.get_candidates(classification.query_type)[0]
 
     attempts: list[dict] = []
+    if trace is not None:
+        trace["attempts"] = attempts
+        trace["skipped"] = skipped
+        trace["was_fallback"] = False
     provider_registry = get_provider_registry()
     max_output = registry.get_route_max_output(classification.query_type)
     effort_override = registry.get_reasoning_effort_override(classification.query_type)
+    temp_getter = getattr(registry, "get_route_temperature", None)
+    route_temperature = temp_getter(classification.query_type) if temp_getter else None
+    temp_kwargs = {} if route_temperature is None else {"temperature": route_temperature}
     est_input = _estimate_input_tokens(messages)
 
     for idx, model in enumerate(candidates_list):
         remaining = deadline_s - (time.perf_counter() - t0)
         if remaining < 2.0:
             break
+
+        if router and not router.breaker.acquire_attempt(model.provider):
+            skipped.append({"model": model.name, "reason": "circuit_opened_mid_request"})
+            continue
 
         # TPM reservation includes reasoning headroom for reasoning models
         headroom = getattr(model, "reasoning_headroom", 0)
@@ -195,10 +208,13 @@ async def gateway_complete(
         system_prompt_mode = getattr(model, "system_prompt_mode", "system")
 
         for retry_num in range(2):
+            if retry_num > 0 and router and not router.breaker.acquire_attempt(model.provider):
+                break
             try:
                 response = await adapter.complete(
                     messages, model_id, timeout=min(remaining, 60),
                     reasoning=reasoning, system_prompt_mode=system_prompt_mode,
+                    max_tokens=max_output, **temp_kwargs,
                 )
 
                 if not response.text.strip():
@@ -246,6 +262,8 @@ async def gateway_complete(
                     attempts, model.name, idx > 0, response.cost, total_ms,
                 ))
 
+                if trace is not None:
+                    trace["was_fallback"] = idx > 0
                 return response, classification
 
             except Exception as exc:
@@ -264,6 +282,9 @@ async def gateway_complete(
 
                 if isinstance(exc, AuthError):
                     provider_registry.disable(model.provider, "auth_error")
+
+                if isinstance(exc, ModelNotFoundError):
+                    registry.disable_model(model.name, f"404: {exc}")
 
                 if router:
                     router.breaker.record_failure(model.provider, exc)
@@ -320,6 +341,7 @@ async def gateway_stream(
     deadline_s: float = 45.0,
     retry_base_s: float = 0.5,
     retry_cap_s: float = 4.0,
+    trace: dict | None = None,
 ) -> tuple[AsyncGenerator[str, None], Classification, str, str]:
     t0 = time.perf_counter()
     classification = classify_query(query_text) if not query_type else Classification(
@@ -338,9 +360,16 @@ async def gateway_stream(
         policy = registry.get_candidates(classification.query_type)[0]
 
     attempts: list[dict] = []
+    if trace is not None:
+        trace["attempts"] = attempts
+        trace["skipped"] = skipped
+        trace["was_fallback"] = False
     provider_registry = get_provider_registry()
     max_output = registry.get_route_max_output(classification.query_type)
     effort_override = registry.get_reasoning_effort_override(classification.query_type)
+    temp_getter = getattr(registry, "get_route_temperature", None)
+    route_temperature = temp_getter(classification.query_type) if temp_getter else None
+    temp_kwargs = {} if route_temperature is None else {"temperature": route_temperature}
     est_input = _estimate_input_tokens(messages)
 
     last_error = None
@@ -348,6 +377,10 @@ async def gateway_stream(
         remaining = deadline_s - (time.perf_counter() - t0)
         if remaining < 2.0:
             break
+
+        if router and not router.breaker.acquire_attempt(model.provider):
+            skipped.append({"model": model.name, "reason": "circuit_opened_mid_request"})
+            continue
 
         headroom = getattr(model, "reasoning_headroom", 0)
         est_tokens = est_input + max_output + headroom
@@ -378,9 +411,11 @@ async def gateway_stream(
         system_prompt_mode = getattr(model, "system_prompt_mode", "system")
 
         try:
+            stream_usage: dict = {}
             token_gen = adapter.stream(
                 messages, model_id, timeout=min(remaining, 60),
                 reasoning=reasoning, system_prompt_mode=system_prompt_mode,
+                max_tokens=max_output, usage_out=stream_usage, **temp_kwargs,
             )
 
             first_token = None
@@ -404,6 +439,8 @@ async def gateway_stream(
                 _attempts=attempts,
                 _skipped=skipped,
                 _ttft_ms=ttft_ms,
+                _usage=stream_usage,
+                _est_in=est_input,
             ):
                 full_tokens = []
 
@@ -421,12 +458,19 @@ async def gateway_stream(
                             "Stream interrupted after tokens sent from %s: %s",
                             m.name, stream_exc,
                         )
-                        return
+                    # Callers must see the failure: swallowing it makes a truncated
+                    # answer look complete (and it gets cached).
                     raise
 
                 stream_ms = round((time.perf_counter() - peek_t0) * 1000)
                 text = "".join(full_tokens)
-                est_out = max(1, len(text) // 4)
+                reported = bool(_usage.get("output_tokens") or _usage.get("input_tokens"))
+                if reported:
+                    in_tok = _usage.get("input_tokens", 0)
+                    out_tok = _usage.get("output_tokens", 0)
+                    reasoning_tok = _usage.get("reasoning_tokens", 0)
+                else:
+                    in_tok, out_tok, reasoning_tok = _est_in, max(1, len(text) // 4), 0
 
                 _attempts.append({
                     "model": m.name,
@@ -434,9 +478,10 @@ async def gateway_stream(
                     "outcome": "success",
                     "ttft_ms": _ttft_ms,
                     "latency_ms": stream_ms,
-                    "input_tokens": 0,
-                    "output_tokens": est_out,
-                    "tokens_estimated": True,
+                    "input_tokens": in_tok,
+                    "output_tokens": out_tok,
+                    "reasoning_tokens": reasoning_tok,
+                    "tokens_estimated": not reported,
                 })
 
                 if router:
@@ -450,6 +495,8 @@ async def gateway_stream(
                     _attempts, m.name, att_idx > 0, 0.0, total_ms,
                 ))
 
+            if trace is not None:
+                trace["was_fallback"] = idx > 0
             return (
                 safe_stream(),
                 classification,
@@ -471,6 +518,8 @@ async def gateway_stream(
 
             if isinstance(exc, AuthError):
                 provider_registry.disable(model.provider, "auth_error")
+            if isinstance(exc, ModelNotFoundError):
+                registry.disable_model(model.name, f"404: {exc}")
             if router:
                 router.breaker.record_failure(model.provider, exc)
 

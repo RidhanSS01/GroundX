@@ -50,8 +50,8 @@ models:
   # daily limits are LOW — keep late in chains
   gemini-flash:
     provider: gemini
-    model_id: gemini-2.5-flash
-    display_name: "Gemini 2.5 Flash"
+    model_id: gemini-3.8-flash
+    display_name: "Gemini 3.8 Flash"
     tier: large
     context_window: 1048576
     max_output_tokens: 8192
@@ -76,8 +76,8 @@ models:
 
   gemma4-26b:
     provider: gemini
-    model_id: gemma-4-26b-it
-    display_name: "Gemma 4 26B (Gemini)"
+    model_id: gemma-4-31b-it
+    display_name: "Gemma 4 31B (Gemini)"
     tier: medium
     context_window: 131072
     max_output_tokens: 8192
@@ -85,6 +85,8 @@ models:
     cost_per_million_output: 0.0
     supports_streaming: true
     limits: {rpm: 30, rpd: 14400, tpm: 16000}
+    # Gemma wraps its reasoning in <thought>...</thought> (it leaked into 7 of 7 bench answers)
+    reasoning: {inline_tags: [think, thought]}
 
   # ── Cerebras (free, fast inference) ──
   cerebras-large:

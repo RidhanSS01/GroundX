@@ -197,3 +197,64 @@ class TestGroqHeaderParsing:
         assert ri.remaining_tokens == 7500
         assert ri.reset_requests_s == pytest.approx(15330.0)
         assert ri.reset_tokens_s == pytest.approx(179.56)
+
+
+def _sse(*events, done=True):
+    lines = [f"data: {json.dumps(e)}" for e in events]
+    if done:
+        lines.append("data: [DONE]")
+    return httpx.Response(200, text="\n\n".join(lines), headers={"content-type": "text/event-stream"})
+
+
+@pytest.mark.asyncio
+class TestMaxTokensAndStreamUsage:
+    @respx.mock
+    async def test_complete_body_carries_max_tokens(self, adapter):
+        route = respx.post("https://api.test.com/v1/chat/completions").mock(return_value=_success_response())
+        await adapter.complete(MESSAGES, "m", max_tokens=600)
+        assert json.loads(route.calls[0].request.content)["max_tokens"] == 600
+
+    @respx.mock
+    async def test_stream_body_carries_max_tokens_and_requests_usage(self, adapter):
+        route = respx.post("https://api.test.com/v1/chat/completions").mock(
+            return_value=_sse({"choices": [{"delta": {"content": "Hi"}}]}),
+        )
+        async for _ in adapter.stream(MESSAGES, "m", max_tokens=600):
+            pass
+        body = json.loads(route.calls[0].request.content)
+        assert body["max_tokens"] == 600
+        assert body["stream_options"] == {"include_usage": True}
+
+    @respx.mock
+    async def test_stream_reports_provider_usage_from_final_chunk(self, adapter):
+        respx.post("https://api.test.com/v1/chat/completions").mock(return_value=_sse(
+            {"choices": [{"delta": {"content": "Hello"}}]},
+            {"choices": [{"delta": {"content": " world"}}]},
+            {"choices": [], "usage": {"prompt_tokens": 120, "completion_tokens": 9,
+                                      "completion_tokens_details": {"reasoning_tokens": 4}}},
+        ))
+        usage: dict = {}
+        tokens = [t async for t in adapter.stream(MESSAGES, "m", usage_out=usage)]
+        assert tokens == ["Hello", " world"]
+        assert usage == {"input_tokens": 120, "output_tokens": 9, "reasoning_tokens": 4}
+
+    @respx.mock
+    async def test_stream_without_usage_leaves_out_param_empty(self, adapter):
+        respx.post("https://api.test.com/v1/chat/completions").mock(
+            return_value=_sse({"choices": [{"delta": {"content": "Hi"}}]}),
+        )
+        usage: dict = {}
+        assert [t async for t in adapter.stream(MESSAGES, "m", usage_out=usage)] == ["Hi"]
+        assert usage == {}
+
+    @respx.mock
+    async def test_stream_usage_can_be_disabled_per_provider(self):
+        adapter = OpenAICompatibleAdapter(
+            provider_name="p", base_url="https://api.test.com/v1", api_key="k", stream_usage=False,
+        )
+        route = respx.post("https://api.test.com/v1/chat/completions").mock(
+            return_value=_sse({"choices": [{"delta": {"content": "Hi"}}]}),
+        )
+        async for _ in adapter.stream(MESSAGES, "m"):
+            pass
+        assert "stream_options" not in json.loads(route.calls[0].request.content)

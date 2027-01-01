@@ -1,0 +1,171 @@
+# Short conversations for evaluating follow-up query rewriting (scripts/eval_rewrite.py).
+# Each has a first turn (question + a short faithful gist of its answer, used only as history) and a
+# follow-up. `should_rewrite` says whether the follow-up depends on the first turn: false means it is
+# standalone and the rewrite step must skip it (no LLM call). Expectations are chosen from what each
+# knowledge-base document covers and are never edited to match output.
+conversations:
+  # ---- DSA ----
+  - id: dsa-bellman-ford-space
+    domain: dsa
+    turn1:
+      question: "How does Bellman-Ford handle negative edge weights?"
+      answer: "Bellman-Ford relaxes every edge V-1 times, so a negative edge found later can still lower a distance. One extra pass detects a negative cycle."
+    follow_up:
+      question: "And its space complexity?"
+      expected_sources: ["dsa/algorithms/graph-shortest-path.md"]
+      should_rewrite: true
+
+  - id: dsa-heap-build
+    domain: dsa
+    turn1:
+      question: "What is a min-heap used for?"
+      answer: "A min-heap keeps the smallest element at the root, giving O(1) peek and O(log n) insert and delete. It backs priority queues."
+    follow_up:
+      question: "How do I build one from an unsorted array?"
+      expected_sources: ["dsa/data-structures/heaps.md"]
+      should_rewrite: true
+
+  - id: dsa-sliding-window-limits
+    domain: dsa
+    turn1:
+      question: "Explain the sliding window technique."
+      answer: "It keeps a window over a sequence and slides it, updating a running value instead of recomputing it, turning many O(n*k) scans into O(n)."
+    follow_up:
+      question: "When does it fail?"
+      expected_sources: ["dsa/algorithms/sliding-window.md"]
+      should_rewrite: true
+
+  - id: dsa-standalone-trie
+    domain: dsa
+    turn1:
+      question: "What is a binary search tree?"
+      answer: "A binary tree where every node's left subtree holds smaller values and the right subtree larger ones, giving O(log n) search when balanced."
+    follow_up:
+      question: "Explain how a trie supports prefix search"
+      expected_sources: ["dsa/data-structures/tries.md"]
+      should_rewrite: false
+
+  # ---- Databases ----
+  - id: db-btree-range
+    domain: databases
+    turn1:
+      question: "What is a B-tree index?"
+      answer: "A balanced, ordered tree structure that is the default index type in relational databases; lookups cost O(log n) with few disk reads."
+    follow_up:
+      question: "Does it help with range queries?"
+      expected_sources: ["databases/indexing.md"]
+      should_rewrite: true
+
+  - id: db-acid-isolation
+    domain: databases
+    turn1:
+      question: "What does ACID mean in a database?"
+      answer: "Atomicity, consistency, isolation and durability: a transaction either fully applies or not at all, keeps invariants, does not see others' partial work, and survives crashes."
+    follow_up:
+      question: "And what about isolation levels?"
+      expected_sources: ["databases/transactions.md"]
+      should_rewrite: true
+
+  - id: db-standalone-replication
+    domain: databases
+    turn1:
+      question: "What is connection pooling?"
+      answer: "Reusing a fixed set of open database connections across requests instead of opening one per request, which saves setup cost and caps load on the database."
+    follow_up:
+      question: "How does leader-follower replication handle failover in practice"
+      expected_sources: ["databases/replication.md"]
+      should_rewrite: false
+
+  # ---- Caching ----
+  - id: cache-lru-lfu
+    domain: caching
+    turn1:
+      question: "How does LRU eviction work?"
+      answer: "Least Recently Used evicts the entry that has gone unused the longest, usually with a hash map plus a doubly linked list for O(1) operations."
+    follow_up:
+      question: "Why not use LFU instead?"
+      expected_sources: ["caching/eviction-policies.md"]
+      should_rewrite: true
+
+  - id: cache-aside-downsides
+    domain: caching
+    turn1:
+      question: "What is cache-aside?"
+      answer: "The application checks the cache first, loads from the database on a miss, and writes the result into the cache itself."
+    follow_up:
+      question: "What are the downsides of that pattern?"
+      expected_sources: ["caching/caching-strategies.md", "caching/cache-patterns.md"]
+      should_rewrite: true
+
+  - id: cache-standalone-redis-persistence
+    domain: caching
+    turn1:
+      question: "What is a CDN?"
+      answer: "A network of edge servers that cache static content close to users, cutting latency and load on the origin."
+    follow_up:
+      question: "Explain how Redis persistence works with RDB and AOF"
+      expected_sources: ["caching/redis-persistence.md"]
+      should_rewrite: false
+
+  # ---- Messaging ----
+  - id: msg-kafka-rabbit
+    domain: messaging
+    turn1:
+      question: "How does Kafka partition messages?"
+      answer: "A topic is split into partitions, an append-only log each; a message key is hashed to pick the partition, which preserves per-key ordering."
+    follow_up:
+      question: "How about RabbitMQ?"
+      expected_sources: ["messaging/rabbitmq-fundamentals.md"]
+      should_rewrite: true
+
+  - id: msg-delivery-consumers
+    domain: messaging
+    turn1:
+      question: "What does at-least-once delivery mean?"
+      answer: "A message is never lost but may be delivered more than once, for example when an acknowledgement is lost and the broker redelivers."
+    follow_up:
+      question: "How do I make consumers handle it safely?"
+      expected_sources: ["messaging/delivery-guarantees.md"]
+      should_rewrite: true
+
+  # ---- Added in Phase 9B, before the prompt change was run (switch-topic follow-ups that must stay
+  # ---- questions about the new topic only, an ordinal reference, and a "same thing, other product" follow-up) ----
+  - id: dsa-bfs-dfs-switch
+    domain: dsa
+    turn1:
+      question: "How does BFS explore a graph?"
+      answer: "Breadth-first search visits nodes level by level using a queue, so on an unweighted graph it reaches every node by the fewest edges."
+    follow_up:
+      question: "What about DFS?"
+      expected_sources: ["dsa/data-structures/graphs-traversal.md"]
+      should_rewrite: true
+
+  - id: cache-write-behind-switch
+    domain: caching
+    turn1:
+      question: "How does a write-through cache work?"
+      answer: "Every write goes to the cache and the database together, so reads see fresh data at the cost of slower writes."
+    follow_up:
+      question: "How about write-behind?"
+      expected_sources: ["caching/caching-strategies.md"]
+      should_rewrite: true
+
+  - id: msg-second-guarantee
+    domain: messaging
+    turn1:
+      question: "What delivery guarantees do message brokers offer?"
+      answer: "Three: at-most-once (may lose messages, never duplicates), at-least-once (never loses, may duplicate) and exactly-once (each message has its effect once)."
+    follow_up:
+      question: "Tell me more about the second one."
+      expected_sources: ["messaging/delivery-guarantees.md"]
+      should_rewrite: true
+
+  - id: db-partial-index-postgres
+    domain: databases
+    turn1:
+      question: "What is a partial index?"
+      answer: "An index built over only the rows that match a condition, so it is smaller and cheaper to maintain than a full index."
+    follow_up:
+      question: "And in Postgres?"
+      expected_sources: ["databases/indexing.md"]
+      should_rewrite: true

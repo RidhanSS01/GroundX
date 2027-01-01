@@ -48,3 +48,10 @@ class ContextLengthError(LLMAdapterError):
 
 class ProviderConnectionError(LLMAdapterError):
     pass
+
+
+class ModelNotFoundError(LLMAdapterError):
+    def __init__(self, model_id: str, provider: str, message: str = ""):
+        super().__init__(message or f"Model '{model_id}' not found at {provider}")
+        self.model_id = model_id
+        self.provider = provider

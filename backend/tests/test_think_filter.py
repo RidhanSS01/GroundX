@@ -106,3 +106,61 @@ class TestStreamingSplits:
     def test_leading_newlines_after_think_trimmed_streaming(self):
         result, _ = self._feed_chunks(["<think>r</think>", "\n\n", "Answer"])
         assert result == "Answer"
+
+
+class TestConfigurableTags:
+    TAGS = ("think", "thought")
+
+    def _run(self, chunks, tags=TAGS):
+        f = ThinkTagFilter(tags)
+        out = "".join(f.feed(c) for c in chunks) + f.flush()
+        return out
+
+    def test_thought_block_is_removed(self):
+        assert self._run(["<thought>plan it</thought>Answer."]) == "Answer."
+
+    def test_default_tags_do_not_strip_thought(self):
+        assert self._run(["<thought>x</thought>Answer."], tags=("think",)) == "<thought>x</thought>Answer."
+
+    def test_thought_split_at_every_position(self):
+        text = "<thought>reasoning here</thought>The answer is 42."
+        for cut in range(1, len(text)):
+            assert self._run([text[:cut], text[cut:]]) == "The answer is 42.", cut
+
+    def test_thought_one_character_at_a_time(self):
+        text = "<thought>a < b and c</thought>Done <thought>more</thought>now."
+        assert self._run(list(text)) == "Done now."
+
+    def test_mixed_tags_in_one_stream(self):
+        text = "<think>one</think>A <thought>two</thought>B <think>three</think>C"
+        assert self._run([text]) == "A B C"
+        assert self._run(list(text)) == "A B C"
+
+    def test_other_tag_inside_a_block_is_ignored_until_its_own_close(self):
+        assert self._run(["<think>a <thought> b</think>c"]) == "c"
+        assert self._run(["<thought>a <think> b</thought>c"]) == "c"
+
+    def test_less_than_passes_through(self):
+        for text in ("a < b", "if x <y then", "1 << 3", "<tho", "tag <thoughts> kept", "<thinking>kept</thinking>"):
+            assert self._run([text]) == text
+            assert self._run(list(text)) == text
+
+    def test_trailing_partial_tag_is_released_on_flush(self):
+        f = ThinkTagFilter(self.TAGS)
+        assert f.feed("answer <tho") == "answer "
+        assert f.flush() == "<tho"
+
+    def test_unclosed_block_is_dropped_and_flagged(self):
+        f = ThinkTagFilter(self.TAGS)
+        out = f.feed("Hello <thought>never ends") + f.flush()
+        assert out == "Hello " and f.reasoning_unclosed
+
+    def test_strip_once_takes_tags(self):
+        assert ThinkTagFilter.strip_once("<thought>x</thought>ok", self.TAGS) == "ok"
+
+    def test_tag_names_are_validated(self):
+        from app.adapters.think_filter import validate_tags
+        assert validate_tags(["think", "my-tag_2"]) == ["think", "my-tag_2"]
+        for bad in ([], "think", ["Think"], ["a b"], ["a>"], [""], [1]):
+            with pytest.raises(ValueError):
+                validate_tags(bad)

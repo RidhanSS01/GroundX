@@ -27,6 +27,8 @@ class AnthropicAdapter(BaseLLMAdapter):
     def __init__(self, api_key: str = ""):
         self.api_key = api_key
         self.base_url = "https://api.anthropic.com/v1"
+        self._default_timeout = httpx.Timeout(30.0)
+        self._client = self.client            # created now, at startup, and reused by every call
 
     def _headers(self) -> dict:
         return {
@@ -104,15 +106,15 @@ class AnthropicAdapter(BaseLLMAdapter):
             body["system"] = system
 
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                response = await client.post(
-                    f"{self.base_url}/messages",
-                    headers=self._headers(),
-                    json=body,
-                )
-                response.raise_for_status()
-                data = response.json()
-                rate_limit_info = self._parse_rate_limit_headers(response.headers)
+            response = await self.client.post(
+                f"{self.base_url}/messages",
+                headers=self._headers(),
+                json=body,
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            data = response.json()
+            rate_limit_info = self._parse_rate_limit_headers(response.headers)
         except httpx.HTTPStatusError as exc:
             raise self._map_error(exc) from exc
         except (httpx.TimeoutException, httpx.ConnectError, ConnectionError, OSError) as exc:
@@ -151,25 +153,25 @@ class AnthropicAdapter(BaseLLMAdapter):
             body["system"] = system
 
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                async with client.stream(
-                    "POST",
-                    f"{self.base_url}/messages",
-                    headers=self._headers(),
-                    json=body,
-                ) as response:
-                    response.raise_for_status()
-                    async for line in response.aiter_lines():
-                        if not line.startswith("data: "):
-                            continue
-                        try:
-                            event = json.loads(line[6:])
-                        except json.JSONDecodeError:
-                            continue
-                        if event.get("type") == "content_block_delta":
-                            text = event.get("delta", {}).get("text", "")
-                            if text:
-                                yield text
+            async with self.client.stream(
+                "POST",
+                f"{self.base_url}/messages",
+                headers=self._headers(),
+                json=body,
+                timeout=timeout,
+            ) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data: "):
+                        continue
+                    try:
+                        event = json.loads(line[6:])
+                    except json.JSONDecodeError:
+                        continue
+                    if event.get("type") == "content_block_delta":
+                        text = event.get("delta", {}).get("text", "")
+                        if text:
+                            yield text
         except httpx.HTTPStatusError as exc:
             raise self._map_error(exc) from exc
         except (httpx.TimeoutException, httpx.ConnectError, ConnectionError, OSError) as exc:

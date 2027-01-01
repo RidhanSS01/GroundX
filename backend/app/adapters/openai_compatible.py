@@ -55,6 +55,12 @@ def parse_duration(val: str | None) -> float | None:
         return None
 
 
+def _inline_tags(reasoning: dict | None) -> list[str]:
+    from app.adapters.think_filter import DEFAULT_TAGS
+
+    return list((reasoning or {}).get("inline_tags") or DEFAULT_TAGS)
+
+
 class OpenAICompatibleAdapter(BaseLLMAdapter):
     def __init__(
         self,
@@ -66,6 +72,7 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
         cost_per_million_input: float = 0.0,
         cost_per_million_output: float = 0.0,
         ratelimit_header_style: str = "openai_style",
+        stream_usage: bool = True,
     ):
         self.provider_name = provider_name
         self.base_url = base_url.rstrip("/")
@@ -75,6 +82,11 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
         self.cost_per_million_input = cost_per_million_input
         self.cost_per_million_output = cost_per_million_output
         self.ratelimit_header_style = ratelimit_header_style
+        self.stream_usage = stream_usage
+        self._default_timeout = httpx.Timeout(
+            connect=self.timeouts.connect_s, read=self.timeouts.total_s, write=10.0, pool=10.0,
+        )
+        self._client = self.client            # created now, at startup, and reused by every call
 
     def _headers(self) -> dict:
         headers = {"Content-Type": "application/json"}
@@ -146,7 +158,12 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
             return BadRequestError(f"{self.provider_name} {status}: {body[:200]}")
 
         if status == 404:
-            return BadRequestError(f"Model not found at {self.provider_name}: {body[:200]}")
+            from app.adapters.errors import ModelNotFoundError
+            return ModelNotFoundError(
+                model_id="unknown",
+                provider=self.provider_name,
+                message=f"Model not found at {self.provider_name}: {body[:200]}",
+            )
 
         return ProviderServerError(status, f"{self.provider_name} {status}: {body[:200]}")
 
@@ -227,15 +244,15 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
         self._apply_reasoning_params(body, reasoning)
 
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                response = await client.post(
-                    f"{self.base_url}/chat/completions",
-                    headers=self._headers(),
-                    json=body,
-                )
-                response.raise_for_status()
-                data = response.json()
-                rate_limit_info = self._parse_rate_limit_headers(response.headers)
+            response = await self.client.post(
+                f"{self.base_url}/chat/completions",
+                headers=self._headers(),
+                json=body,
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            data = response.json()
+            rate_limit_info = self._parse_rate_limit_headers(response.headers)
         except httpx.HTTPStatusError as exc:
             raise self._map_error(exc) from exc
         except (httpx.TimeoutException, httpx.ConnectError, ConnectionError, OSError) as exc:
@@ -261,8 +278,11 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
             output_tokens = max(1, len(raw_text) // 4)
             tokens_estimated = True
 
+        from app.adapters.citation_normalizer import CitationNormalizer
         from app.adapters.think_filter import ThinkTagFilter
-        text = ThinkTagFilter.strip_once(raw_text)
+        text = CitationNormalizer.normalize_once(
+            ThinkTagFilter.strip_once(raw_text, _inline_tags(reasoning)),
+        )
 
         return LLMResponse(
             text=text,
@@ -304,41 +324,58 @@ class OpenAICompatibleAdapter(BaseLLMAdapter):
             "temperature": kwargs.get("temperature", 0.3),
             "stream": True,
         }
+        if self.stream_usage:
+            body["stream_options"] = {"include_usage": True}
         if "max_tokens" in kwargs:
             body["max_tokens"] = kwargs["max_tokens"]
         self._apply_reasoning_params(body, reasoning)
 
+        from app.adapters.citation_normalizer import CitationNormalizer
         from app.adapters.think_filter import ThinkTagFilter
-        filt = ThinkTagFilter()
+        filt = ThinkTagFilter(_inline_tags(reasoning))
+        citations = CitationNormalizer()
 
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                async with client.stream(
-                    "POST",
-                    f"{self.base_url}/chat/completions",
-                    headers=self._headers(),
-                    json=body,
-                ) as response:
-                    response.raise_for_status()
-                    async for line in response.aiter_lines():
-                        if not line.startswith("data: "):
-                            continue
-                        payload = line[6:]
-                        if payload.strip() == "[DONE]":
-                            return
-                        try:
-                            chunk = json.loads(payload)
-                        except json.JSONDecodeError:
-                            continue
-                        delta = chunk.get("choices", [{}])[0].get("delta", {})
-                        # Skip reasoning content in delta (separate field)
-                        if delta.get("reasoning") or delta.get("reasoning_content"):
-                            continue
-                        content = delta.get("content")
-                        if content:
-                            visible = filt.feed(content)
-                            if visible:
-                                yield visible
+            async with self.client.stream(
+                "POST",
+                f"{self.base_url}/chat/completions",
+                headers=self._headers(),
+                json=body,
+                timeout=timeout,
+            ) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if not line.startswith("data: "):
+                        continue
+                    payload = line[6:]
+                    if payload.strip() == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(payload)
+                    except json.JSONDecodeError:
+                        continue
+                    usage = chunk.get("usage")
+                    usage_out = kwargs.get("usage_out")
+                    if usage and usage_out is not None:
+                        details = usage.get("completion_tokens_details") or {}
+                        usage_out.update(
+                            input_tokens=usage.get("prompt_tokens", 0),
+                            output_tokens=usage.get("completion_tokens", 0),
+                            reasoning_tokens=details.get("reasoning_tokens", 0),
+                        )
+                    delta = (chunk.get("choices") or [{}])[0].get("delta", {})
+                    # Skip reasoning content in delta (separate field)
+                    if delta.get("reasoning") or delta.get("reasoning_content"):
+                        continue
+                    content = delta.get("content")
+                    if content:
+                        visible = citations.feed(filt.feed(content))
+                        if visible:
+                            yield visible
+                # Release text the filters were holding back (e.g. a trailing "<").
+                tail = citations.feed(filt.flush()) + citations.flush()
+                if tail:
+                    yield tail
         except httpx.HTTPStatusError as exc:
             raise self._map_error(exc) from exc
         except (httpx.TimeoutException, httpx.ConnectError, ConnectionError, OSError) as exc:

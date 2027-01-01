@@ -1,0 +1,556 @@
+{
+  "label": "rewrite-new-prompt-16",
+  "summary": {
+    "conversations": 16,
+    "skip_accuracy": 1.0,
+    "all": {
+      "without": [
+        0.625,
+        0.53125
+      ],
+      "with": [
+        1.0,
+        0.9270833333333334
+      ]
+    },
+    "dependent": {
+      "n": 13,
+      "without": [
+        0.5384615384615384,
+        0.4230769230769231
+      ],
+      "with": [
+        1.0,
+        0.9102564102564104
+      ]
+    },
+    "standalone": {
+      "n": 3,
+      "without": [
+        1.0,
+        1.0
+      ],
+      "with": [
+        1.0,
+        1.0
+      ]
+    },
+    "llm_calls": 13,
+    "failed_rewrites": [],
+    "by_model": {
+      "qwen/qwen3.8-27b": {
+        "n": 8,
+        "p50_ms": 256,
+        "min_ms": 174,
+        "max_ms": 414,
+        "mean_output_tokens": 11.2,
+        "mean_reasoning_tokens": 0.0
+      },
+      "openai/gpt-oss-20b": {
+        "n": 5,
+        "p50_ms": 539,
+        "min_ms": 471,
+        "max_ms": 668,
+        "mean_output_tokens": 56.0,
+        "mean_reasoning_tokens": 37.4
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "dsa-bellman-ford-space",
+      "domain": "dsa",
+      "follow_up": "And its space complexity?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:its",
+      "rewritten_query": "What is the space complexity of Bellman-Ford?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 341,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 255,
+          "input_tokens": 365,
+          "output_tokens": 12,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-heap-build",
+      "domain": "dsa",
+      "follow_up": "How do I build one from an unsorted array?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:one",
+      "rewritten_query": "How do I build a min-heap from an unsorted array?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 199,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 198,
+          "input_tokens": 368,
+          "output_tokens": 15,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-sliding-window-limits",
+      "domain": "dsa",
+      "follow_up": "When does it fail?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "When does the sliding window technique fail?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 187,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 185,
+          "input_tokens": 360,
+          "output_tokens": 9,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-standalone-trie",
+      "domain": "dsa",
+      "follow_up": "Explain how a trie supports prefix search",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "attempts": [],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-btree-range",
+      "domain": "databases",
+      "follow_up": "Does it help with range queries?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "Does a B-tree index help with range queries?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 256,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 254,
+          "input_tokens": 358,
+          "output_tokens": 11,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 0.5
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-acid-isolation",
+      "domain": "databases",
+      "follow_up": "And what about isolation levels?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:and",
+      "rewritten_query": "What are the isolation levels in a database?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 194,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 192,
+          "input_tokens": 366,
+          "output_tokens": 10,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-standalone-replication",
+      "domain": "databases",
+      "follow_up": "How does leader-follower replication handle failover in practice",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "attempts": [],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-lru-lfu",
+      "domain": "caching",
+      "follow_up": "Why not use LFU instead?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:why",
+      "rewritten_query": "Why not use LFU instead of LRU eviction?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 265,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 264,
+          "input_tokens": 361,
+          "output_tokens": 12,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-aside-downsides",
+      "domain": "caching",
+      "follow_up": "What are the downsides of that pattern?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:that",
+      "rewritten_query": "What are the downsides of the cache-aside pattern?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 414,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 413,
+          "input_tokens": 355,
+          "output_tokens": 13,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-standalone-redis-persistence",
+      "domain": "caching",
+      "follow_up": "Explain how Redis persistence works with RDB and AOF",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "attempts": [],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "msg-kafka-rabbit",
+      "domain": "messaging",
+      "follow_up": "How about RabbitMQ?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:how about",
+      "rewritten_query": "How does RabbitMQ partition messages?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 174,
+      "attempts": [
+        {
+          "model": "groq-qwen",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 173,
+          "input_tokens": 356,
+          "output_tokens": 8,
+          "tokens_estimated": false,
+          "reasoning_tokens": 0
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 0.3333333333333333
+      }
+    },
+    {
+      "id": "msg-delivery-consumers",
+      "domain": "messaging",
+      "follow_up": "How do I make consumers handle it safely?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "How do I make consumers handle at-least-once delivery safely?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "openai/gpt-oss-20b",
+      "rewrite_ms": 539,
+      "attempts": [
+        {
+          "model": "groq-small",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 537,
+          "input_tokens": 399,
+          "output_tokens": 67,
+          "tokens_estimated": false,
+          "reasoning_tokens": 44
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-bfs-dfs-switch",
+      "domain": "dsa",
+      "follow_up": "What about DFS?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:what about",
+      "rewritten_query": null,
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "openai/gpt-oss-20b",
+      "rewrite_ms": 471,
+      "attempts": [
+        {
+          "model": "groq-small",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 469,
+          "input_tokens": 393,
+          "output_tokens": 45,
+          "tokens_estimated": false,
+          "reasoning_tokens": 32
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 0.5
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 0.5
+      }
+    },
+    {
+      "id": "cache-write-behind-switch",
+      "domain": "caching",
+      "follow_up": "How about write-behind?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:how about",
+      "rewritten_query": "How does a write-behind cache work?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "openai/gpt-oss-20b",
+      "rewrite_ms": 566,
+      "attempts": [
+        {
+          "model": "groq-small",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 564,
+          "input_tokens": 390,
+          "output_tokens": 35,
+          "tokens_estimated": false,
+          "reasoning_tokens": 17
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "msg-second-guarantee",
+      "domain": "messaging",
+      "follow_up": "Tell me more about the second one.",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:one",
+      "rewritten_query": "Tell me more about at-least-once delivery guarantees.",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "openai/gpt-oss-20b",
+      "rewrite_ms": 498,
+      "attempts": [
+        {
+          "model": "groq-small",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 496,
+          "input_tokens": 407,
+          "output_tokens": 63,
+          "tokens_estimated": false,
+          "reasoning_tokens": 42
+        }
+      ],
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-partial-index-postgres",
+      "domain": "databases",
+      "follow_up": "And in Postgres?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:and",
+      "rewritten_query": "What is a partial index in Postgres?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "openai/gpt-oss-20b",
+      "rewrite_ms": 668,
+      "attempts": [
+        {
+          "model": "groq-small",
+          "provider": "groq",
+          "outcome": "success",
+          "latency_ms": 666,
+          "input_tokens": 389,
+          "output_tokens": 70,
+          "tokens_estimated": false,
+          "reasoning_tokens": 52
+        }
+      ],
+      "raw": {
+        "hit": 1.0,
+        "rr": 0.5
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    }
+  ]
+}

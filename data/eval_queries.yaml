@@ -259,7 +259,7 @@ eval_queries:
 
   - query: "how does BFS work on a weighted graph"
     expected_layer: "full_search"
-    expected_sources: ["dsa/data-structures/graphs-traversal.md", "dsa/algorithms/graph-shortest-path.md"]
+    expected_sources: ["dsa/data-structures/graphs-traversal.md", "dsa/algorithms/graph-shortest-path.md", "dsa/patterns/pattern-bfs-shortest-path.md"]
     must_not_layer: ["intent", "anchor"]
 
   - query: "space complexity of merge sort on a linked list"

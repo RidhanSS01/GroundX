@@ -71,6 +71,9 @@ class ChaosAdapter(BaseLLMAdapter):
         self._config = config
         self.provider_name = wrapped.provider_name
 
+    async def aclose(self) -> None:
+        await self._wrapped.aclose()
+
     def _should_apply(self) -> bool:
         if not self._config.enabled:
             return False

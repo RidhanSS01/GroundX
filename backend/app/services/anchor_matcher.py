@@ -40,6 +40,19 @@ class AnchorMatcher:
         domains: list[str] | None = None,
         ambiguous_terms: set[str] | None = None,
     ) -> AnchorResult | None:
+        result, _ = await self.match_with_best(
+            query_embedding, qdrant_client, query_text, domains, ambiguous_terms,
+        )
+        return result
+
+    async def match_with_best(
+        self,
+        query_embedding: list[float],
+        qdrant_client: AsyncQdrantClient,
+        query_text: str = "",
+        domains: list[str] | None = None,
+        ambiguous_terms: set[str] | None = None,
+    ) -> tuple[AnchorResult | None, float | None]:
         hits = await qdrant_client.query_points(
             collection_name=self.collection_name,
             query=query_embedding,
@@ -48,15 +61,16 @@ class AnchorMatcher:
         )
 
         if not hits.points:
-            return None
+            return None, None
 
         best = hits.points[0]
+        best_score = round(best.score, 4)
         if best.score < self.threshold:
-            return None
+            return None, best_score
 
         if not domains and ambiguous_terms and query_text:
             if _query_is_ambiguous(query_text, ambiguous_terms):
-                return None
+                return None, best_score
 
         if len(hits.points) >= 2:
             second = hits.points[1]
@@ -68,12 +82,12 @@ class AnchorMatcher:
                 and best_domain != second_domain
                 and (best.score - second.score) < CLOSE_SCORE_GAP
             ):
-                return None
+                return None, best_score
 
         return AnchorResult(
             answer=best.payload.get("answer", ""),
             topic=best.payload.get("topic", ""),
             matched_question=best.payload.get("question", ""),
-            similarity=round(best.score, 4),
+            similarity=best_score,
             related=best.payload.get("related", []),
-        )
+        ), best_score

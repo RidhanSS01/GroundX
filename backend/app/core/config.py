@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,6 +35,9 @@ class Settings(BaseSettings):
     EMBEDDING_QUERY_PREFIX: str = "Represent this sentence for searching relevant passages: "
     QDRANT_COLLECTION: str = "kb_chunks"
     DOMAINS_CONFIG_PATH: str = "config/domains.yaml"
+    # Where the knowledge base markdown lives and where eval runs are saved (relative to the project root).
+    KB_DIR: str = "data/kb"
+    EVAL_RESULTS_DIR: str = "eval_results"
     CHUNK_SIZE: int = 400
     CHUNK_OVERLAP: int = 50
     TOP_K: int = 5
@@ -47,7 +51,7 @@ class Settings(BaseSettings):
     ANCHOR_COLLECTION: str = "semantic_anchors"
     ANCHOR_THRESHOLD: float = 0.92
     HYDE_TRIGGER_THRESHOLD: float = 0.25
-    MMR_LAMBDA: float = 0.7
+    MMR_LAMBDA: float = 0.85
     RRF_K: int = 60
     INTENTS_CONFIG_PATH: str = "config/intents.yaml"
     ANCHORS_DATA_PATH: str = "data/anchors.yaml"
@@ -63,6 +67,56 @@ class Settings(BaseSettings):
     RETRY_CAP_S: float = 4.0
     EWMA_ALPHA: float = 0.2
     ENV: str = "dev"
+    # "fake" swaps every provider for a deterministic fake adapter (end-to-end tests); refused when ENV=prod.
+    LLM_MODE: str = "real"
+
+    # --- Auth ---
+    JWT_SECRET: str = ""
+    JWT_ISSUER: str = "groundx"
+    JWT_AUDIENCE: str = "groundx-api"
+    ACCESS_TOKEN_TTL_S: int = 15 * 60
+    REFRESH_TOKEN_TTL_S: int = 30 * 24 * 3600
+    REFRESH_GRACE_S: int = 10
+    EMAIL_TOKEN_TTL_S: int = 60 * 60
+    RECENT_LOGIN_S: int = 10 * 60
+
+    COOKIE_ACCESS: str = "gx_access"
+    COOKIE_REFRESH: str = "gx_refresh"
+    COOKIE_CSRF: str = "gx_csrf"
+    COOKIE_GUEST: str = "gx_guest"
+    COOKIE_OAUTH_STATE: str = "gx_oauth_state"
+    COOKIE_SECURE: bool = False
+
+    FRONTEND_URL: str = "http://localhost:3000"
+    API_PUBLIC_URL: str = "http://localhost:8000"
+    CORS_ORIGINS: str = "http://localhost:3000"
+    TRUSTED_PROXIES: str = ""
+
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: str = ""
+    GITHUB_USE_PKCE: bool = True
+
+    PLANS_CONFIG_PATH: str = "config/plans.yaml"
+
+    # "fake" uses fake VAD, STT and TTS (no models, no network): tests and the e2e stack. Refused in prod.
+    VOICE_MODE: str = "real"
+    VOICE_CONFIG_PATH: str = "config/voice.yaml"
+
+    # Milliseconds the fake LLM waits per streamed token group (LLM_MODE=fake only).
+    FAKE_LLM_DELAY_MS: int = 0
+
+    @model_validator(mode="after")
+    def _llm_mode_is_safe(self):
+        if self.LLM_MODE not in ("real", "fake"):
+            raise ValueError("LLM_MODE must be 'real' or 'fake'")
+        if self.VOICE_MODE not in ("real", "fake"):
+            raise ValueError("VOICE_MODE must be 'real' or 'fake'")
+        if self.VOICE_MODE == "fake" and self.ENV.lower() in ("prod", "production"):
+            raise ValueError("VOICE_MODE=fake is not allowed when ENV=prod")
+        if self.LLM_MODE == "fake" and self.ENV.lower() in ("prod", "production"):
+            # The fake model answers every question with canned text: it must never serve real users.
+            raise ValueError("LLM_MODE=fake is not allowed when ENV=prod")
+        return self
 
 
 @lru_cache

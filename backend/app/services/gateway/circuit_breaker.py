@@ -45,7 +45,20 @@ class CircuitBreaker:
             )
         return self._states[provider]
 
-    def is_closed(self, provider: str) -> bool:
+    def may_attempt(self, provider: str) -> bool:
+        """Read-only check: could this provider accept an attempt right now?
+        Does NOT consume the half-open trial. Use for pre-filtering candidates."""
+        state = self._get(provider)
+        now = self._clock()
+        if state.status == "closed":
+            return True
+        if state.status == "open":
+            return now >= state.open_until
+        return not state.half_open_used
+
+    def acquire_attempt(self, provider: str) -> bool:
+        """Grant one attempt. In HALF_OPEN this consumes the single trial.
+        Returns False if the circuit is open or the trial was already used."""
         state = self._get(provider)
         now = self._clock()
 
@@ -55,11 +68,18 @@ class CircuitBreaker:
         if state.status == "open":
             if now >= state.open_until:
                 state.status = "half_open"
-                return True
-            return False
+                state.half_open_used = False
+            else:
+                return False
 
         # half_open — allow exactly one trial
-        return not state.half_open_used
+        if not state.half_open_used:
+            state.half_open_used = True
+            return True
+        return False
+
+    def is_closed(self, provider: str) -> bool:
+        return self.acquire_attempt(provider)
 
     def record_success(self, provider: str) -> None:
         state = self._get(provider)
