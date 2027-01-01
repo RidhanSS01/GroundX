@@ -28,3 +28,16 @@ def fake_redis():
     """fakeredis instance with Lua scripting support."""
     import fakeredis.aioredis
     return fakeredis.aioredis.FakeRedis()
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: uses real models (VAD, speech recognition, speech synthesis); run with RUN_SLOW=1")
+
+
+def pytest_collection_modifyitems(config, items):
+    if os.environ.get("RUN_SLOW") == "1":
+        return
+    skip = pytest.mark.skip(reason="slow test with real models: set RUN_SLOW=1 to run it")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)
