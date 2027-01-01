@@ -15,3 +15,10 @@ env/
 scripts/bin/
 storage/
 data/qdrant_storage/
+data/models/
+data/tts_cache/
+.claude/
+Claude outputs/
+.qdrant-initialized
+snapshots/
+bench_results/2026-10-21_2056.*

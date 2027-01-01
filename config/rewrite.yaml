@@ -1,0 +1,23 @@
+# Follow-up question rewriting. A question is rewritten only when the conversation already has an
+# exchange AND the question looks dependent on it (a reference word, a continuation opener, or very short).
+# Standalone questions skip the LLM call entirely.
+
+# Whole-word references to something said earlier.
+reference_words: [it, its, this, that, these, those, they, them, their, one, ones, former, latter]
+
+# Continuation openers (matched at the start of the question, case-insensitive, as whole words).
+openers: [what about, how about, and, also, why, compare, vs]
+
+# Questions of this many words or fewer count as dependent.
+short_question_max_words: 4
+
+# History given to the rewrite model: this many recent exchanges, each answer cut to this many characters.
+history_exchanges: 3
+history_answer_chars: 300
+
+# A rewrite longer than this is rejected and the original question is used.
+max_rewrite_chars: 300
+
+# History given to the answer prompt (only to resolve references).
+answer_history_exchanges: 2
+answer_history_chars: 400

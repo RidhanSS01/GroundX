@@ -18,6 +18,7 @@ class ScoredChunk:
     embedding: list[float] = field(default_factory=list, repr=False)
     domain: str = ""
     reviewed: bool = False
+    heading_path: str = ""
 
 
 STOP_WORDS = frozenset({
@@ -72,6 +73,7 @@ async def semantic_search(
             chunk_id=f"{point.payload.get('filename', '')}:{point.payload.get('chunk_index', 0)}",
             domain=point.payload.get("domain", ""),
             reviewed=bool(point.payload.get("reviewed", False)),
+            heading_path=point.payload.get("heading_path", ""),
         ))
     return results
 
@@ -121,6 +123,7 @@ async def keyword_search(
             chunk_index=point.payload.get("chunk_index", 0),
             similarity_score=round(float(score), 4),
             chunk_id=f"{point.payload.get('filename', '')}:{point.payload.get('chunk_index', 0)}",
+            heading_path=point.payload.get("heading_path", ""),
         ))
     return results
 
@@ -159,20 +162,16 @@ def maximal_marginal_relevance(
     if len(candidates) <= top_k:
         return candidates
 
-    query_vec = np.array(query_embedding)
     candidate_texts = [c.text for c in candidates]
     candidate_embeddings = embedding_service.embed(candidate_texts)
     candidate_vecs = [np.array(e) for e in candidate_embeddings]
 
-    query_sims = [
-        float(np.dot(query_vec, cv) / (np.linalg.norm(query_vec) * np.linalg.norm(cv) + 1e-10))
-        for cv in candidate_vecs
-    ]
+    relevance_scores = [c.similarity_score for c in candidates]
 
     selected_indices: list[int] = []
     remaining = list(range(len(candidates)))
 
-    best_idx = max(remaining, key=lambda i: query_sims[i])
+    best_idx = max(remaining, key=lambda i: relevance_scores[i])
     selected_indices.append(best_idx)
     remaining.remove(best_idx)
 
@@ -181,7 +180,7 @@ def maximal_marginal_relevance(
         best_candidate = remaining[0]
 
         for idx in remaining:
-            relevance = query_sims[idx]
+            relevance = relevance_scores[idx]
             max_sim_to_selected = max(
                 float(np.dot(candidate_vecs[idx], candidate_vecs[s])
                       / (np.linalg.norm(candidate_vecs[idx]) * np.linalg.norm(candidate_vecs[s]) + 1e-10))

@@ -8,6 +8,7 @@ import yaml
 
 from app.adapters.anthropic import AnthropicAdapter
 from app.adapters.base import BaseLLMAdapter
+from app.adapters.fake import FakeAdapter
 from app.adapters.openai_compatible import OpenAICompatibleAdapter, ProviderTimeouts
 
 logger = logging.getLogger(__name__)
@@ -27,6 +28,7 @@ class ProviderConfig:
     disabled_reason: str = ""
     daily_reset_tz: str = "UTC"
     ratelimit_headers: str = "openai_style"
+    stream_usage: bool = True
 
 
 class ProviderRegistry:
@@ -42,6 +44,12 @@ class ProviderRegistry:
         if not path.exists():
             logger.warning("providers.yaml not found at %s", providers_path)
             return
+
+        fake_mode = bool(settings and getattr(settings, "LLM_MODE", "real") == "fake")
+        if fake_mode and getattr(settings, "ENV", "dev").lower() in ("prod", "production"):
+            raise RuntimeError("LLM_MODE=fake is not allowed when ENV=prod")
+        if fake_mode:
+            logger.warning("LLM_MODE=fake: every provider is replaced by the deterministic fake adapter")
 
         data = yaml.safe_load(path.read_text())
         for name, cfg in (data.get("providers") or {}).items():
@@ -63,7 +71,7 @@ class ProviderRegistry:
             enabled = True
             disabled_reason = ""
 
-            if api_key_env:
+            if api_key_env and not fake_mode:        # the fake adapter needs no key
                 api_key = os.environ.get(api_key_env, "")
                 if not api_key and settings:
                     api_key = getattr(settings, api_key_env, "")
@@ -84,10 +92,13 @@ class ProviderRegistry:
                 disabled_reason=disabled_reason,
                 daily_reset_tz=cfg.get("daily_reset_tz", "UTC"),
                 ratelimit_headers=cfg.get("ratelimit_headers", "openai_style"),
+                stream_usage=bool(cfg.get("stream_usage", True)),
             )
             self.providers[name] = provider_cfg
 
-            if provider_cfg.adapter_type == "anthropic":
+            if fake_mode:
+                adapter = FakeAdapter(name, delay_ms=getattr(settings, "FAKE_LLM_DELAY_MS", 0))
+            elif provider_cfg.adapter_type == "anthropic":
                 adapter = AnthropicAdapter(api_key=api_key)
                 adapter.provider_name = name
             else:
@@ -98,6 +109,7 @@ class ProviderRegistry:
                     timeouts=timeouts,
                     extra_headers=provider_cfg.extra_headers,
                     ratelimit_header_style=provider_cfg.ratelimit_headers,
+                    stream_usage=provider_cfg.stream_usage,
                 )
 
             self.adapters[name] = adapter
@@ -106,6 +118,10 @@ class ProviderRegistry:
                 logger.info("Provider %s enabled", name)
             else:
                 logger.info("Provider %s disabled: %s", name, disabled_reason)
+
+    async def aclose(self) -> None:
+        """Close every provider's shared HTTP client (shutdown)."""
+        await close_adapters(list(self.adapters.values()))
 
     def get_adapter(self, provider: str) -> BaseLLMAdapter:
         adapter = self.adapters.get(provider)
@@ -153,6 +169,14 @@ class ProviderRegistry:
                 "data_used_for_training": cfg.data_used_for_training,
             })
         return result
+
+
+async def close_adapters(adapters) -> None:
+    for adapter in adapters:
+        try:
+            await adapter.aclose()
+        except Exception:
+            logger.warning("Closing the HTTP client of %s failed", getattr(adapter, "provider_name", "?"), exc_info=True)
 
 
 _registry = ProviderRegistry()

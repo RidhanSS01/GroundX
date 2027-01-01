@@ -1,0 +1,295 @@
+{
+  "label": "rewrite",
+  "summary": {
+    "conversations": 12,
+    "skip_accuracy": 1.0,
+    "all": {
+      "without": [
+        0.5833333333333334,
+        0.5416666666666666
+      ],
+      "with": [
+        1.0,
+        0.9375
+      ]
+    },
+    "dependent": {
+      "n": 9,
+      "without": [
+        0.4444444444444444,
+        0.3888888888888889
+      ],
+      "with": [
+        1.0,
+        0.9166666666666666
+      ]
+    },
+    "standalone": {
+      "n": 3,
+      "without": [
+        1.0,
+        1.0
+      ],
+      "with": [
+        1.0,
+        1.0
+      ]
+    },
+    "llm_calls": 9,
+    "failed_rewrites": []
+  },
+  "rows": [
+    {
+      "id": "dsa-bellman-ford-space",
+      "domain": "dsa",
+      "follow_up": "And its space complexity?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:its",
+      "rewritten_query": "What is the space complexity of the Bellman-Ford algorithm?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 1095,
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-heap-build",
+      "domain": "dsa",
+      "follow_up": "How do I build one from an unsorted array?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:one",
+      "rewritten_query": "How do I build a min-heap from an unsorted array?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 186,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-sliding-window-limits",
+      "domain": "dsa",
+      "follow_up": "When does it fail?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "When does the sliding window technique fail?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 1067,
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "dsa-standalone-trie",
+      "domain": "dsa",
+      "follow_up": "Explain how a trie supports prefix search",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-btree-range",
+      "domain": "databases",
+      "follow_up": "Does it help with range queries?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "Does a B-tree index help with range queries?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 984,
+      "raw": {
+        "hit": 1.0,
+        "rr": 0.5
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-acid-isolation",
+      "domain": "databases",
+      "follow_up": "And what about isolation levels?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:and",
+      "rewritten_query": "What are the different isolation levels in a database and how do they relate to the ACID properties?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 192,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "db-standalone-replication",
+      "domain": "databases",
+      "follow_up": "How does leader-follower replication handle failover in practice",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-lru-lfu",
+      "domain": "caching",
+      "follow_up": "Why not use LFU instead?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:why",
+      "rewritten_query": "Why not use LFU (Least Frequently Used) eviction instead of LRU (Least Recently Used) eviction, which typically uses a hash map plus a doubly linked list for O(1) operations?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 971,
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-aside-downsides",
+      "domain": "caching",
+      "follow_up": "What are the downsides of that pattern?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:that",
+      "rewritten_query": "What are the downsides of the cache-aside pattern?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 238,
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "cache-standalone-redis-persistence",
+      "domain": "caching",
+      "follow_up": "Explain how Redis persistence works with RDB and AOF",
+      "expected_rewrite": false,
+      "trigger": false,
+      "trigger_reason": "standalone",
+      "rewritten_query": null,
+      "skipped_reason": "standalone",
+      "llm_called": false,
+      "model": null,
+      "rewrite_ms": 0,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    },
+    {
+      "id": "msg-kafka-rabbit",
+      "domain": "messaging",
+      "follow_up": "How about RabbitMQ?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "opener:how about",
+      "rewritten_query": "How does RabbitMQ partition or route messages compared to Kafka's partitioning by message key?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 274,
+      "raw": {
+        "hit": 1.0,
+        "rr": 1.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 0.25
+      }
+    },
+    {
+      "id": "msg-delivery-consumers",
+      "domain": "messaging",
+      "follow_up": "How do I make consumers handle it safely?",
+      "expected_rewrite": true,
+      "trigger": true,
+      "trigger_reason": "reference_word:it",
+      "rewritten_query": "How do I make consumers handle at-least-once delivery safely?",
+      "skipped_reason": null,
+      "llm_called": true,
+      "model": "qwen/qwen3.8-27b",
+      "rewrite_ms": 250,
+      "raw": {
+        "hit": 0.0,
+        "rr": 0.0
+      },
+      "with_rewrite": {
+        "hit": 1.0,
+        "rr": 1.0
+      }
+    }
+  ]
+}

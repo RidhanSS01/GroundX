@@ -224,6 +224,7 @@ def chunk_document(
     merged = _merge_small_sections(annotated, chunk_size)
 
     raw_chunks: list[str] = []
+    raw_paths: list[str] = []
     for section_text, heading_path in merged:
         prefix = f"[{heading_path}]\n\n" if heading_path else ""
         full = prefix + section_text
@@ -231,15 +232,18 @@ def chunk_document(
 
         if _token_estimate(full) <= chunk_size:
             raw_chunks.append(full)
+            raw_paths.append(heading_path)
         else:
             restored_section = _restore_code_blocks(section_text, code_blocks)
             prefix_tokens = _token_estimate(prefix) if prefix else 0
             sub_parts = _split_oversized(restored_section, chunk_size - prefix_tokens)
             for part in sub_parts:
                 raw_chunks.append(prefix + part if prefix else part)
+                raw_paths.append(heading_path)
 
     if not raw_chunks and content.strip():
         raw_chunks = [content.strip()]
+        raw_paths = [""]
 
     chunks: list[Chunk] = []
     for i, text in enumerate(raw_chunks):
@@ -254,6 +258,7 @@ def chunk_document(
                 **metadata,
                 "chunk_index": i,
                 "total_chunks": len(raw_chunks),
+                "heading_path": raw_paths[i],
             },
         ))
 

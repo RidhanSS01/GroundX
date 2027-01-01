@@ -11,6 +11,7 @@ Usage:
 import argparse
 import asyncio
 import hashlib
+import json
 import os
 import sys
 import time
@@ -22,6 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
 from app.core.config import get_settings
 from app.services.embeddings import EmbeddingService
+from app.services.loader import load_documents
 from app.services.vector_store import ensure_collection
 
 from qdrant_client import AsyncQdrantClient
@@ -36,6 +38,29 @@ def _content_hash(content: str) -> str:
 
 def _anchor_id(question: str) -> str:
     return str(uuid.uuid5(NAMESPACE, f"anchor:{question}"))
+
+
+def load_topic_domains(kb_root: str) -> dict[str, str]:
+    """Map KB doc topic -> domain from frontmatter (topics are unique across domains)."""
+    return {
+        d.metadata["topic"]: d.metadata["domain"] for d in load_documents(kb_root)
+    }
+
+
+def build_anchor_payload(anchor: dict, topic_domains: dict[str, str],
+                         file_hash: str, embedding_model: str) -> dict:
+    topic = anchor.get("topic", "")
+    if topic not in topic_domains:
+        raise ValueError(f"anchor topic '{topic}' has no KB doc to take a domain from: {anchor['question']!r}")
+    return {
+        "question": anchor["question"],
+        "answer": anchor["answer"],
+        "topic": topic,
+        "domain": topic_domains[topic],
+        "related": anchor.get("related", []),
+        "content_hash": file_hash,
+        "embedding_model": embedding_model,
+    }
 
 
 async def _get_existing_hash(qdrant, collection_name):
@@ -74,7 +99,10 @@ async def main():
         print("No anchors found.")
         return
 
-    file_hash = _content_hash(raw_content)
+    kb_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "kb"))
+    topic_domains = load_topic_domains(kb_root)
+    # the derived domain is part of the payload, so it is part of the change hash
+    file_hash = _content_hash(raw_content + json.dumps(topic_domains, sort_keys=True))
     print(f"Found {len(anchors)} anchors (hash: {file_hash[:12]}...)")
     print(f"Embedding model: {settings.EMBEDDING_MODEL}")
 
@@ -117,14 +145,8 @@ async def main():
         points.append(PointStruct(
             id=_anchor_id(anchor["question"]),
             vector=vector,
-            payload={
-                "question": anchor["question"],
-                "answer": anchor["answer"],
-                "topic": anchor.get("topic", ""),
-                "related": anchor.get("related", []),
-                "content_hash": file_hash,
-                "embedding_model": settings.EMBEDDING_MODEL,
-            },
+            payload=build_anchor_payload(
+                anchor, topic_domains, file_hash, settings.EMBEDDING_MODEL),
         ))
 
     batch_size = 100

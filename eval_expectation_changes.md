@@ -61,3 +61,21 @@ because their multi-word compound term overrides the base ambiguous term.
 1. **Blanket ambiguous-term bypass is too broad**: "Define a hash map" (original DSA intent, topic=hash-maps) will fail because "hash" is an ambiguous term. The intent should fire because "hash map" is an unambiguous compound term in the DSA domain. Fixed in Section 4.
 2. **"priority queue" triggers "queue" ambiguity**: "How does a priority queue maintain its ordering?" will fail because "queue" substring-matches in "priority queue". "Priority queue" is unambiguous (always DSA). Fixed in Section 4.
 3. **Some original anchor queries may have regressed**: The 11 restored queries had their anchors before 6A (198 points). With 270 points, cosine similarity landscape changed and some may now fall below the 0.92 threshold. This is an honest regression to track.
+
+## Phase 6A.2 — no expectations changed; corrections to the notes above
+
+No expectation in `data/eval_queries.yaml` was changed in 6A.2.
+
+Several claims earlier in this file were made from reading code, not from a run. Checked against the saved runs and the live index:
+
+1. **"Written anchor exists for this question" (the 11 restored queries).** Each has a topically related anchor, but the top-1 similarity is 0.741–0.877 against a 0.92 threshold. All 11 were already misses in Phase 4.5, when the threshold was raised to 0.92 with 198 anchors. They are not a regression from the anchor collection growing to 270; adding anchors cannot lower the similarity of a query to its own anchor.
+2. **"Known design flaws exposed" #1 and #2.** "Define a hash map" and "When should I use a hash map?" were served by Layer 1 as expected in every saved run, including before compound terms existed. "How does a priority queue maintain its ordering?" misses because its best anchor scores 0.852 (below 0.92), not because of substring ambiguity.
+3. **Section 4 compound-term rows (B-tree index, message queue, dead-letter queue).** All three were served by Layer 2 in every run, before and after the compound-term change. Changing the expectation from `full_search` to `anchor` made the expectation match output the system already produced; it was not a fix. A 6A.2 ablation shows that switching the ambiguity logic off entirely changes routing for 0 of 126 in-domain queries, so this eval cannot tell whether that logic works.
+4. **"Queries with ambiguous terms → full_search (kept)".** Those queries reach Layer 3 because no intent or anchor is close enough, not because the ambiguity bypass fired.
+
+### Proposed, NOT applied (needs the owner's decision)
+
+| Query | Current `expected_sources` | Proposal | Evidence independent of the system's output |
+|---|---|---|---|
+| how does BFS work on a weighted graph | `graphs-traversal.md`, `graph-shortest-path.md` | also accept `dsa/patterns/pattern-bfs-shortest-path.md` | That doc states BFS only guarantees shortest paths when weights are equal and says to use Dijkstra or 0-1 BFS (lines 42, 64–66, 116) |
+| explain the LRU algorithm | `caching/eviction-policies.md` | optionally also `dsa/data-structures/hash-maps.md` (LRU Cache section), since "LRU algorithm" has a DSA meaning | Changing it would not fix the miss: neither doc appears in the final top-5, so it is a ranking problem |

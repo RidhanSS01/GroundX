@@ -50,13 +50,17 @@ class Router:
                 skipped.append({"model": name, "reason": "model_not_found"})
                 continue
 
+            if not model.available:
+                skipped.append({"model": name, "reason": "model_disabled"})
+                continue
+
             if not self.providers.is_enabled(model.provider):
                 cfg = self.providers.providers.get(model.provider)
                 reason = cfg.disabled_reason if cfg else "unknown"
                 skipped.append({"model": name, "reason": f"provider_disabled ({reason})"})
                 continue
 
-            if not self.breaker.is_closed(model.provider):
+            if not self.breaker.may_attempt(model.provider):
                 skipped.append({"model": name, "reason": "circuit_open"})
                 continue
 

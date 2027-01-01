@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
@@ -38,6 +39,8 @@ class RetrievalPipelineResult:
     chunks_used: int = 0
     reranked: bool = False
     rerank_top_score: float | None = None
+    anchor_best_similarity: float | None = None
+    candidates: int = 0
 
 
 async def _generate_hyde(
@@ -86,7 +89,9 @@ async def retrieval_pipeline(
     bm25_index=None,
     domains: list[str] | None = None,
     ambiguous_terms: set[str] | None = None,
+    query_embedding: list[float] | None = None,
 ) -> RetrievalPipelineResult:
+    """`query_embedding` may be passed in when the caller already computed it (the cache lookup does)."""
     t0 = time.perf_counter()
 
     intent_result = intent_matcher.match(
@@ -101,9 +106,10 @@ async def retrieval_pipeline(
             intent_result=intent_result,
         )
 
-    query_embedding = embedding_service.embed_query(query)
+    if query_embedding is None:
+        query_embedding = await asyncio.to_thread(embedding_service.embed_query, query)    # CPU-bound: off the event loop
 
-    anchor_result = await anchor_matcher.match(
+    anchor_result, anchor_best = await anchor_matcher.match_with_best(
         query_embedding, qdrant_client,
         query_text=query, domains=domains, ambiguous_terms=ambiguous_terms,
     )
@@ -114,6 +120,7 @@ async def retrieval_pipeline(
             answer=anchor_result.answer,
             retrieval_time_ms=elapsed,
             anchor_result=anchor_result,
+            anchor_best_similarity=anchor_best,
         )
 
     # Layer 3: full search
@@ -129,6 +136,7 @@ async def retrieval_pipeline(
     )
     kw_results = _kw_search(query, recall_k) if bm25_index else await keyword_search(query, qdrant_client, collection_name, top_k=recall_k)
     fused = reciprocal_rank_fusion(semantic_results, kw_results, k=rrf_k, top_n=recall_k)
+    candidate_count = len(fused)
 
     if not fused:
         elapsed = round((time.perf_counter() - t0) * 1000)
@@ -137,6 +145,8 @@ async def retrieval_pipeline(
             chunks=[],
             retrieval_time_ms=elapsed,
             chunks_used=0,
+            anchor_best_similarity=anchor_best,
+            candidates=candidate_count,
         )
 
     reranked = False
@@ -152,7 +162,7 @@ async def retrieval_pipeline(
         if rerank_top_score < hyde_threshold:
             hyde_text = await _generate_hyde(query, registry, db)
             if hyde_text:
-                hyde_embedding = embedding_service.embed_query(hyde_text)
+                hyde_embedding = await asyncio.to_thread(embedding_service.embed_query, hyde_text)
                 hyde_semantic = await semantic_search(
                     hyde_embedding, qdrant_client, collection_name,
                     top_k=recall_k, domains=domains,
@@ -178,6 +188,8 @@ async def retrieval_pipeline(
                 chunks_used=0,
                 reranked=True,
                 rerank_top_score=rerank_top_score,
+                anchor_best_similarity=anchor_best,
+                candidates=candidate_count,
             )
 
         # Update chunks with rerank scores for MMR
@@ -193,7 +205,7 @@ async def retrieval_pipeline(
         if best_score < hyde_threshold:
             hyde_text = await _generate_hyde(query, registry, db)
             if hyde_text:
-                hyde_embedding = embedding_service.embed_query(hyde_text)
+                hyde_embedding = await asyncio.to_thread(embedding_service.embed_query, hyde_text)
                 semantic_results = await semantic_search(
                     hyde_embedding, qdrant_client, collection_name,
                     top_k=10, domains=domains,
@@ -215,4 +227,6 @@ async def retrieval_pipeline(
         chunks_used=len(diverse_chunks),
         reranked=reranked,
         rerank_top_score=rerank_top_score,
+        anchor_best_similarity=anchor_best,
+        candidates=candidate_count,
     )

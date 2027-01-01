@@ -34,6 +34,7 @@ class RouteConfig:
     candidates: list[str] = field(default_factory=list)
     max_output_tokens: int = 1024
     reasoning_effort_override: str | None = None
+    temperature: float | None = None
     primary: str = ""
     fallback: str = ""
 
@@ -95,6 +96,7 @@ class ModelRegistry:
                         candidates=cfg["candidates"],
                         max_output_tokens=cfg.get("max_output_tokens", 1024),
                         reasoning_effort_override=cfg.get("reasoning_effort_override"),
+                        temperature=cfg.get("temperature"),
                     )
                 else:
                     new_routes[query_type] = RouteConfig(
@@ -122,7 +124,14 @@ class ModelRegistry:
         routes: dict[str, "RouteConfig"],
     ) -> list[str]:
         errors: list[str] = []
+        from app.adapters.think_filter import validate_tags
+
         for name, model in models.items():
+            if model.reasoning and "inline_tags" in model.reasoning:
+                try:
+                    validate_tags(model.reasoning["inline_tags"])
+                except ValueError as exc:
+                    errors.append(f"Model '{name}': {exc}")
             if model.reasoning and model.allowed_efforts:
                 effort = model.reasoning.get("effort")
                 if effort and effort not in model.allowed_efforts:
@@ -160,6 +169,10 @@ class ModelRegistry:
         route = self.routes.get(query_type) or self.routes.get("default")
         return route.max_output_tokens if route else 1024
 
+    def get_route_temperature(self, query_type: str) -> float | None:
+        route = self.routes.get(query_type) or self.routes.get("default")
+        return route.temperature if route else None
+
     def get_reasoning_effort_override(self, query_type: str) -> str | None:
         route = self.routes.get(query_type) or self.routes.get("default")
         return route.reasoning_effort_override if route else None
@@ -184,6 +197,12 @@ class ModelRegistry:
             fallback = primary
         return primary, fallback
 
+    def disable_model(self, name: str, reason: str) -> None:
+        model = self.models.get(name)
+        if model:
+            model.available = False
+            logger.error("Model %s disabled: %s", name, reason)
+
     def get_available_models(self) -> list[ModelConfig]:
         return [m for m in self.models.values() if m.available]
 
@@ -199,6 +218,7 @@ class ModelRegistry:
                 "max_output_tokens": m.max_output_tokens,
                 "supports_streaming": m.supports_streaming,
                 "available": m.available,
+                "limits": dict(m.limits or {}),
             }
             for m in self.models.values()
         ]

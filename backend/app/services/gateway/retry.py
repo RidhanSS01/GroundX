@@ -21,6 +21,7 @@ from app.adapters.errors import (
     AuthError,
     BadRequestError,
     ContextLengthError,
+    ModelNotFoundError,
     ProviderConnectionError,
     ProviderServerError,
     ProviderTimeoutError,
@@ -28,7 +29,7 @@ from app.adapters.errors import (
 )
 
 RETRYABLE = (ProviderServerError, ProviderTimeoutError, ProviderConnectionError)
-PERMANENT = (AuthError, BadRequestError, ContextLengthError)
+PERMANENT = (AuthError, BadRequestError, ContextLengthError, ModelNotFoundError)
 
 
 def is_retryable(error: Exception) -> bool:

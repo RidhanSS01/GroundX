@@ -58,6 +58,7 @@ class BM25Index:
                 "chunk_index": p.payload.get("chunk_index", 0),
                 "domain": p.payload.get("domain", ""),
                 "reviewed": bool(p.payload.get("reviewed", False)),
+                "heading_path": p.payload.get("heading_path", ""),
                 "id": p.id,
             }
             for p in all_points
@@ -102,6 +103,7 @@ class BM25Index:
                 chunk_id=f"{p['filename']}:{p['chunk_index']}",
                 domain=p.get("domain", ""),
                 reviewed=p.get("reviewed", False),
+                heading_path=p.get("heading_path", ""),
             ))
             if len(results) >= top_k:
                 break

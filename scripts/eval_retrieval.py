@@ -7,6 +7,7 @@ Usage:
 """
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import statistics
@@ -19,7 +20,9 @@ import yaml
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
 from app.core.config import get_settings
-from app.services.anchor_matcher import AnchorMatcher
+from app.services.anchor_matcher import CLOSE_SCORE_GAP, AnchorMatcher
+from app.services.chunker import _token_estimate
+from app.services.kb_version import compute_kb_version
 from app.services.embeddings import EmbeddingService
 from app.services.intent_matcher import IntentMatcher
 from app.services.retrieval_pipeline import retrieval_pipeline
@@ -48,6 +51,73 @@ def _reciprocal_rank(chunks, expected_sources):
     return 0.0
 
 
+def _source_precision(chunks, expected_sources, k=5):
+    """Fraction of the returned top-k chunks whose source file is expected.
+
+    Denominator is the number of chunks actually returned (<= k); 0.0 if none.
+    """
+    top = (chunks or [])[:k]
+    if not top or not expected_sources:
+        return 0.0
+    return sum(1 for c in top if c.source_file in expected_sources) / len(top)
+
+
+def _text_hash(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
+
+
+def _file_sha(path: str) -> str | None:
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()[:12]
+    except OSError:
+        return None
+
+
+async def _index_fingerprint(qdrant, collection_name: str, anchor_collection: str):
+    """Describe the index the eval actually reads, straight from Qdrant."""
+    info = await qdrant.get_collection(collection_name)
+    anchor_info = await qdrant.get_collection(anchor_collection)
+
+    file_hashes: dict[str, str] = {}
+    token_counts: list[int] = []
+    chunk_hashes: list[str] = []
+    offset = None
+    while True:
+        points, offset = await qdrant.scroll(
+            collection_name=collection_name, limit=256, offset=offset,
+            with_payload=["filename", "content_hash", "text"], with_vectors=False,
+        )
+        for p in points:
+            fn = p.payload.get("filename", "")
+            if fn:
+                file_hashes[fn] = p.payload.get("content_hash", "")
+            text = p.payload.get("text", "")
+            token_counts.append(_token_estimate(text))
+            chunk_hashes.append(_text_hash(text))
+        if offset is None:
+            break
+
+    token_counts.sort()
+    n = len(token_counts)
+    return {
+        "collection": collection_name,
+        "points_count": info.points_count,
+        "files": len(file_hashes),
+        "kb_version": await compute_kb_version(qdrant, collection_name),
+        "chunk_tokens": {
+            "min": token_counts[0] if n else 0,
+            "median": token_counts[n // 2] if n else 0,
+            "max": token_counts[-1] if n else 0,
+        },
+        "chunk_content_sha": hashlib.sha256(
+            "".join(sorted(chunk_hashes)).encode()
+        ).hexdigest()[:16],
+        "anchor_collection": anchor_collection,
+        "anchor_points_count": anchor_info.points_count,
+    }
+
+
 async def main():
     parser = argparse.ArgumentParser(description="Evaluate retrieval pipeline")
     parser.add_argument("--label", required=True, help="Label for this eval run")
@@ -65,6 +135,10 @@ async def main():
         "--domains", type=str, default=None,
         help="Comma-separated domain filter — only eval queries whose expected_sources "
              "all belong to given domains (plus OOD queries). E.g. 'dsa'.",
+    )
+    parser.add_argument(
+        "--mmr-lambda", type=float, default=None,
+        help="Override MMR_LAMBDA from config (for lambda sweep).",
     )
     args = parser.parse_args()
     if args.no_llm and args.hyde_only:
@@ -140,8 +214,20 @@ async def main():
     bm25_count = await bm25_index.build(qdrant, settings.QDRANT_COLLECTION)
     print(f"BM25 index built: {bm25_count} documents")
 
+    index_info = await _index_fingerprint(
+        qdrant, settings.QDRANT_COLLECTION, settings.ANCHOR_COLLECTION,
+    )
+    index_info["bm25_docs"] = bm25_count
+    print(
+        f"Index: {index_info['collection']} — {index_info['points_count']} points, "
+        f"{index_info['files']} files, kb_version={index_info['kb_version']}, "
+        f"median chunk={index_info['chunk_tokens']['median']} tokens, "
+        f"content_sha={index_info['chunk_content_sha']}"
+    )
+
     # --no-llm: disable HyDE entirely; --hyde-only: use normal threshold (HyDE enabled)
     hyde_threshold = 0.0 if args.no_llm else settings.HYDE_TRIGGER_THRESHOLD
+    mmr_lambda = args.mmr_lambda if args.mmr_lambda is not None else settings.MMR_LAMBDA
 
     mode = "(disabled)" if args.no_llm else "(hyde-only)" if args.hyde_only else ""
     print(f"\n{'=' * 70}")
@@ -162,6 +248,7 @@ async def main():
     correct_layer = 0
     hit_at_5_scores = []
     mrr_scores = []
+    precision_scores = []
     hyde_triggered_count = 0
     hyde_improved = []
     hyde_queries = []
@@ -199,7 +286,7 @@ async def main():
                 top_k=5,
                 relevance_threshold=settings.RELEVANCE_THRESHOLD,
                 hyde_threshold=hyde_threshold,
-                mmr_lambda=settings.MMR_LAMBDA,
+                mmr_lambda=mmr_lambda,
                 rrf_k=settings.RRF_K,
                 reranker=reranker,
                 rerank_candidates=settings.RERANK_CANDIDATES,
@@ -229,11 +316,14 @@ async def main():
         # IR metrics only for Layer 3
         hit5 = None
         rr = None
+        prec5 = None
         if result.layer == "full_search" and expected_sources:
             hit5 = _hit_at_k(result.chunks, expected_sources, k=5)
             rr = _reciprocal_rank(result.chunks, expected_sources)
+            prec5 = _source_precision(result.chunks, expected_sources, k=5)
             hit_at_5_scores.append(hit5)
             mrr_scores.append(rr)
+            precision_scores.append(prec5)
 
         if result.hyde_triggered:
             hyde_triggered_count += 1
@@ -262,7 +352,12 @@ async def main():
             "chunks_used": result.chunks_used,
             "hit_at_5": hit5,
             "reciprocal_rank": rr,
+            "source_precision_at_5": prec5,
+            "expected_sources": expected_sources,
             "top_sources": [c.source_file for c in (result.chunks or [])[:5]],
+            "top_chunk_ids": [c.chunk_id for c in (result.chunks or [])[:5]],
+            "top_chunk_hashes": [_text_hash(c.text) for c in (result.chunks or [])[:5]],
+            "top_scores": [round(c.similarity_score, 4) for c in (result.chunks or [])[:5]],
             "anchor_similarity": result.anchor_result.similarity if result.anchor_result else None,
             "reranked": result.reranked,
             "rerank_top_score": result.rerank_top_score,
@@ -286,7 +381,7 @@ async def main():
                 top_k=5,
                 relevance_threshold=settings.RELEVANCE_THRESHOLD,
                 hyde_threshold=hyde_threshold,
-                mmr_lambda=settings.MMR_LAMBDA,
+                mmr_lambda=mmr_lambda,
                 rrf_k=settings.RRF_K,
                 reranker=reranker,
                 rerank_candidates=settings.RERANK_CANDIDATES,
@@ -336,6 +431,7 @@ async def main():
 
     hit5 = sum(hit_at_5_scores) / len(hit_at_5_scores) if hit_at_5_scores else 0.0
     mrr = sum(mrr_scores) / len(mrr_scores) if mrr_scores else 0.0
+    src_prec = sum(precision_scores) / len(precision_scores) if precision_scores else 0.0
     fp_rate = false_positives / hard_neg_total if hard_neg_total else 0.0
     ood_rate = ood_refused / ood_total if ood_total else 0.0
 
@@ -353,6 +449,7 @@ async def main():
     print(f"Routing accuracy:         {correct_layer}/{in_domain_total} ({correct_layer * 100 / in_domain_total:.1f}%)")
     print(f"Hit@5 (Layer 3):          {hit5:.4f}")
     print(f"MRR (Layer 3):            {mrr:.4f}")
+    print(f"Source precision@5 (L3):  {src_prec:.4f}")
     print(f"L1/L2 false-positive rate:{fp_rate:.4f} ({false_positives}/{hard_neg_total})")
     print(f"OOD refusal rate:         {ood_rate:.4f} ({ood_refused}/{ood_total})")
     print(f"HyDE trigger count:       {hyde_triggered_count}")
@@ -392,7 +489,7 @@ async def main():
             "anchor_threshold": settings.ANCHOR_THRESHOLD,
             "hyde_threshold": hyde_threshold,
             "relevance_threshold": settings.RELEVANCE_THRESHOLD,
-            "mmr_lambda": settings.MMR_LAMBDA,
+            "mmr_lambda": mmr_lambda,
             "rrf_k": settings.RRF_K,
             "cache_similarity_threshold": settings.CACHE_SIMILARITY_THRESHOLD,
             "no_llm": args.no_llm,
@@ -400,7 +497,18 @@ async def main():
             "rerank_enabled": settings.RERANK_ENABLED,
             "reranker_model": settings.RERANKER_MODEL if settings.RERANK_ENABLED else None,
             "rerank_candidates": settings.RERANK_CANDIDATES,
+            "chunk_size_max_tokens": settings.CHUNK_SIZE,
+            "chunk_overlap_words": settings.CHUNK_OVERLAP,
+            "close_score_gap": CLOSE_SCORE_GAP,
+            "domains_filter": sorted(allowed) if args.domains else None,
+            "config_sha": {
+                "intents": _file_sha(os.path.join(project_root, settings.INTENTS_CONFIG_PATH)),
+                "anchors": _file_sha(os.path.join(project_root, settings.ANCHORS_DATA_PATH)),
+                "domains": _file_sha(os.path.join(project_root, "config", "domains.yaml")),
+                "eval_queries": _file_sha(eval_path),
+            },
         },
+        "index": index_info,
         "metrics": {
             "in_domain_total": in_domain_total,
             "ood_total": ood_total,
@@ -408,6 +516,7 @@ async def main():
             "routing_accuracy": round(correct_layer / in_domain_total, 4) if in_domain_total else 0,
             "hit_at_5": round(hit5, 4),
             "mrr": round(mrr, 4),
+            "source_precision_at_5": round(src_prec, 4),
             "false_positive_rate": round(fp_rate, 4),
             "false_positive_count": false_positives,
             "ood_refusal_rate": round(ood_rate, 4),

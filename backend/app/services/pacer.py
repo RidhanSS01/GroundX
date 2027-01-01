@@ -9,12 +9,16 @@ async def pace_tokens(
 ) -> AsyncGenerator[str, None]:
     buffer = ""
     stream_done = False
+    source_error: Exception | None = None
     queue: asyncio.Queue[str | None] = asyncio.Queue()
 
     async def fill_queue():
-        nonlocal stream_done
-        async for token in token_stream:
-            await queue.put(token)
+        nonlocal stream_done, source_error
+        try:
+            async for token in token_stream:
+                await queue.put(token)
+        except Exception as exc:
+            source_error = exc
         await queue.put(None)
         stream_done = True
 
@@ -29,6 +33,8 @@ async def pace_tokens(
                 if item is None:
                     if buffer:
                         yield buffer
+                    if source_error:
+                        raise source_error
                     return
                 buffer += item
             except asyncio.TimeoutError:
@@ -41,6 +47,8 @@ async def pace_tokens(
             elif stream_done and queue.empty():
                 if buffer:
                     yield buffer
+                if source_error:
+                    raise source_error
                 return
             elif buffer and queue.empty():
                 yield buffer

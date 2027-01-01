@@ -7,23 +7,31 @@ routing:
   complex_reasoning:
     policy: ordered
     max_output_tokens: 1024
-    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
+    candidates: [groq-large, groq-qwen, local-mistral, local-llama]
 
   code_generation:
     policy: ordered
     max_output_tokens: 1024
-    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
+    candidates: [groq-large, groq-qwen, local-mistral, local-llama]
 
   comparison:
     policy: ordered
     max_output_tokens: 1024
-    candidates: [groq-large, groq-qwen, gemma4-26b, gemini-flash, local-mistral, local-llama]
+    candidates: [groq-large, groq-qwen, local-mistral, local-llama]
 
   hyde:
     policy: fastest
     max_output_tokens: 300
     reasoning_effort_override: minimum
     candidates: [gemini-flash-lite, groq-small, local-gemma, local-llama]
+
+  # Standalone-question rewriting for follow-ups: tiny output, deterministic, small fast models first.
+  rewrite:
+    policy: fastest
+    max_output_tokens: 80
+    temperature: 0
+    reasoning_effort_override: minimum
+    candidates: [groq-qwen, groq-small, gemini-flash-lite, local-gemma, local-llama]
 
   default:
     policy: ordered

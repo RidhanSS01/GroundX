@@ -23,14 +23,17 @@ async def find_cached_response(
     embedding_model: str | None = None,
     kb_version: str | None = None,
     domains: list[str] | None = None,
+    style: str = "text",
 ) -> dict | None:
+    """`style` keeps spoken answers (short, plain) apart from written ones: an entry made for one is never
+    served to the other. Entries from before styles existed count as written."""
     query_filter = {}
     if embedding_model:
         query_filter["embedding_model"] = embedding_model
     if kb_version:
         query_filter["kb_version"] = kb_version
-    if domains is not None:
-        query_filter["domains"] = domains
+    query_filter["domains"] = domains or None
+    query_filter["style"] = {"$in": ["text", None]} if style == "text" else style
 
     cursor = db[COLLECTION].find(
         query_filter,
@@ -77,6 +80,7 @@ async def store_response(
     embedding_model: str = "",
     kb_version: str = "",
     domains: list[str] | None = None,
+    style: str = "text",
 ) -> None:
     await db[COLLECTION].insert_one({
         "query_text": query_text,
@@ -88,6 +92,7 @@ async def store_response(
         "embedding_model": embedding_model,
         "kb_version": kb_version,
         "domains": domains,
+        "style": style,
         "created_at": datetime.now(timezone.utc),
         "hit_count": 0,
         "last_hit_at": None,

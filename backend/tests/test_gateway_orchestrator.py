@@ -17,6 +17,7 @@ from app.adapters.errors import (
     AuthError,
     BadRequestError,
     ContextLengthError,
+    ModelNotFoundError,
     ProviderServerError,
     ProviderTimeoutError,
     RateLimitedError,
@@ -51,6 +52,8 @@ class FakeAdapter(BaseLLMAdapter):
         self.scripts: dict[str, list] = scripts or {}
         self.provider_name = "fake"
         self.call_count: dict[str, int] = {}
+        self.last_kwargs: dict[str, dict] = {}
+        self.usage_to_report: dict | None = None
 
     def _next(self, model: str):
         seq = self.scripts.get(model, [_ok()])
@@ -62,9 +65,11 @@ class FakeAdapter(BaseLLMAdapter):
         return item
 
     async def complete(self, messages, model, **kw) -> LLMResponse:
+        self.last_kwargs[model] = kw
         return self._next(model)
 
     async def stream(self, messages, model, **kw) -> AsyncGenerator[str, None]:
+        self.last_kwargs[model] = kw
         result = self._next(model)
         if isinstance(result, list):
             for token in result:
@@ -76,6 +81,8 @@ class FakeAdapter(BaseLLMAdapter):
                 yield word + " "
         else:
             yield str(result)
+        if self.usage_to_report and "usage_out" in kw:
+            kw["usage_out"].update(self.usage_to_report)
 
     def calculate_cost(self, input_tokens, output_tokens, model):
         return 0.0
@@ -107,6 +114,11 @@ class FakeModelRegistry:
 
     def get_reasoning_effort_override(self, query_type):
         return None
+
+    def disable_model(self, name, reason):
+        model = self.models.get(name)
+        if model:
+            model.available = False
 
 
 class FakeProviderRegistry:
@@ -511,9 +523,10 @@ class TestGatewayStream:
                 router=router, deadline_s=10,
             )
             tokens = []
-            async for t in gen:
-                tokens.append(t)
-            assert "partial " in tokens
+            with pytest.raises(ProviderServerError):
+                async for t in gen:
+                    tokens.append(t)
+            assert tokens == ["partial "]
             assert "nope" not in "".join(tokens)
         finally:
             orch_mod.get_adapter = orig_get
@@ -591,6 +604,136 @@ class TestEmptyAnswer:
 
 
 @pytest.mark.asyncio
+class TestHalfOpenSingleTrial:
+    async def test_half_open_exactly_one_attempt(self, db, fake_clock):
+        """In HALF_OPEN with retries, exactly one attempt reaches the provider."""
+        ctx = _build(
+            scripts_a={"model-a-id": [ProviderServerError(500)] * 10},
+            scripts_b={"model-b-id": [_ok("fallback")]},
+            breaker_kwargs={"failure_threshold": 1, "cooldown_s": 10.0},
+            fake_clock=fake_clock,
+        )
+        try:
+            # Trip the circuit on prov-a
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+                retry_base_s=0.001, retry_cap_s=0.001,
+            )
+            assert ctx.router.breaker.get_state("prov-a")["status"] == "open"
+
+            # Advance past cooldown → half_open
+            fake_clock.advance(11)
+            assert ctx.router.breaker.get_state("prov-a")["status"] == "half_open"
+
+            # Reset call count
+            ctx.adapter_a.call_count.clear()
+
+            # This request should make exactly 1 attempt on prov-a, then fall back
+            resp, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+                retry_base_s=0.001, retry_cap_s=0.001,
+            )
+            assert resp.text == "fallback"
+            assert ctx.adapter_a.call_count.get("model-a-id", 0) == 1
+        finally:
+            ctx.cleanup()
+
+    async def test_half_open_two_candidates_same_provider_one_attempt(self, db, fake_clock):
+        """Two candidates on the same half-open provider: only one gets an attempt."""
+        adapter = FakeAdapter({"m1-id": [ProviderServerError(500)] * 5, "m2-id": [_ok("m2")]})
+        adapter_b = FakeAdapter({"model-b-id": [_ok("fb")]})
+        m1 = _model("m1", "prov-a")
+        m1.model_id = "m1-id"
+        m2 = _model("m2", "prov-a")
+        m2.model_id = "m2-id"
+        m_b = _model("model-b", "prov-b")
+        models = {"m1": m1, "m2": m2, "model-b": m_b}
+        routes = {"default": ("ordered", ["m1", "m2", "model-b"])}
+        model_reg = FakeModelRegistry(models, routes)
+        prov_reg = FakeProviderRegistry([
+            ("prov-a", adapter, True),
+            ("prov-b", adapter_b, True),
+        ])
+        breaker = CircuitBreaker(failure_threshold=1, cooldown_s=10.0, clock=fake_clock)
+        router = Router(model_reg, prov_reg, breaker)
+
+        import app.services.gateway.orchestrator as orch_mod
+        orig_get = orch_mod.get_adapter
+        orig_reg = orch_mod.get_provider_registry
+        orch_mod.get_adapter = lambda p: prov_reg.get_adapter(p)
+        orch_mod.get_provider_registry = lambda: prov_reg
+
+        try:
+            # Trip circuit on prov-a
+            await gateway_complete(
+                MESSAGES, model_reg, db, query_text="test",
+                router=router, deadline_s=10,
+                retry_base_s=0.001, retry_cap_s=0.001,
+            )
+            assert breaker.get_state("prov-a")["status"] == "open"
+
+            # Advance past cooldown
+            fake_clock.advance(11)
+            adapter.call_count.clear()
+
+            resp, _ = await gateway_complete(
+                MESSAGES, model_reg, db, query_text="test",
+                router=router, deadline_s=10,
+                retry_base_s=0.001, retry_cap_s=0.001,
+            )
+            # prov-a should have been attempted exactly once (first candidate),
+            # second candidate on same provider skipped
+            total_prov_a = sum(
+                v for k, v in adapter.call_count.items()
+            )
+            assert total_prov_a == 1
+        finally:
+            orch_mod.get_adapter = orig_get
+            orch_mod.get_provider_registry = orig_reg
+
+    async def test_circuit_opening_mid_request_stops_further_attempts(self, db, fake_clock):
+        """When circuit opens after first candidate fails, second candidate on same
+        provider is skipped."""
+        adapter = FakeAdapter({"m1-id": [ProviderServerError(500)] * 5, "m2-id": [_ok("m2")]})
+        adapter_b = FakeAdapter({"model-b-id": [_ok("fb")]})
+        m1 = _model("m1", "prov-a")
+        m1.model_id = "m1-id"
+        m2 = _model("m2", "prov-a")
+        m2.model_id = "m2-id"
+        m_b = _model("model-b", "prov-b")
+        models = {"m1": m1, "m2": m2, "model-b": m_b}
+        routes = {"default": ("ordered", ["m1", "m2", "model-b"])}
+        model_reg = FakeModelRegistry(models, routes)
+        prov_reg = FakeProviderRegistry([
+            ("prov-a", adapter, True),
+            ("prov-b", adapter_b, True),
+        ])
+        breaker = CircuitBreaker(failure_threshold=1, cooldown_s=30.0, clock=fake_clock)
+        router = Router(model_reg, prov_reg, breaker)
+
+        import app.services.gateway.orchestrator as orch_mod
+        orig_get = orch_mod.get_adapter
+        orig_reg = orch_mod.get_provider_registry
+        orch_mod.get_adapter = lambda p: prov_reg.get_adapter(p)
+        orch_mod.get_provider_registry = lambda: prov_reg
+
+        try:
+            resp, _ = await gateway_complete(
+                MESSAGES, model_reg, db, query_text="test",
+                router=router, deadline_s=10,
+                retry_base_s=0.001, retry_cap_s=0.001,
+            )
+            # m1 fails → circuit opens → m2 skipped → falls through to model-b
+            assert resp.text == "fb"
+            assert adapter.call_count.get("m2-id", 0) == 0
+        finally:
+            orch_mod.get_adapter = orig_get
+            orch_mod.get_provider_registry = orig_reg
+
+
+@pytest.mark.asyncio
 class TestBadRequestLogging:
     async def test_bad_request_error_message_in_attempt(self, db):
         """BadRequestError records the provider's error message in the attempt."""
@@ -627,5 +770,200 @@ class TestBadRequestLogging:
             attempts = db.inserted[0]["attempts"]
             bad = [a for a in attempts if a["outcome"] == "BadRequestError"]
             assert len(bad[0]["error_message"]) == 300
+        finally:
+            ctx.cleanup()
+
+
+@pytest.mark.asyncio
+class TestModelNotFound:
+    async def test_model_not_found_disables_model_and_falls_back(self, db):
+        """ModelNotFoundError disables that model, falls back to next candidate."""
+        ctx = _build(
+            scripts_a={"model-a-id": [ModelNotFoundError("model-a-id", "prov-a")]},
+            scripts_b={"model-b-id": [_ok("fallback")]},
+        )
+        try:
+            resp, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert resp.text == "fallback"
+            assert ctx.model_reg.models["model-a"].available is False
+            assert ctx.model_reg.models["model-b"].available is True
+        finally:
+            ctx.cleanup()
+
+    async def test_model_not_found_does_not_open_circuit(self, db):
+        """ModelNotFoundError should not trip the circuit breaker for the provider."""
+        ctx = _build(
+            scripts_a={"model-a-id": [ModelNotFoundError("model-a-id", "prov-a")]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            state = ctx.router.breaker.get_state("prov-a")
+            assert state["status"] == "closed"
+            assert state["consecutive_failures"] == 0
+        finally:
+            ctx.cleanup()
+
+    async def test_model_not_found_is_not_retried(self, db):
+        """ModelNotFoundError is permanent — no retry attempts."""
+        ctx = _build(
+            scripts_a={"model-a-id": [
+                ModelNotFoundError("model-a-id", "prov-a"),
+                _ok("should not reach"),
+            ]},
+            scripts_b={"model-b-id": [_ok("ok")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert ctx.adapter_a.call_count.get("model-a-id", 0) == 1
+        finally:
+            ctx.cleanup()
+
+    async def test_disabled_model_skipped_by_router(self, db):
+        """Once a model is disabled, the router skips it on subsequent requests."""
+        ctx = _build(
+            scripts_a={"model-a-id": [ModelNotFoundError("model-a-id", "prov-a")]},
+            scripts_b={"model-b-id": [_ok("first"), _ok("second")]},
+        )
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert ctx.model_reg.models["model-a"].available is False
+
+            resp2, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert resp2.text == "second"
+            assert ctx.adapter_a.call_count.get("model-a-id", 0) == 1
+        finally:
+            ctx.cleanup()
+
+
+@pytest.mark.asyncio
+class TestGatewayTrace:
+    async def test_complete_fills_trace_with_fallback(self, db):
+        ctx = _build(
+            scripts_a={"model-a-id": [ProviderServerError(500), ProviderServerError(500)]},
+            scripts_b={"model-b-id": [_ok("fallback")]},
+        )
+        try:
+            trace: dict = {}
+            resp, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+                retry_base_s=0.01, retry_cap_s=0.02, trace=trace,
+            )
+            assert resp.text == "fallback"
+            assert trace["was_fallback"] is True
+            outcomes = [(a["model"], a["outcome"]) for a in trace["attempts"]]
+            assert outcomes[-1] == ("model-b", "success")
+            assert all(m == "model-a" for m, o in outcomes[:-1])
+            assert "skipped" in trace
+        finally:
+            ctx.cleanup()
+
+    async def test_complete_without_trace_still_works(self, db):
+        ctx = _build(scripts_a={"model-a-id": [_ok("hello")]})
+        try:
+            resp, _ = await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert resp.text == "hello"
+        finally:
+            ctx.cleanup()
+
+    async def test_stream_trace_gets_success_attempt_with_ttft_after_drain(self, db):
+        ctx = _build(
+            scripts_a={"model-a-id": [ProviderServerError(500)]},
+            scripts_b={"model-b-id": [["hello ", "world"]]},
+        )
+        try:
+            trace: dict = {}
+            gen, _, model, _ = await gateway_stream(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10, trace=trace,
+            )
+            assert model == "model-b"
+            assert trace["was_fallback"] is True
+            async for _ in gen:
+                pass
+            last = trace["attempts"][-1]
+            assert last["model"] == "model-b" and last["outcome"] == "success"
+            assert last["ttft_ms"] >= 0
+        finally:
+            ctx.cleanup()
+
+
+@pytest.mark.asyncio
+class TestMaxTokensAndStreamUsage:
+    async def test_complete_sends_route_max_output_as_max_tokens(self, db):
+        ctx = _build(scripts_a={"model-a-id": [_ok("hello")]})
+        try:
+            await gateway_complete(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10,
+            )
+            assert ctx.adapter_a.last_kwargs["model-a-id"]["max_tokens"] == 1024
+        finally:
+            ctx.cleanup()
+
+    async def test_stream_sends_route_max_output_as_max_tokens(self, db):
+        ctx = _build(scripts_a={"model-a-id": [["hi ", "there"]]})
+        try:
+            trace: dict = {}
+            gen, *_ = await gateway_stream(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10, trace=trace,
+            )
+            async for _ in gen:
+                pass
+            assert ctx.adapter_a.last_kwargs["model-a-id"]["max_tokens"] == 1024
+            assert isinstance(ctx.adapter_a.last_kwargs["model-a-id"]["usage_out"], dict)
+        finally:
+            ctx.cleanup()
+
+    async def test_stream_uses_provider_usage_when_reported(self, db):
+        ctx = _build(scripts_a={"model-a-id": [["hi ", "there"]]})
+        ctx.adapter_a.usage_to_report = {"input_tokens": 321, "output_tokens": 45, "reasoning_tokens": 7}
+        try:
+            trace: dict = {}
+            gen, *_ = await gateway_stream(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10, trace=trace,
+            )
+            async for _ in gen:
+                pass
+            last = trace["attempts"][-1]
+            assert (last["input_tokens"], last["output_tokens"], last["reasoning_tokens"]) == (321, 45, 7)
+            assert last["tokens_estimated"] is False
+        finally:
+            ctx.cleanup()
+
+    async def test_stream_falls_back_to_estimate_without_usage(self, db):
+        ctx = _build(scripts_a={"model-a-id": [["x" * 400]]})
+        try:
+            trace: dict = {}
+            gen, *_ = await gateway_stream(
+                MESSAGES, ctx.model_reg, db, query_text="test",
+                router=ctx.router, ewma=ctx.ewma, deadline_s=10, trace=trace,
+            )
+            async for _ in gen:
+                pass
+            last = trace["attempts"][-1]
+            assert last["tokens_estimated"] is True
+            assert last["output_tokens"] == 100
         finally:
             ctx.cleanup()

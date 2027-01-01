@@ -438,3 +438,52 @@ class TestMinimumResolution:
         )
         result = _build_reasoning_kwargs(model, "minimum")
         assert result == {}
+
+
+class TestInlineTagsConfig:
+    ROUTING = """
+routing:
+  default:
+    policy: ordered
+    candidates: [m]
+"""
+
+    def _registry(self, tmp_path, reasoning_line):
+        from app.services.registry import ModelRegistry
+
+        models = f"""
+models:
+  m:
+    provider: groq
+    model_id: m-id
+    display_name: "M"
+    {reasoning_line}
+"""
+        (tmp_path / "models.yaml").write_text(models)
+        (tmp_path / "routing.yaml").write_text(self.ROUTING)
+        return ModelRegistry(str(tmp_path / "models.yaml"), str(tmp_path / "routing.yaml"))
+
+    def test_inline_tags_are_carried_in_the_reasoning_config(self, tmp_path):
+        reg = self._registry(tmp_path, "reasoning: {inline_tags: [think, thought]}")
+        assert reg.models["m"].reasoning["inline_tags"] == ["think", "thought"]
+
+    def test_inline_tags_are_not_sent_to_the_provider(self):
+        from app.adapters.openai_compatible import OpenAICompatibleAdapter
+
+        body: dict = {}
+        OpenAICompatibleAdapter._apply_reasoning_params(body, {"inline_tags": ["think", "thought"]})
+        assert body == {}
+
+    def test_invalid_tag_name_fails_validation_and_keeps_the_previous_config(self, tmp_path):
+        reg = self._registry(tmp_path, "reasoning: {inline_tags: [think]}")
+        (tmp_path / "models.yaml").write_text(
+            "models:\n  m:\n    provider: groq\n    model_id: x\n    display_name: M\n    reasoning: {inline_tags: ['<bad>']}\n"
+        )
+        assert reg.reload() is False
+        assert reg.models["m"].model_id == "m-id"
+
+    def test_shipped_models_yaml_gives_gemma_the_thought_tag(self):
+        import yaml
+
+        data = yaml.safe_load(open("../config/models.yaml"))
+        assert data["models"]["gemma4-26b"]["reasoning"]["inline_tags"] == ["think", "thought"]
