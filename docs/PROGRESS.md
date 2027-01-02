@@ -1456,7 +1456,7 @@ TTFA (server, ms) by the layer that answered, p50 / p95 (n)
 
 ---
 
-## Phase 12: Structure-Aware Retrieval — Recall/nDCG, Cross-References, Parent-Section Expansion ✅ (both features off by default)
+## Phase 12: Structure-Aware Retrieval — Recall/nDCG, Cross-References, Parent-Section Expansion, File Diversity ✅ (all three features off by default)
 
 **What was built, and why:** every chunk stores a `heading_path` and every document has `related:` links, but retrieval used neither. Hit@5 also hid that questions needing two documents often got only one.
 - **A. Metrics.** `scripts/eval_retrieval.py` reports Recall@5 and nDCG@5 (file level), split into single-source and multi-source queries, plus cross-referenced chunks added and context size. `compare_evals.py` shows them.
@@ -1479,7 +1479,7 @@ TTFA (server, ms) by the layer that answered, p50 / p95 (n)
 
 **How to read it:**
 - The cross-reference gain is **3 more correct documents on 3 of 30 queries**, paid for with lower source precision: 32 of the 35 chunks added are not from a labelled file.
-- **Cross-references are not the best way to get this gain.** A one-off control that used the same swap rule and threshold, but took chunks from files already in the reranked top 20 (no links, no extra search or rerank), scored **0.7722** multi-source Recall@5 and 0.7004 nDCG@5, with source precision 0.540. It is not implemented and has no saved run. See ISSUES.md.
+- **Cross-references are not the best way to get this gain.** A one-off control that used the same swap rule and threshold, but took chunks from files already in the reranked top 20 (no links, no extra search or rerank), scored **0.7722** multi-source Recall@5 and 0.7004 nDCG@5, with source precision 0.540. It was then built as its own flag and confirmed in a saved run: see "File diversity" below.
 - Of 19 documents missed on multi-source queries, 11 are one `related:` hop away, but only 3 of those score above 0.35. "partition in databases vs Kafka" is not helped: no retrieved document links to `databases/partitioning.md`.
 
 **Differences from the phase brief:**
@@ -1491,7 +1491,40 @@ TTFA (server, ms) by the layer that answered, p50 / p95 (n)
 
 **Files:** new `backend/app/services/section_expansion.py`; changed `retrieval_pipeline.py`, `hybrid_search.py`, `kb_library.py` (services), `chat.py`, `kb.py`, `admin.py` (api; the related-docs map is rebuilt with BM25), `main.py`, `config.py`, `.env.example`, `scripts/eval_retrieval.py`, `scripts/compare_evals.py`.
 
-**Verification:** 25 new offline tests (`test_recall_ndcg.py`, `test_xref_resolution.py`, `test_section_expansion.py`); full backend suite 1081 passed, 2 skipped. Prompts built for the three example queries contain whole sections, 777–1638 words. Not done: answers from a real model with either feature on, and a run of the full server.
+**Verification:** 25 new offline tests (`test_recall_ndcg.py`, `test_xref_resolution.py`, `test_section_expansion.py`); full backend suite 1081 passed, 2 skipped. Prompts built for the three example queries contain whole sections, 777–1638 words. Not done: answers from a real model with cross-references or section expansion on, and a run of the full server.
+
+### File diversity (`FILE_DIVERSITY_ENABLED`, `--file-diversity`)
+
+**What:** the same swap as cross-references, but the new files come from the reranked candidates (`RERANK_CANDIDATES`), so there is no extra search or rerank. Needs the reranker. `FILE_DIVERSITY_SCORE_THRESHOLD=0.35` and `FILE_DIVERSITY_MAX_ADDED=2` copy the cross-reference values; **neither was tuned**, because the only multi-source queries are the 30 used for reporting. Both features share `_swap_in_new_files` in `retrieval_pipeline.py`. If both are on, file diversity runs first.
+
+**Retrieval** (2027-01-02, `--no-llm`):
+
+| metric | `saR-baseline-2` | `saR-xref` | `saR-file-diversity` |
+|---|---|---|---|
+| **Recall@5, multi-source (n=30)** | 0.6889 | 0.7389 | **0.7722** |
+| **nDCG@5, multi-source** | 0.6582 | 0.6828 | **0.7004** |
+| Recall@5 / nDCG@5, all | 0.8755 / 0.8392 | 0.8936 / 0.8481 | 0.9056 / 0.8545 |
+| Hit@5 / MRR | 0.9759 / 0.8729 | same | same |
+| Source precision@5 | 0.6410 | 0.5807 | **0.5398** |
+| Chunks swapped in (from an expected file) | – | 35 (3) | 56 (5) |
+| L1/L2 false positives / OOD refused | 0/24, 10/10 | same | same |
+| Layer-3 p50 | 392 ms | 459 ms (earlier session) | 387 ms |
+
+**Real answers, flag off and on** (`scripts/compare_answers.py`, `eval_results/2027-01-02_0054_answers-file-diversity.json`). The flag changes the context of 16 of the 30 multi-source queries; 10 were drawn with a fixed seed before any answer was seen. Two production models (`groq-small`, `groq-large`) answered with the production prompt, so there are 20 off/on pairs. The flag-off answer was generated twice as a noise control. The judge (`gemini-flash-lite`) saw the full expected documents and unlabelled answers in both orders, and a win counts only if both orders agree. A second AI reviewer read the off/on pairs with labels hidden and picked winners before seeing the verdicts.
+
+| 20 pairs | flag on better | flag off better | tie |
+|---|---|---|---|
+| Judge | 2 | 6 | 12 |
+| Second blind read (AI reviewer) | 5 | 4 | 11 |
+| Noise control (flag off against flag off again), judge | – | 3 of 20 had a winner | 17 |
+
+- **Answers did not get better overall, so the flag stays off.** Higher Recall@5 did not carry over to answers: only 4 of the 20 flag-on answers cite a swapped-in chunk.
+- **One clear win:** "partition in databases vs Kafka" on `groq-large` was refused both times with the flag off and answered from both documents with it on.
+- **One consistent loss:** "what is a queue in messaging vs data structures" got worse on both models, for the judge and the blind read. File-level recall was already 1.0; the swap replaced two `message-queues-intro.md` chunks (rerank scores 0.99 and 0.97) with chunks from two files that are not expected (0.89 and 0.75).
+- The `groq-large` win on "redis" is noise: one of the two flag-off answers was a refusal and the other was not.
+- **Limits:** 10 queries, one small judge model, and the judge sees only the expected documents, so it can mark correct facts from a swapped-in document as unsupported. That counts against the flag.
+
+**Files:** `retrieval_pipeline.py`, `hybrid_search.py`, `config.py`, `chat.py`, `.env.example`, `scripts/eval_retrieval.py`; new `scripts/compare_answers.py` and `backend/tests/test_file_diversity.py` (4 tests). Full backend suite: 1085 passed, 2 skipped.
 
 **Before turning a flag on:** clear the response cache (`DELETE /api/cache`). `kb_version` does not change with these flags, so old answers would still be served.
 

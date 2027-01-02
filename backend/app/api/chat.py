@@ -393,6 +393,9 @@ async def _run_retrieval(request: Request, query: str, domains, settings, query_
             xref_enabled=settings.XREF_ENABLED,
             xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
             xref_max_added=settings.XREF_MAX_ADDED,
+            file_diversity_enabled=settings.FILE_DIVERSITY_ENABLED,
+            file_diversity_score_threshold=settings.FILE_DIVERSITY_SCORE_THRESHOLD,
+            file_diversity_max_added=settings.FILE_DIVERSITY_MAX_ADDED,
         )
         if settings.SECTION_EXPANSION_ENABLED and result.chunks:
             # Before the prompt and the sources are built, so the [n] marks and the source list stay aligned.

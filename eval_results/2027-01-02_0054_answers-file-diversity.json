@@ -1,0 +1,1294 @@
+{
+  "label": "answers-file-diversity",
+  "timestamp": "2027-01-02T01:15:32.538671",
+  "config": {
+    "models": [
+      "groq-small",
+      "groq-large"
+    ],
+    "judge": "gemini-flash-lite",
+    "seed": 0,
+    "multi_source_queries": 30,
+    "queries_with_changed_context": 16,
+    "file_diversity_score_threshold": 0.35,
+    "file_diversity_max_added": 2
+  },
+  "summary": {
+    "groq-small": {
+      "on_vs_off": {
+        "off": 4,
+        "tie": 6
+      },
+      "off_again_vs_off": {
+        "off": 2,
+        "tie": 8
+      },
+      "on_answers_citing_a_swapped_in_chunk": 1
+    },
+    "groq-large": {
+      "on_vs_off": {
+        "off": 2,
+        "on": 2,
+        "tie": 6
+      },
+      "off_again_vs_off": {
+        "off_again": 1,
+        "tie": 9
+      },
+      "on_answers_citing_a_swapped_in_chunk": 3
+    }
+  },
+  "items": [
+    {
+      "query": "How can you optimize the space complexity of a 2D DP problem to use only a single row?",
+      "expected_sources": [
+        "dsa/algorithms/dynamic-programming-patterns.md",
+        "dsa/concepts/space-complexity.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-intro.md:6",
+            "score": 0.8452,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:5",
+            "score": 0.7858,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-patterns.md:2",
+            "score": 0.763,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-intro.md:4",
+            "score": 0.5266,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:7",
+            "score": 0.5021,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-intro.md:6",
+            "score": 0.8452,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:5",
+            "score": 0.7858,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-patterns.md:2",
+            "score": 0.763,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/dynamic-programming-intro.md:4",
+            "score": 0.5266,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/bit-manipulation.md:5",
+            "score": 0.3774,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "You can reduce the space of a 2‑D DP table to a single row by keeping only the rows that are actually needed for the recurrence.  \nFor many grid‑style DP problems (e.g., Unique Paths, Minimum Path Sum) the value at cell \\((i,j)\\) depends only on the current row and the previous row. Thus you can overwrite the previous row with the current row as you iterate, storing just one array of length \\(n\\) (or \\(m\\)) instead of an \\(m \\times n\\) matrix. This drops the space from \\(O(mn)\\) to \\(O(n)\\) (or \\(O(\\min(m,n))\\) for problems with two dimensions) while preserving the same time complexity.  \n\nThis technique is described in the space‑optimization section of the DP patterns document and in the space‑time trade‑offs discussion.  \n\n[3][2]",
+          "off_again": "You can reduce the space of a 2‑D DP table to a single row by keeping only the row that is needed to compute the next one.  \nIn many grid‑style DP problems (e.g., Unique Paths, Minimum Path Sum) the recurrence for `dp[i][j]` depends only on the current row and the previous row, so you can overwrite the previous row as you iterate. This turns the `O(m × n)` space usage into `O(n)` (or `O(min(m,n))` if you iterate over the smaller dimension) while preserving the same `O(m × n)` time complexity.  \n\nThis technique is described in the dynamic‑programming patterns document, where it is shown that the 2‑D DP for grid problems can be reduced to a single row to save space [3]. It is also mentioned in the space‑complexity discussion that many DP problems can be optimized by keeping only the necessary rows or states, reducing space from `O(n²)` to `O(n)` [2].",
+          "on": "You can reduce a 2‑D dynamic‑programming table to a single row by keeping only the values that are needed for the next computation step.  \nFor many grid‑style DP problems (e.g., Unique Paths, Minimum Path Sum) each cell `dp[i][j]` depends only on the cell directly above it (`dp[i‑1][j]`) and the cell to the left (`dp[i][j‑1]`).  \nWhen you process the grid row by row, the values from the previous row are still available, but the values from earlier rows are no longer needed. Therefore you can overwrite the current row in place, using a one‑dimensional array of length `n` (the number of columns). Each new entry is computed from the current entry (left neighbor) and the entry from the previous row (stored in the same array before it gets overwritten). This technique reduces the space complexity from `O(m*n)` to `O(n)` while preserving the `O(m*n)` time complexity.  \n\nThis pattern is described in the dynamic‑programming‑patterns document, where it is shown for the “Unique Paths” example: “Space can be reduced to O(n) using a single row”[3]."
+        },
+        "groq-large": {
+          "off": "To reduce a 2‑dimensional DP table to a single row, keep only the information that the next row actually needs—typically the values from the **previous row** (or the previous column, depending on the recurrence).  \n\n1. **Identify the dependency** – most 2D DP recurrences such as  \n   *`dp[i][j] = dp[i‑1][j] + dp[i][j‑1]`* (Unique Paths) or  \n   *`dp[i][j] = grid[i][j] + min(dp[i‑1][j], dp[i][j‑1])`* (Minimum Path Sum) – require only the cell directly above (`dp[i‑1][j]`) and the cell to the left (`dp[i][j‑1]`).  \n\n2. **Replace the full table with a 1‑D array** `row[j]` that represents the current row. While iterating over rows `i = 0 … m‑1`:\n   * `row[j]` already holds `dp[i‑1][j]` (the value from the previous row).\n   * The left neighbor `dp[i][j‑1]` is the current `row[j‑1]` that you just updated in this iteration.\n   * Update `row[j]` in‑place using the recurrence.\n\n3. **Initialize the base case** – fill the first row (or column) of `row` according to the problem’s base conditions, then process the remaining rows using the in‑place update.\n\nThis technique reduces the space from **O(m × n)** to **O(n)** (or **O(m)** if you iterate column‑wise). The trade‑off is that you lose the ability to reconstruct the full DP table (e.g., the actual path), but you still obtain the optimal value.  \n\nThe same idea is illustrated in the “Unique Paths” example, where space can be reduced to O(n) by keeping a single row [3]. A similar reduction is discussed for other 2D DP problems in the space‑optimization section, which notes that many DP tables only need the previous row, cutting space from O(n × m) to O(min(n, m)) [2].",
+          "off_again": "To turn a 2‑dimensional DP table into a single‑row solution you keep only the most recent row that is needed for the next computation and discard the older rows.\n\n* **Why it works:** In many grid‑type DP recurrences (e.g., Unique Paths, Minimum Path Sum) the value of `dp[i][j]` depends only on the cell directly above (`dp[i‑1][j]`) and the cell to the left (`dp[i][j‑1]`). When you process the grid row‑by‑row, the “above” value is exactly the entry that is already stored in the current row array, and the “left” value is the previously computed entry in the same row. Therefore a single 1‑D array of length `n` (the number of columns) is sufficient — you overwrite it in place as you move down the rows [3].\n\n* **How to implement:**  \n  1. Initialise a 1‑D array `dp[0…n‑1]` with the base case for the first row (often all 1’s for counting paths).  \n  2. For each subsequent row `i`:  \n     * For each column `j` from left to right, update `dp[j] = dp[j] + dp[j‑1]` (or the appropriate recurrence).  \n     * `dp[j]` now holds the value for the current row, while `dp[j‑1]` still holds the left‑neighbor value from the same row.  \n  3. After processing the last row, `dp[n‑1]` contains the answer.\n\n* **Space benefit:** The original 2‑D table uses `O(m × n)` space (where `m` = rows, `n` = columns). The single‑row version uses only `O(n)` space — a reduction from quadratic to linear [2][3].\n\n> **Note:** Both sources are marked “reviewed: no,” so the content has not been peer‑reviewed.",
+          "on": "To reduce the memory used by a two‑dimensional DP table you can keep only the most recent row (or column) that is needed to compute the next one.  \n\n* In many grid‑type DP problems (e.g., **Unique Paths**, **Minimum Path Sum**) the recurrence for `dp[i][j]` depends only on `dp[i‑1][j]` (the cell directly above) and `dp[i][j‑1]` (the cell to the left). By scanning the grid row‑by‑row you can store a single 1‑D array `dp[j]` that represents the current row; each update uses the value already in `dp[j]` (the “above” cell) and the value just computed in `dp[j‑1]` (the “left” cell). This changes the space from **O(m × n)** to **O(n)** (or **O(m)** if you iterate column‑wise).  \n\n* The same idea appears in the “Space Optimization in Dynamic Programming” section, which notes that many DP problems with a 2‑D table can be reduced to keeping only the previous row, cutting space from `O(n * m)` to `O(min(n,m))` [2].  \n\n* An explicit example is given in the DP patterns document, where the **Unique Paths** problem’s table can be reduced to a single row, achieving **O(n)** space while retaining **O(m × n)** time [3].\n\n**Key steps**\n\n1. Identify that the recurrence uses only the current row and the previous row (or column).  \n2. Allocate a 1‑D array of size equal to the number of columns (or rows).  \n3. Update the array in place, using the previous value in the same array for the “above” entry and the just‑updated value for the “left” entry.  \n\nThis technique trades a small amount of extra bookkeeping for a large reduction in memory usage, which is especially valuable when `m` and `n` are large.  \n\n*Note: The sources cited have not been peer‑reviewed.*  \n\nCitations: [2][3]"
+        }
+      },
+      "verdicts": {
+        "groq-large": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain how to reduce a 2D DP problem to a single row using the row-by-row update technique described in the references."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain how to reduce 2D DP space to a single row using dependencies like previous row and left elements."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain how to optimize a 2D grid DP to use a single row by leveraging the previous row's values and left-neighbor updates, fully aligning with the reference documents."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B correctly explains the mechanics of the left-to-right in-place update where the old value in the array acts as the 'above' cell and the newly updated `row[j-1]` acts as the 'left' cell."
+            }
+          }
+        },
+        "groq-small": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "B",
+              "reason": "Answer B provides a clearer explanation of how a single 1D array is used in place to track both the previous row and the left neighbor during iteration."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain how to use a single row to reduce space complexity in 2D DP grid problems by updating a 1D array in place."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain how to use a single 1D array to reduce the space complexity of 2D DP problems from O(mn) to O(n) based on the reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain how to optimize 2D DP space to a single row (O(n)) by reusing or overwriting a single array based on the recurrence."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "trees",
+      "expected_sources": [
+        "dsa/data-structures/trees-binary.md",
+        "dsa/data-structures/trees-bst.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/data-structures/trees-binary.md:0",
+            "score": 0.9037,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:0",
+            "score": 0.8361,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-binary.md:4",
+            "score": 0.5955,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:3",
+            "score": 0.5041,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:1",
+            "score": 0.514,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/data-structures/trees-binary.md:0",
+            "score": 0.9037,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:0",
+            "score": 0.8361,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-binary.md:4",
+            "score": 0.5955,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:1",
+            "score": 0.514,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/tries.md:0",
+            "score": 0.4646,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "**What is a tree in computer science?**  \nA tree is a hierarchical data structure composed of nodes connected by edges, where one node is designated as the *root* and every other node has exactly one parent. Each node can have zero or more children, and there are no cycles—i.e., you cannot start at a node and follow a sequence of edges that leads back to the same node. Trees are used to model many naturally hierarchical relationships (file systems, organizational charts, syntax trees, etc.) and serve as the foundation for many advanced data structures such as binary search trees, heaps, B‑trees, segment trees, and Fenwick trees.  \n\nKey terminology (from the binary‑tree document) includes:  \n- **Root** – the topmost node with no parent.  \n- **Leaf** – a node with no children.  \n- **Depth** – number of edges from the root to a node.  \n- **Height** – number of edges on the longest path from a node to a leaf.  \n- **Complete / Full / Perfect / Balanced** – various structural properties that describe how full or evenly distributed the tree is.  \n\nAdvanced tree structures extend the basic binary‑tree concept to solve specific problems:  \n- **AVL / Red‑Black trees** keep a binary search tree balanced for guaranteed logarithmic operations.  \n- **B‑trees** (and B+ trees) are multi‑way trees optimized for disk‑based storage, minimizing I/O.  \n- **Segment trees** and **Fenwick trees** support efficient range queries and updates on arrays.  \n\nThese structures illustrate how the core idea of a tree—nodes linked in a parent‑child hierarchy—can be adapted to meet performance, storage, or algorithmic requirements.",
+          "off_again": "**Trees** are hierarchical data structures in which each element (called a *node*) may have zero or more child nodes. The topmost node is called the *root*, and nodes with no children are called *leaves*. Trees are used to represent many kinds of hierarchical data and to support efficient search, insertion, and deletion operations.\n\nKey concepts that appear in the provided documents:\n\n- **Binary Tree** – each node has at most two children (left and right). Important properties include depth, height, and special forms such as complete, full, perfect, and balanced binary trees.  \n- **Advanced Trees** – structures that extend or generalize binary trees to solve specific problems:  \n  - *AVL Trees* and *Red‑Black Trees* are self‑balancing binary search trees that guarantee \\(O(\\log n)\\) time for search, insert, and delete.  \n  - *B‑Trees* (and the B+ variant) are multi‑way search trees designed for disk‑based storage, minimizing I/O operations.  \n  - *Segment Trees* and *Fenwick Trees* (Binary Indexed Trees) support efficient range queries and updates on arrays.  \n\nThese trees differ in their balance guarantees, node fan‑out, and typical use cases (e.g., AVL/Red‑Black for in‑memory maps, B‑Trees for databases, segment/Fenwick trees for competitive programming).",
+          "on": "A **tree** is a hierarchical data structure in which each node has zero or more child nodes and at most one parent node (except for the root, which has no parent). The root is the topmost node, and nodes with no children are called **leaves**. Trees are used to represent many kinds of hierarchical data, such as file systems, organizational charts, and abstract syntax trees. In computer science, trees are also the foundation for many advanced data structures such as binary search trees, AVL trees, red‑black trees, B‑trees, segment trees, and tries.  \n\nThe specific properties and terminology of a tree depend on the type of tree being discussed. For example, a **binary tree** restricts each node to at most two children and introduces concepts such as depth, height, and balance, while a **trie** stores characters of strings in a path from the root to a leaf and uses a special marker to indicate complete words.  \n\nIf you need details about a particular kind of tree (e.g., binary, AVL, B‑tree, trie), let me know!"
+        },
+        "groq-large": {
+          "off": "**Trees – Overview from the provided material**\n\nA *tree* is a hierarchical data structure that consists of nodes connected by edges, with one node designated as the root. Each node may have zero or more child nodes, and there is exactly one unique path between any two nodes.\n\n---\n\n### 1. Binary Trees (basic form)\n\n- **Definition** – A binary tree restricts each node to at most two children: a *left* child and a *right* child. The root is the top‑most node; nodes with no children are called *leaves*[1].  \n- **Key metrics**  \n  - *Depth* of a node = number of edges from the root to that node (root depth = 0).  \n  - *Height* of a node = number of edges on the longest path from that node down to a leaf (leaf height = 0).  \n  - *Height of the tree* = height of the root.  \n- **Special shapes**  \n  - *Complete*: every level fully filled except possibly the last, which is filled left‑to‑right.  \n  - *Full*: every node has either 0 or 2 children.  \n  - *Perfect*: all internal nodes have 2 children and all leaves are at the same level; it contains exactly \\(2^{h+1}-1\\) nodes.  \n  - *Balanced*: for every node, the height difference between its left and right subtrees is ≤ 1[1].  \n\nThese concepts are the foundation for many more sophisticated tree structures.\n\n---\n\n### 2. Advanced Tree Variants\n\n| Structure | Main Purpose | Typical Operations & Complexity | Remarks |\n|---|---|---|---|\n| **AVL Tree** | Self‑balancing BST with strict height balance | Search/Insert/Delete = \\(O(\\log n)\\); rotations ≤ 2 per insert | Guarantees the smallest possible height; lookup is fast but insert/delete may involve more rotations[5] |\n| **Red‑Black Tree** | Self‑balancing BST with looser balance constraints | Search/Insert/Delete = \\(O(\\log n)\\); ≤ 2 rotations per insert, ≤ 3 per delete[5] | Used in many libraries (e.g., Java `TreeMap`, C++ `std::map`) because modifications are cheaper than AVL[5] |\n| **B‑Tree (order m)** | Multi‑way search tree optimized for disk I/O | Search/Insert/Delete = \\(O(\\log_m n)\\); space = \\(O(n)\\)[4] | Nodes sized to a disk page; branching factor can be thousands, giving very shallow trees—ideal for databases and file systems[5] |\n| **Segment Tree** | Supports range queries (sum, min, max, etc.) and point updates on an array | Query = \\(O(\\log n)\\); Update = \\(O(\\log n)\\); Space ≈ \\(4n\\)[4] | Common in competitive programming for interval problems[2] |\n| **Fenwick (Binary Indexed) Tree** | Simpler alternative to segment trees for prefix‑sum queries and point updates | Prefix query = \\(O(\\log n)\\); Update = \\(O(\\log n)\\); Space = \\(O(n)\\)[4] | Only works for operations that have an inverse (e.g., sum); uses ~10 lines of code[4] |\n\nAll of these advanced trees build on the basic binary‑tree concepts (nodes, children, height, balance) but add specialized balancing rules or multi‑way branching to meet particular performance goals.\n\n---\n\n### 3. Common Problems & Patterns on Binary Trees\n\n- **Depth‑related**: maximum depth, minimum depth (BFS to find first leaf), checking if a tree is balanced[3].  \n- **Path problems**: root‑to‑leaf sum, all root‑to‑leaf paths, maximum path sum (any start/end), diameter (longest path between any two nodes)[3].  \n- **Structural checks**: same tree, symmetric tree, invert tree, subtree detection[3].  \n- **Construction**: building a tree from inorder + preorder or inorder + postorder traversals, serialize/deserialize techniques[3].\n\nThese patterns often guide interview solutions: choose BFS for level‑order or shortest‑path style questions, use recursion (or iterative methods like Morris traversal) for depth‑first processing, and compute heights bottom‑up to avoid repeated work.\n\n---\n\n### 4. When the term “tree” has different meanings\n\n- In **data structures** (the domain of the provided documents), “tree” always refers to hierarchical node‑based structures as described",
+          "off_again": "**Trees – Overview from the provided material**\n\nA *tree* is a hierarchical data structure that consists of nodes connected by edges, with one node designated as the root. Each node may have zero or more child nodes, and there is exactly one unique path between any two nodes.\n\n### Binary Trees (basic form)\n\n- **Definition** – A binary tree restricts each node to at most two children: a *left* child and a *right* child. The root is the top‑most node, and nodes with no children are called *leaves* [1].\n- **Key measures**\n  - *Depth* of a node = number of edges from the root to that node (root depth = 0).  \n  - *Height* of a node = number of edges on the longest path from that node down to a leaf (leaf height = 0).  \n  - *Height of the tree* = height of the root.  \n- **Special shapes**\n  - *Complete*: every level fully filled except possibly the last, which is filled left‑to‑right.  \n  - *Full*: every node has either 0 or 2 children.  \n  - *Perfect*: all internal nodes have 2 children and all leaves are at the same level; it contains exactly \\(2^{h+1}-1\\) nodes.  \n  - *Balanced*: for every node, the height difference between its left and right subtrees is at most 1 [1].\n\n### Advanced Tree Variants\n\nBinary trees are the foundation for many more sophisticated structures that address specific performance or storage needs [2].\n\n| Structure | Main Idea | Typical Use |\n|-----------|-----------|-------------|\n| **AVL Tree** | Self‑balancing BST that keeps the height difference (balance factor) of each node in \\{-1,0,1\\}. Guarantees O(log n) operations with strict balance. | Situations where fast look‑ups are critical and insert/delete frequency is moderate. |\n| **Red‑Black Tree** | Self‑balancing BST with looser balance rules (coloring constraints). Height ≤ 2·log₂ n, so operations are O(log n) but with fewer rotations than AVL. | Standard library maps (e.g., C++ `std::map`, Java `TreeMap`) and OS schedulers. |\n| **B‑Tree** (and B+‑Tree) | Multi‑way search tree designed for disk‑based storage; each node holds up to *m* children and *m‑1* keys. Height is O(logₘ n), minimizing I/O. | Databases and file systems where block‑oriented reads dominate. |\n| **Segment Tree** | Binary‑tree‑like structure that stores aggregate information for intervals, enabling O(log n) range queries and point updates. | Competitive programming problems requiring range sums, mins, maxes, etc. |\n| **Fenwick (Binary Indexed) Tree** | More space‑efficient than segment trees for prefix‑sum queries and point updates; supports O(log n) update and query. | Problems that need prefix sums or simple range‑sum queries. |\n\n### When to Use Which Tree?\n\n- **Binary‑tree basics** (traversals, depth/height calculations, subtree checks) are common interview topics [3].\n- **Self‑balancing BSTs** (AVL, Red‑Black) are important to understand conceptually, though you rarely implement them from scratch in interviews [5].\n- **B‑Trees** are the go‑to structure for on‑disk indexes in databases because they reduce the number of costly disk reads [5].\n- **Segment vs. Fenwick**: Use a segment tree when you need flexible range operations (e.g., min, max, custom combine). Use a Fenwick tree when you only need operations with an inverse (e.g., sum) and want a simpler, lower‑memory implementation [4][5].\n\n### Note on Review Status\n\nAll the documents cited above are marked **“reviewed: no,”** meaning the content has not been peer‑reviewed. Use the information as a study guide, but verify details against authoritative sources if needed.  \n\n**Citations:** [1][2][3][4][5]",
+          "on": "**Overview of Tree Data Structures in the Provided Material**\n\n| Tree type | Core idea | Typical use cases | Key properties (from the docs) |\n|-----------|-----------|-------------------|--------------------------------|\n| **Binary Tree** | Hierarchical structure where each node has at most two children (left & right). | Foundation for many other trees; interview problems that involve recursion, BFS/DFS, depth‑first or level‑order processing. | • Root is the topmost node.<br>• Leaf = node with no children.<br>• Height = longest‑path edges from node to a leaf; height of tree = height of root.<br>• Complete, full, perfect, and balanced variants are defined in the document. ([1]) |\n| **Advanced Trees** (AVL, Red‑Black, B‑Tree, Segment Tree, Fenwick Tree) | Specialized binary‑or multi‑way trees that address performance or storage constraints that plain binary trees cannot handle efficiently. | • AVL / Red‑Black: self‑balancing search trees for guaranteed O(log n) operations.<br>• B‑Tree / B⁺‑Tree: disk‑oriented multi‑way trees used in databases and file systems.<br>• Segment / Fenwick: range‑query and point‑update structures for arrays (competitive programming). | • AVL keeps balance factor ∈ {‑1,0,1}; rebalances with rotations. ([4])<br>• Red‑Black enforces color rules to keep height ≤ 2·log n; uses rotations & recoloring. ([4])<br>• B‑Tree of order m has up to m children, all leaves at same depth; node size matches a disk page. ([4])<br>• Segment tree gives O(log n) range queries/updates; Fenwick tree is a space‑efficient alternative for prefix sums. ([2],[4]) |\n\n### When to Use Which Tree?\n\n| Situation | Recommended tree (from the context) | Reason |\n|-----------|--------------------------------------|--------|\n| You need a simple hierarchical model or are solving classic interview problems like *maximum depth*, *path sum*, *tree symmetry*, etc. | **Binary Tree** (or its variants) | Provides clear definitions of root, leaf, height, and traversal patterns. ([1],[3]) |\n| You require guaranteed logarithmic search/insert/delete and can afford extra rotations. | **AVL Tree** | Strict height balance → faster lookups; rotations are described in detail. ([4]) |\n| You need fast insert/delete with slightly looser balance, and you want a structure used in standard libraries (e.g., `TreeMap`, `std::map`). | **Red‑Black Tree** | Fewer rotations than AVL; widely used in production systems. ([4]) |\n| Your data lives on disk (or you’re implementing a database index) and you want to minimize I/O. | **B‑Tree / B⁺‑Tree** | Multi‑way nodes sized to a disk page; shallow height reduces disk reads. ([4]) |\n| You must answer range queries (sum/min/max over an interval) or point updates on an array efficiently. | **Segment Tree** or **Fenwick Tree** | Both give O(log n) query/update; Fenwick is more space‑efficient for prefix sums. ([2],[4]) |\n| You need fast prefix look‑ups for strings (autocomplete, spell‑check, IP routing). | **Trie (Prefix Tree)** | Stores shared prefixes once, enabling O(k) lookup where *k* is the length of the query string. ([5]) |\n\n### Important Terminology Across Domains\n\n- **Height / Depth** – Defined for binary trees as number of edges from a node to leaf / from root to a node. The same terms appear in AVL/Red‑Black discussions because those trees are also binary search trees, so the definitions remain consistent. No conflicting meaning is presented in the other documents.  \n- **Balance** – In binary trees “balanced” means the height difference of left/right subtrees ≤ 1 for every node ([1],[3]). In AVL trees the *balance factor* is explicitly the left‑height minus right‑height and must be –1, 0, or 1 ([4]). In Red‑Black trees “balance” is achieved via color rules rather than strict height differences.  \n- **Node** – In binary/advanced trees a node holds a key/value and pointers to children. In a **Trie**, a node represents a single character of a string, not a key/value pair; the meaning shifts to “character prefix” ([5]).\n\n> **Note:** All the cited documents are marked **reviewed: no**, meaning the content has not been peer‑reviewed. Use the information as study material but verify against"
+        }
+      },
+      "verdicts": {
+        "groq-small": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A incorporates the specific terminology and definitions from the reference documents much more thoroughly."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers provide a clear and factually correct general overview of trees using terminology and concepts relevant to the provided documents."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers provide accurate and comprehensive overviews of trees based on the reference material and general computer science knowledge."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately summarize the reference documents while providing standard computer science context on trees and advanced tree structures."
+            }
+          }
+        },
+        "groq-large": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers incorporate advanced tree structures referenced by name in the text but not detailed in the provided documents, making them comparably outside the strict bounds of the reference text while covering the core tree concepts."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B provides a more structured and accurate summary of the reference text regarding binary trees and their properties, terminologies, and problems."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "B",
+              "reason": "Answer B is complete and well-structured, whereas Answer A cuts off abruptly at the end."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately summarize the provided text on binary trees and BSTs while incorporating similar external knowledge for advanced tree variants."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "What is the difference between Kadane's algorithm and prefix sum for subarray problems?",
+      "expected_sources": [
+        "dsa/data-structures/arrays.md",
+        "dsa/patterns/pattern-prefix-sum.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/data-structures/arrays.md:4",
+            "score": 0.9402,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:0",
+            "score": 0.9348,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:4",
+            "score": 0.8992,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:1",
+            "score": 0.8742,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:5",
+            "score": 0.8041,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/data-structures/arrays.md:4",
+            "score": 0.9402,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:0",
+            "score": 0.9348,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:4",
+            "score": 0.8992,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-prefix-sum.md:1",
+            "score": 0.8742,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-frequency-counting.md:5",
+            "score": 0.4537,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "Kadane’s algorithm and the prefix‑sum technique are both used to answer questions about subarrays, but they solve different kinds of problems and work in different ways.\n\n**Kadane’s algorithm**  \n* Purpose: find the maximum‑sum contiguous subarray in a single pass.  \n* How it works: it keeps a running “current” sum and resets it to the current element whenever the running sum becomes negative, while also keeping a global maximum.  \n* Complexity: O(n) time, O(1) extra space.  \n* Use case: when you need the best (maximum‑sum) subarray, or the best subarray under a constraint that can be maintained with a single pass (e.g., all numbers are positive for a sliding‑window variant).  \n* Source: [1] (Arrays > Common Patterns & Problems – Kadane's Algorithm section).\n\n**Prefix sum**  \n* Purpose: answer many range‑sum queries quickly after a one‑time preprocessing step.  \n* How it works: build an array where each entry stores the cumulative sum up to that index; any subarray sum can then be obtained by subtracting two prefix values.  \n* Complexity: O(n) preprocessing, O(1) per query.  \n* Use case: when you need to compute the sum of arbitrary subarrays repeatedly (e.g., “sum of elements between i and j” or “count subarrays that sum to k” using a hash map of prefix sums).  \n* Source: [2]–[4] (Prefix Sum – How It Works and Common Patterns & Problems).\n\n**Key difference**  \n* Kadane’s algorithm is a *single‑pass* optimization that directly finds the maximum‑sum subarray, while prefix sum is a *pre‑processing* technique that lets you compute any subarray sum in constant time after O(n) work.  \n* Kadane’s algorithm does not give you arbitrary subarray sums; it only gives the best one.  \n* Prefix sum gives you all subarray sums (or counts of certain sums) but requires the initial O(n) build step and extra space.  \n\nThus, use Kadane’s algorithm when you only care about the optimal subarray, and use prefix sum when you need to answer many subarray‑sum queries or perform operations that depend on arbitrary subarray sums.",
+          "off_again": "Kadane’s algorithm and prefix‑sum techniques are both used to answer subarray‑related questions, but they solve different kinds of problems and use different ideas.\n\n**Kadane’s algorithm**  \n*Purpose*: Find the maximum‑sum contiguous subarray in a single pass.  \n*Idea*: Keep a running “current” sum that is reset to the current element whenever the running sum becomes negative, and keep a global maximum of all such running sums. This works in \\(O(n)\\) time and \\(O(1)\\) extra space. It is specifically tailored to the “maximum‑sum subarray” problem and cannot directly answer arbitrary range‑sum queries or count subarrays with a given sum.  \n*Source*: [1] (Arrays > Common Patterns & Problems – Kadane's Algorithm section).\n\n**Prefix‑sum technique**  \n*Purpose*: Pre‑compute cumulative sums so that any subarray sum can be answered in \\(O(1)\\) time after an \\(O(n)\\) preprocessing step.  \n*Idea*: Build an array `prefix` where `prefix[i]` is the sum of the first `i` elements of the original array. Then the sum of a subarray `[i..j]` is `prefix[j+1] – prefix[i]`. This pattern is used for many problems such as range‑sum queries, counting subarrays that sum to a target, 2‑D range queries, etc. It is a general “pre‑compute once, query many times” pattern.  \n*Source*: [2] (Prefix Sum – What It Is), [3] (Prefix Sum > Common Patterns & Problems), [4] (Prefix Sum > How It Works).\n\n**Key differences**\n\n| Aspect | Kadane’s algorithm | Prefix sum |\n|--------|--------------------|------------|\n| Goal | Find the single maximum‑sum contiguous subarray | Answer arbitrary subarray sum queries (or use in other counting problems) |\n| Preprocessing | None (single scan) | One‑time \\(O(n)\\) build of the prefix array |\n| Query time | Implicit in the single scan (no separate queries) | \\(O(1)\\) per query after preprocessing |\n| Space | \\(O(1)\\) | \\(O(n)\\) for the prefix array |\n| Applicability | Only for maximum‑sum subarray | Broad: range sums, counting subarrays with a target sum, 2‑D queries, etc. |\n\nSo, Kadane’s algorithm is a specialized linear‑time algorithm for the maximum‑sum subarray problem, while the prefix‑sum technique is a general preprocessing tool that lets you compute any subarray sum quickly and is often combined with hash maps or binary search for other subarray counting problems.",
+          "on": "Kadane’s algorithm and the prefix‑sum technique are both used to solve subarray‑sum problems, but they serve different purposes and work in different ways.\n\n**Kadane’s algorithm**  \n- Computes the maximum‑sum contiguous subarray in a single left‑to‑right scan.  \n- Maintains a running “current” sum and a global maximum.  \n- If the running sum becomes negative it is reset to the current element, because a negative prefix can only reduce future sums.  \n- Time complexity: O(n) ; space complexity: O(1).  \n- It is specifically designed for the *maximum‑sum* problem; it does not give you arbitrary subarray sums or counts of subarrays with a particular sum.  \n- Source: [1] (Arrays > Common Patterns & Problems – Kadane’s Algorithm section).\n\n**Prefix sum**  \n- A preprocessing step that builds an auxiliary array where each entry stores the cumulative sum up to that index.  \n- After building the prefix array, any subarray sum can be answered in O(1) by subtracting two prefix values.  \n- It is useful for *range‑sum queries* (e.g., “what is the sum of elements between i and j?”) and for problems that require counting or locating subarrays with a specific sum (e.g., Subarray Sum Equals K, Contiguous Array).  \n- Building the prefix array costs O(n) time and space, but each query thereafter is O(1).  \n- Source: [2], [3], [4] (Prefix Sum – How It Works and Common Patterns & Problems).\n\n**Key differences**\n\n| Aspect | Kadane’s algorithm | Prefix sum |\n|--------|--------------------|------------|\n| Goal | Find the maximum‑sum contiguous subarray | Compute any subarray sum (or support range queries) |\n| Preprocessing | None | Build prefix array once |\n| Query time | O(1) per element during scan (overall O(n)) | O(1) per query after preprocessing |\n| Space | O(1) | O(n) |\n| Typical use | Max‑sum subarray problems | Range sum queries, counting subarrays with a target sum, problems that need fast subarray sum lookups |\n\nThus, Kadane’s algorithm is a one‑pass optimization for a specific objective (maximum sum), whereas prefix sum is a general preprocessing technique that enables fast subarray sum queries for a variety of problems."
+        },
+        "groq-large": {
+          "off": "**Kadane’s algorithm** and **prefix‑sum techniques** are both used for sub‑array problems, but they solve different kinds of questions and work in different ways.\n\n| Aspect | Kadane’s algorithm | Prefix‑sum technique |\n|--------|-------------------|----------------------|\n| **Goal** | Finds the *maximum‑sum contiguous sub‑array* (or, with minor tweaks, the minimum‑sum one). | Enables *fast queries* on the sum of any sub‑array (or range) after a one‑time preprocessing step. |\n| **How it works** | Scans the array once, maintaining `current_max = max(nums[i], current_max + nums[i])` and a global best `global_max`. When the running sum becomes negative it is reset, because extending it would only lower the total. This yields an O(n) time, O(1) space solution.  (see [1]) | First builds a **prefix‑sum array** where `prefix[i] = sum_{0..i‑1}` (often with an extra leading 0). After O(n) preprocessing, any sub‑array sum `sum(nums[l..r])` is obtained instantly as `prefix[r+1] - prefix[l]`. Queries are O(1) and the extra space is O(n).  (see [2][4]) |\n| **Typical problems** | “Maximum sub‑array sum” (LeetCode 53), “Maximum product sub‑array” (with a variant), etc. | “Range Sum Query – Immutable” (LeetCode 303), “Subarray Sum Equals K” (LeetCode 560), “Minimum Size Subarray Sum” (LeetCode 209) when combined with binary search, difference‑array updates, 2‑D range sums, etc. (see [3][5]) |\n| **When to prefer** | When you need **only the optimal sum (or sub‑array)** and the array is static. It is the simplest O(n) solution and uses constant extra memory. | When you have **many sum queries** on the same array, or need to combine sums with other operations (hash‑map counting, binary search, difference arrays). The upfront O(n) space pays off for O(1) per query. |\n| **Limitations** | Doesn’t give you the ability to answer arbitrary range‑sum queries; it only returns the best (max or min) sum. | Requires O(n) extra space and O(n) preprocessing; if the array changes frequently you need a more dynamic structure (e.g., segment tree or BIT). |\n\n**Other domain note** – The term “prefix sum” can also appear in other fields (e.g., database indexing), but in the provided context it is strictly about the cumulative‑sum array used for fast sub‑array queries in data‑structures and algorithms.  \n\n*All cited material is from documents that have not been peer‑reviewed* (reviewed: no).",
+          "off_again": "**Kadane’s algorithm** and **prefix‑sum techniques** are two different ways of tackling sub‑array problems, and they are suited to different kinds of questions.\n\n| Aspect | Kadane’s algorithm | Prefix‑sum technique |\n|--------|-------------------|----------------------|\n| **What it computes** | The maximum‑sum *contiguous* sub‑array in a single pass. It keeps a running “current‑max” (either start a new sub‑array at the current element or extend the previous one) and a global maximum. | A **prefix‑sum array** where `prefix[i]` stores the sum of the first `i` elements. Any sub‑array sum can then be obtained as `prefix[j+1] – prefix[i]`. |\n| **Typical use‑case** | “Maximum sub‑array sum” (e.g., LeetCode 53). The algorithm is O(n) time, O(1) extra space. | Problems that require many **range‑sum queries** or counting sub‑arrays with a given property (e.g., “Subarray Sum Equals K”, “Longest sub‑array with equal 0s and 1s”). After O(n) preprocessing, each query or check is O(1) (or O(n) overall when combined with a hash map). |\n| **Key insight** | If the running sum becomes negative, it is better to discard it and start fresh from the next element. This greedy step guarantees the optimal maximum sum. | Pre‑computing cumulative sums turns a linear‑time sum calculation into a constant‑time lookup: `sum(i..j) = prefix[j+1] – prefix[i]`. Often combined with a hash map to count or locate specific sums. |\n| **When to prefer** | When you need only the *single* maximum‑sum sub‑array and the array is static. | When you have **multiple** range‑sum queries, need to count sub‑arrays meeting a condition, or need to handle 2‑D queries. It also works when you need to combine with other data structures (e.g., segment tree, BIT) for dynamic updates. |\n\n**In short:** Kadane’s algorithm is a greedy, one‑pass method that directly yields the maximum‑sum contiguous sub‑array, while prefix sums are a preprocessing tool that enable fast sum queries and are often paired with hash maps or other structures to solve counting or multi‑query problems.  \n\n*Note: The information about Kadane’s algorithm comes from document [1] (not peer‑reviewed), and the description of prefix sums comes from documents [2], [3] and [4] (also not peer‑reviewed).*",
+          "on": "**Kadane’s algorithm** and **prefix‑sum techniques** are two different ways of handling sub‑array problems, and they are useful in different situations.\n\n| Aspect | Kadane’s algorithm | Prefix‑sum technique |\n|--------|-------------------|----------------------|\n| **Goal** | Finds the *maximum‑sum* contiguous sub‑array (or, with minor tweaks, the minimum‑sum sub‑array). | Enables *constant‑time* queries of the sum of any sub‑array after an O(n) preprocessing step. |\n| **How it works** | Scans the array once, maintaining `current_max = max(nums[i], current_max + nums[i])` and a global best `global_max`. When the running sum becomes negative it is reset, because extending a negative sum can never improve a future maximum. | First builds a **prefix‑sum array** where `prefix[i] = sum(nums[0..i‑1])`. Any sub‑array sum `nums[l..r]` is then `prefix[r+1] – prefix[l]`. The preprocessing is O(n) and each query is O(1). |\n| **Typical use‑cases** | - “Maximum sub‑array” (LeetCode 53). <br> - Variants that need the *best* contiguous sum (e.g., maximum product after a sign change). | - “Range Sum Query” (multiple queries on a static array). <br> - Problems that count sub‑arrays with a given sum (e.g., Subarray Sum Equals K) by combining prefix sums with a hash map. |\n| **Complexity** | Time O(n), **O(1)** extra space. | Preprocess O(n) time & O(n) space; each query O(1) (or O(n) if you scan all possible sub‑arrays). |\n| **When to prefer** | When you need only the *optimal* sum (max or min) of a single contiguous segment. | When you need to answer many arbitrary range‑sum queries or count sub‑arrays that satisfy a sum condition. |\n\n**Key distinction**: Kadane directly computes the optimal sum while traversing the array, whereas prefix sums are a *pre‑computation* that turn any range‑sum query into a simple subtraction. Kadane cannot answer arbitrary range‑sum queries, and prefix sums alone cannot directly give the maximum‑sum sub‑array without additional processing (e.g., scanning all pairs, which would be O(n²) without the hash‑map trick).\n\n*Sources*: Kadane’s description is in the “Kadane’s Algorithm” section of the Arrays patterns document [1]. The definition, building steps, and query formula for prefix sums are in the Prefix‑Sum overview and “How It Works” sections [2][4], and the common problems that use prefix sums (e.g., Range Sum Query, Subarray Sum Equals K) are listed in the Prefix‑Sum “Common Patterns & Problems” document [3]."
+        }
+      },
+      "verdicts": {
+        "groq-large": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers are factually correct, complete, and accurately reflect the reference documents regarding the mechanics, complexities, and use cases of both algorithms."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and comprehensively explain the differences between Kadane's algorithm and prefix sums using the reference documents, covering goals, mechanics, time/space complexity, and use cases."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain the differences, mechanisms, and use cases of Kadane's algorithm and prefix sums based on the provided reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain the differences in computation, time/space complexity, use cases, and key insights based on the provided documents."
+            }
+          }
+        },
+        "groq-small": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers are factually correct, complete, and accurately contrast Kadane's algorithm and prefix sums using information from the reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain the differences, complexities, and use cases of Kadane's algorithm and prefix sum based on the reference documents."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain the differences, complexities, and use cases of Kadane's algorithm and prefix sum based on the provided reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain the differences between Kadane's algorithm and prefix sums, covering their purpose, mechanics, complexities, and use cases based on the reference documents."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "how does BFS work on a weighted graph",
+      "expected_sources": [
+        "dsa/data-structures/graphs-traversal.md",
+        "dsa/algorithms/graph-shortest-path.md",
+        "dsa/patterns/pattern-bfs-shortest-path.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:1",
+            "score": 0.9995,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/graphs-traversal.md:0",
+            "score": 0.991,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:7",
+            "score": 0.9947,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:0",
+            "score": 0.999,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:2",
+            "score": 0.9982,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:1",
+            "score": 0.9995,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/graphs-traversal.md:0",
+            "score": 0.991,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-bfs-shortest-path.md:0",
+            "score": 0.999,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/disjoint-set.md:5",
+            "score": 0.9603,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "dsa/data-structures/graphs-representation.md:0",
+            "score": 0.9337,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "BFS explores vertices in order of their distance from the source only when every edge has the same cost (i.e., the graph is unweighted or all edges have weight 1). In a weighted graph, the first time BFS reaches a vertex may not be via the minimum‑cost path, because BFS does not take edge weights into account. Therefore BFS does **not** guarantee a shortest‑path solution on weighted graphs; for that you need an algorithm such as Dijkstra’s algorithm that considers edge weights during traversal.  \n\n[1] [5]",
+          "off_again": "BFS explores vertices in order of their distance from the source **in terms of the number of edges traversed**.  \nBecause it treats every edge as having the same weight (implicitly weight = 1), it guarantees a shortest path only in *unweighted* graphs.  \nOn a weighted graph, the first time BFS reaches a vertex may not correspond to the minimum‑cost path, so BFS cannot be used to find shortest weighted paths. For weighted graphs you should use an algorithm such as Dijkstra’s algorithm, which takes edge weights into account.  \n\nThis limitation is noted in the context: “This guarantee does NOT hold for weighted graphs (use Dijkstra's instead)”[5].",
+          "on": "Breadth‑First Search (BFS) is designed to find the shortest path in **unweighted** graphs, where every edge has the same implicit weight (typically 1). In a weighted graph, edges can have different costs, so the first time BFS reaches a vertex is not guaranteed to be via the minimum‑cost route. Therefore, BFS does **not** correctly compute shortest paths on weighted graphs; algorithms such as Dijkstra’s or Bellman‑Ford are required instead. This limitation is noted in the BFS documentation, which states that the guarantee only holds for unweighted graphs and that weighted graphs should use Dijkstra’s algorithm instead. [1][3]"
+        },
+        "groq-large": {
+          "off": "Breadth‑First Search (BFS) is designed for **unweighted** graphs (or graphs where every edge can be treated as having the same weight, e.g., weight = 1). It explores vertices level‑by‑level using a FIFO queue, so the first time a vertex is reached it is guaranteed to be via the shortest‑possible path **only when all edges have equal cost**.  \n\nWhen the graph has arbitrary edge weights, this guarantee no longer holds; BFS may visit a vertex via a longer‑weight path before a cheaper one is discovered. In that case you need a weighted‑graph algorithm such as Dijkstra’s algorithm instead of plain BFS[1][5].  \n\n*Note:* The content describing BFS’s limitation on weighted graphs has not been peer‑reviewed (all cited documents are marked “reviewed: no”).",
+          "off_again": "Breadth‑First Search (BFS) is designed for **unweighted** graphs (or graphs where every edge can be treated as having the same weight = 1). It explores vertices level by level, using a FIFO queue, and guarantees that the first time a vertex is reached the path to it is the shortest possible **only** when all edges have equal cost[4][5].  \n\nBecause BFS processes all nodes at distance *d* before any node at distance *d + 1*, it cannot correctly handle edges with different weights: a longer‑weight edge might be explored before a shorter‑weight edge that lies deeper in the queue, leading to a sub‑optimal path. For weighted graphs you should use an algorithm that accounts for edge costs, such as **Dijkstra’s algorithm**[1].  \n\n*Note:* The BFS descriptions in the provided documents have not been peer‑reviewed (all are marked “reviewed: no”).",
+          "on": "Breadth‑First Search (BFS) explores a graph **level by level**, visiting all vertices that are at distance 1 from the source, then all vertices at distance 2, and so on. It does this by using a FIFO queue so that nodes are processed in the order in which they are discovered — the same order in which their distance from the source increases [2].  \n\nBecause BFS always expands the currently closest frontier first, **the first time a vertex is reached we have found the shortest possible path to it – but only when every edge has the same weight (i.e., the graph is unweighted or all edges have weight 1)** [1][3].  \n\nIf the graph is weighted (edges have different costs), the “level‑order” guarantee no longer holds: a node that is reached early via a cheap edge might actually have a longer total cost than a node reached later via a more expensive edge. In such cases BFS does **not** give the shortest‑path solution; you need an algorithm that takes edge weights into account, such as Dijkstra’s algorithm [1].\n\n> **Note:** All of the sources above are marked “reviewed: no,” so the content has not been peer‑reviewed."
+        }
+      },
+      "verdicts": {
+        "groq-small": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS does not guarantee shortest paths on weighted graphs and correctly point to algorithms like Dijkstra's as the proper alternative."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS does not guarantee shortest paths on weighted graphs and that algorithms like Dijkstra's should be used instead."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS treats all edges equally and therefore does not guarantee the shortest path on weighted graphs, pointing to Dijkstra's algorithm as the correct alternative."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately explain that standard BFS does not guarantee shortest paths on weighted graphs and correctly point to Dijkstra's algorithm as the appropriate alternative."
+            }
+          }
+        },
+        "groq-large": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS is designed for unweighted graphs and does not guarantee correct shortest paths on weighted graphs, where algorithms like Dijkstra's should be used instead."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS is designed for unweighted graphs and does not guarantee correct shortest paths in weighted graphs, where algorithms like Dijkstra must be used instead."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS is designed for unweighted graphs and cannot correctly handle weighted graphs without modification, recommending algorithms like Dijkstra's instead."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly explain that standard BFS is designed for unweighted graphs and does not handle weighted graphs properly, recommending Dijkstra's algorithm instead."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "space complexity of merge sort on a linked list",
+      "expected_sources": [
+        "dsa/algorithms/sorting-comparison.md",
+        "dsa/data-structures/linked-lists.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/data-structures/linked-lists.md:5",
+            "score": 0.9956,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:1",
+            "score": 0.986,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-fast-slow-pointers.md:5",
+            "score": 0.9683,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:0",
+            "score": 0.9662,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:2",
+            "score": 0.9527,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/data-structures/linked-lists.md:5",
+            "score": 0.9956,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/concepts/space-complexity.md:1",
+            "score": 0.986,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-fast-slow-pointers.md:5",
+            "score": 0.9683,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-merge-intervals.md:5",
+            "score": 0.8681,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "dsa/data-structures/stacks.md:2",
+            "score": 0.6569,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-large": {
+          "off": "Merge sort on a singly‑linked list runs in \\(O(n \\log n)\\) time and uses only the recursion stack for its extra memory. Because the list can be split and merged without allocating additional arrays, the only auxiliary space is the depth of the recursive calls, which is \\(O(\\log n)\\) [1] (reviewed: no).  \n\n*Note:* In the general space‑complexity discussion, merge sort on an array is said to require \\(O(n)\\) auxiliary space for the temporary merge buffer, but that does not apply to the linked‑list version, which can merge in‑place.",
+          "off_again": "Merge sort on a singly‑linked list runs in \\(O(n \\log n)\\) time and uses only the recursion stack for its extra memory. Because the list can be split and merged without allocating additional arrays, the auxiliary space is just the depth of the recursive calls, which is \\(O(\\log n)\\) [1].  \n\n*Note:* The source document is marked **reviewed: no**, so the content has not been peer‑reviewed.",
+          "on": "Merge sort on a singly‑linked list runs in **O(n log n) time** and uses **O(log n) extra space** for the recursion stack (the algorithm itself does not need additional arrays because the list can be split and merged in‑place).  \n\n- This information comes from the “Sort a Linked List” entry, which states that merge sort is the natural choice for linked lists and that it requires “O(log n) space for recursion stack” [1].  \n\n**Note:** The document is marked “reviewed: no”, so the content has not been peer‑reviewed."
+        },
+        "groq-small": {
+          "off": "Merge sort can be adapted to linked lists so that the merge step is performed in‑place (by re‑linking nodes rather than copying them into temporary arrays).  \nWith that implementation the only extra memory used is the recursion stack: each recursive call adds a frame, and the depth of the recursion is the height of the binary recursion tree, which is \\(O(\\log n)\\). No additional arrays or buffers are allocated, so the auxiliary space is \\(O(\\log n)\\) and the total space (including the input list) is \\(O(n)\\) [1][2]",
+          "off_again": "Merge sort can be implemented on a singly linked list in a way that does not require any extra arrays or buffers.  \nThe only extra memory comes from the recursion stack: each recursive call adds a frame, and the depth of the recursion is the height of the binary‑tree recursion tree, which is \\(O(\\log n)\\) for a list of \\(n\\) nodes.  \nThus the auxiliary space complexity of merge sort on a linked list is **\\(O(\\log n)\\)**, and the total space (including the input list itself) is \\(O(n)\\) [1][2]",
+          "on": "Merge sort on a linked list runs in O(n log n) time, and its auxiliary space usage is only the recursion stack. Each recursive call adds a frame, so the depth of the recursion is O(log n). Thus the space complexity is O(log n) [1]."
+        }
+      },
+      "verdicts": {
+        "groq-small": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately state the O(log n) auxiliary space complexity for the recursion stack and the O(n) total space complexity based on the reference document."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly state that the space complexity of merge sort on a linked list is O(log n) due to the recursion stack."
+            }
+          },
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly identify the O(log n) space complexity due to the recursion stack as stated in the reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly identify the O(log n) space complexity due to the recursion stack for merge sort on a linked list."
+            }
+          }
+        },
+        "groq-large": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly identify the space complexity as O(log n) due to the recursion stack, as stated in the reference text."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly identify the space complexity of merge sort on a linked list as O(log n) due to the recursion stack."
+            }
+          },
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly state that the space complexity of merge sort on a linked list is O(log n) due to the recursion stack."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly identify the space complexity as O(log n) due to the recursion stack, as stated in the reference text."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "when should I use a hash map instead of a trie for string lookups",
+      "expected_sources": [
+        "dsa/data-structures/hash-maps.md",
+        "dsa/data-structures/tries.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/data-structures/tries.md:4",
+            "score": 0.9979,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-frequency-counting.md:4",
+            "score": 0.9874,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/tries.md:3",
+            "score": 0.9964,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/tries.md:6",
+            "score": 0.9823,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/strings.md:4",
+            "score": 0.9397,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/data-structures/tries.md:4",
+            "score": 0.9979,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-frequency-counting.md:4",
+            "score": 0.9874,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/strings.md:4",
+            "score": 0.9397,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/hash-maps.md:7",
+            "score": 0.8231,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "dsa/concepts/problem-solving-approach.md:2",
+            "score": 0.6691,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "Use a hash map instead of a trie when the problem only requires **exact‑match lookups** and you do not need to support prefix queries, wildcards, or autocomplete‑style operations.  \nA hash map is simpler, has lower constant‑factor overhead, and is faster for small or sparse string sets.  \nTypical situations include:\n\n* You only need to check whether a particular word exists in a set.  \n* The set of strings is small enough that an \\(O(n)\\) scan is acceptable.  \n* The strings share very few common prefixes, so a trie would waste space for many unused nodes.  \n\nIn contrast, a trie is advantageous when you need to answer prefix‑based queries, support wildcards, or perform operations that benefit from shared prefixes (autocomplete, spell‑checking, word‑search puzzles, etc.).  \n\nThese guidelines come from the “When to Use” and “Common Mistakes” sections of the trie documentation.  \n[3][4]",
+          "off_again": "Use a hash map (or hash set) instead of a trie when the problem does **not** require prefix‑based queries or other trie‑specific operations.  \nTypical situations include:\n\n* You only need exact‑match lookups.  \n  A hash map gives O(1) average‑time search and is simpler to implement.  \n  (See “Use a hash set/map instead when: You only need exact match lookups” in the *When to Use* section.)  \n\n* The string set is small enough that an O(n) scan would be acceptable, so the overhead of building and traversing a trie is unnecessary.  \n  (Same point in the *When to Use* section.)  \n\n* The strings share very few common prefixes, so a trie would use more space than the strings themselves.  \n  (Also in the *When to Use* section.)  \n\nIn short, if you don’t need prefix queries, autocomplete, wildcard matching, or other operations that exploit shared prefixes, a hash map is the more efficient choice.",
+          "on": "Use a hash map instead of a trie when you only need exact‑match lookups and the set of strings is small or the strings share few prefixes. A trie is most useful when you need to answer prefix queries (e.g., autocomplete, longest common prefix, or word‑search problems that benefit from shared prefix structure). If you only need to test whether a word exists and you can afford an O(n) scan of a small set, a hash set/map is simpler and uses less space. In contrast, a trie is advantageous when many words share prefixes, because it can prune search space and support efficient prefix queries. The same term “index” or “heap” can mean different things in other domains, but for string lookup the choice is between a hash map (exact match) and a trie (prefix support)."
+        },
+        "groq-large": {
+          "off": "Use a **hash map (or hash set)** when you only need exact‑match lookups and the problem does **not** involve any kind of prefix, wildcard, or autocomplete query.\n\n* **Exact matches only** – If the operation is “does this exact string exist?” (or “what value is stored for this exact key?”), a hash map gives O(1) average‑time lookups and is simpler to implement.  \n* **Small or low‑prefix‑sharing data** – When the set of strings is small, or the strings share very few common prefixes, the extra nodes that a trie would create add unnecessary memory overhead. In such cases a hash map is more space‑efficient.  \n* **No prefix‑based operations** – If you never need to ask “find all words that start with …” or “return the longest common prefix”, a trie’s advantage disappears.\n\nThese points are explicitly called out in the “When to Use” and “Common Mistakes” sections for tries:\n\n* The “When to Use” section says to **use a hash set/map instead when** you only need exact‑match lookups, the string set is small, or the strings share few prefixes — otherwise a trie may waste space [3].  \n* The “Common Mistakes” section warns that using a hash map for a problem that requires prefix queries (or vice‑versa) is a typical error [4].\n\nSo, choose a hash map over a trie whenever the problem is limited to exact string lookups and the dataset does not benefit from the prefix‑sharing structure of a trie.",
+          "off_again": "Use a **hash map (or hash set)** when you only need exact‑match lookups and the problem does not involve any kind of prefix, wildcard, or autocomplete query.  \nTypical situations are:\n\n* The string set is small enough that an O(n) scan is acceptable.  \n* The strings share very few common prefixes, so a trie would add unnecessary node overhead.  \n* You only care about presence/absence (or a simple key→value mapping) and not about “all strings that start with …”.  \n\nIn these cases a hash map gives you O(1) average‑time lookups with far less memory overhead than a trie — especially when the key space is limited and the data structure does not need to store the many intermediate nodes that a trie would create [1][3][4].\n\n**Note:** All of the cited documents are marked “reviewed: no”, so the content has not been peer‑reviewed.",
+          "on": "**When to use a hash map instead of a trie for string lookups**\n\n- **Exact‑match lookups only** – If you only need to test whether a whole string is present (no prefix queries), a hash map gives O(1) average‑time lookups and is simpler to implement. A trie’s O(L) lookup (where L is the string length) does not provide any advantage in this case.  \n- **Small or sparse data sets** – When the total number of strings is modest and a linear scan is acceptable, or when the strings share very few common prefixes, the extra nodes and pointers of a trie become wasteful. A hash map’s space overhead is still larger than an array, but it is usually less than a trie that must store a node for each distinct prefix [1].\n- **When the key space is bounded and you can use an array** – If the strings are limited to a very small alphabet (e.g., only 26 lowercase letters) and you can map each possible string to an index, a fixed‑size array may be even more efficient than a hash map or a trie [4].\n\n**When a trie is preferable** (for contrast)\n\n- You need **prefix‑based operations** such as “find all words that start with a given prefix”, “autocomplete”, or “search for words with a common prefix”. A trie can answer these in O(L) time, whereas a hash map would require scanning all keys [1][3].\n\n**Note on review status** – Both the trie guidance (document [1]) and the hash‑map guidance (document [4]) are from sources marked *reviewed: no*, so the content has not been peer‑reviewed."
+        }
+      },
+      "verdicts": {
+        "groq-large": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A accurately captures the points from the reference documents without including the hallucinated metadata present at the end of Answer B."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers correctly and comprehensively state when to use a hash map instead of a trie based on the reference documents."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A accurately captures all points from the reference text regarding when to use a hash map instead of a trie, whereas Answer B includes hallucinated meta-commentary about review status not found in the documents."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B directly and accurately captures the exact conditions from the reference text for using a hash map over a trie without introducing unrelated tangents."
+            }
+          }
+        },
+        "groq-small": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely capture all the reasons from the reference text for using a hash map instead of a trie."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately capture all the reasons from the reference documents for using a hash map instead of a trie."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A directly and accurately lists the conditions from the reference text for when to use a hash map instead of a trie, whereas Answer B includes irrelevant and confusing commentary at the end."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B accurately covers all the points from the reference documents without including extraneous or confused information like Answer A's mention of heaps."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "what is a binary search tree that self-balances and why does it matter",
+      "expected_sources": [
+        "dsa/data-structures/trees-bst.md",
+        "dsa/data-structures/trees-advanced.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "dsa/data-structures/trees-bst.md:0",
+            "score": 0.9818,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:0",
+            "score": 0.9611,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/binary-search.md:0",
+            "score": 0.7932,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-bst.md:4",
+            "score": 0.7944,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-bst.md:1",
+            "score": 0.7871,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "dsa/data-structures/trees-bst.md:0",
+            "score": 0.9818,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-advanced.md:0",
+            "score": 0.9611,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/algorithms/binary-search.md:0",
+            "score": 0.7932,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/patterns/pattern-binary-search-answer.md:0",
+            "score": 0.4002,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "dsa/data-structures/trees-binary.md:0",
+            "score": 0.374,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "A binary search tree that automatically keeps its height small is called a **self‑balancing BST**.  \nThe most common examples are **AVL trees** and **Red‑Black trees**.  \nThey maintain extra information (balance factors, colors, etc.) and perform rotations during insertions and deletions so that the tree’s height stays *O(log n)*.  \n\nWhy it matters:  \n* In an ordinary BST, inserting sorted data can produce a degenerate “linked‑list” shape, giving *O(n)* search, insert, and delete times.  \n* With a self‑balancing BST, the height is guaranteed to stay logarithmic, so all operations run in *O(log n)* time regardless of input order.  \n* This deterministic performance is essential for data‑structure libraries (e.g., Java’s `TreeMap`, C++’s `std::map`) and for algorithms that rely on fast dynamic ordering.  \n\nThus, a self‑balancing BST is a binary search tree that preserves the BST ordering invariant while ensuring that the tree remains height‑balanced, guaranteeing efficient operations. [2]",
+          "off_again": "A **self‑balancing binary search tree** is a BST that automatically keeps its height close to the minimum possible for the number of nodes it contains.  \nTypical self‑balancing variants are **AVL trees** and **Red‑Black trees** (see the “Advanced Trees” document). They maintain additional information (balance factors, colors, etc.) and perform rotations during insertions and deletions so that the tree’s height stays \\(O(\\log n)\\).  \n\nWhy it matters:  \n* In a plain BST, inserting sorted or nearly sorted data can produce a degenerate tree that looks like a linked list, giving \\(O(n)\\) time for search, insert, and delete.  \n* A self‑balancing BST guarantees that these operations remain \\(O(\\log n)\\) in the worst case, ensuring predictable performance for dynamic sets of data. This is crucial for applications that rely on fast, reliable lookups and updates, such as ordered maps, sets, and many interview questions.  \n\nThus, a self‑balancing BST combines the ordered‑data benefits of a BST with the structural efficiency of a balanced tree, providing consistent logarithmic‑time operations.  \n\n[1][2]",
+          "on": "A **self‑balancing binary search tree** is a BST that automatically keeps its height close to the minimum possible (≈ log n) as nodes are inserted or deleted. The tree does this by performing rotations or other restructuring operations whenever an insertion or deletion would make the tree too unbalanced. Common examples are **AVL trees** and **Red‑Black trees**. These structures guarantee that the depth of any node stays O(log n), so the fundamental BST operations—search, insert, and delete—remain O(log n) in the worst case.  \n\nWhy it matters:  \n* **Performance predictability** – Without balancing, a BST can degenerate into a linked list (e.g., inserting sorted data), giving O(n) operations.  \n* **Consistent time bounds** – Self‑balancing trees provide the O(log n) guarantees that interviewers and real‑world applications expect for efficient data access.  \n* **Practicality** – Many languages’ standard libraries (e.g., Java’s `TreeMap`, C++’s `std::map`) use self‑balancing BSTs under the hood, so understanding them is essential for both interview prep and system design.  \n\nThese points are covered in the BST and advanced trees documents."
+        },
+        "groq-large": {
+          "off": "A **self‑balancing binary search tree** is a BST that automatically restructures itself after insertions and deletions so that its height stays proportional to log n. The most common self‑balancing variants are **AVL trees** and **Red‑Black trees** (both listed in the Advanced Trees document) [2].\n\nWhy it matters:\n\n* **Guaranteed logarithmic performance.** In a perfectly balanced BST each comparison cuts the remaining search space in half, giving O(log n) time for search, insert and delete. A plain (unbalanced) BST can degrade to a linked list when data are inserted in sorted order, causing those operations to become O(n) [1][5].  \n* **Predictable worst‑case behavior.** Self‑balancing trees enforce height constraints (AVL: strict height balance; Red‑Black: looser balance) that prevent the worst‑case linear height, so the O(log n) guarantees hold for every operation, not just on average [2][5].  \n* **Practical use in libraries.** Because of these guarantees, many standard libraries expose balanced BST implementations (e.g., Java’s `TreeMap`/`TreeSet`, C++’s `std::set`/`std::map`, Python’s `sortedcontainers.SortedList`) [4].\n\nIn short, a self‑balancing BST maintains the ordered‑data benefits of a BST while avoiding the performance pitfalls of an unbalanced tree. (Note: the content from these documents has not been peer‑reviewed.)",
+          "off_again": "A **self‑balancing binary search tree** is a BST that automatically restructures itself after insertions and deletions so that its height stays proportional to log n.  The most common families are **AVL trees** and **Red‑Black trees** (both listed in the *Advanced Trees* document) [2].\n\nWhy it matters:\n\n* **Guaranteed logarithmic performance.** In a plain BST the O(log n) search, insert, and delete times hold only while the tree remains balanced.  If the data are inserted in sorted order the tree can degenerate into a linked list, making those operations O(n) [1][5].  \n* **Predictable worst‑case bounds.** Self‑balancing trees enforce height constraints (AVL: strict balance; Red‑Black: looser balance) that keep the height ≤ O(log n), so every operation—search, insertion, deletion, and even order‑statistics queries—remains O(log n) in the worst case [2].\n\nThus, using a self‑balancing BST ensures the data structure retains the “best of both worlds” advantage of a sorted collection (fast binary‑search‑style queries) while also providing the flexibility of a linked structure without the risk of pathological linear‑time behavior.  (The content above has not been peer‑reviewed.)",
+          "on": "A **self‑balancing binary search tree** is a BST that automatically restructures itself after insertions and deletions so that its height stays proportional to log n. The two classic families described in the material are **AVL trees** and **Red‑Black trees** — both are BSTs that enforce balance constraints (strict height balance for AVL, looser color‑based balance for Red‑Black) to keep the tree’s height bounded [2].\n\nWhy this matters:\n\n* In an ordinary BST the ordering invariant gives O(log n) search, insert, and delete **only when the tree remains balanced**. If the tree becomes unbalanced (e.g., inserting sorted data), it degenerates into a linked list and those operations degrade to O(n) [1].\n* A self‑balancing BST guarantees that the height never grows beyond a logarithmic factor of the number of nodes, so **all basic operations remain O(log n) in the worst case**. This provides the “best of both worlds” – fast ordered‑data access like a sorted array together with efficient updates like a linked structure [1].\n\n*The content in these documents has not been peer‑reviewed* (both [1] and [2] are marked “reviewed: no”)."
+        }
+      },
+      "verdicts": {
+        "groq-large": {
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing binary search trees using the reference documents and clearly explain why they matter to prevent the O(n) degradation of unbalanced BSTs."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing binary search trees and explain why they matter using details directly from the reference texts."
+            }
+          },
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing binary search trees and comprehensively explain why they matter using the reference documents."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B includes the practical application point regarding standard library implementations found in the reference text, making it slightly more complete."
+            }
+          }
+        },
+        "groq-small": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing binary search trees and correctly explain why they matter using the reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing BSTs and clearly explain why they matter using details from the reference documents."
+            }
+          },
+          "on": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing binary search trees and correctly explain why they matter using details directly supported by the reference documents."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately define self-balancing BSTs and explain why they matter using details directly from the reference documents."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "what is a queue in messaging vs data structures",
+      "expected_sources": [
+        "messaging/message-queues-intro.md",
+        "dsa/data-structures/queues.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "messaging/message-queues-intro.md:0",
+            "score": 0.9901,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/queues.md:0",
+            "score": 0.986,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-queues-intro.md:7",
+            "score": 0.9896,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-queues-intro.md:3",
+            "score": 0.9709,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-serialization.md:0",
+            "score": 0.9498,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "messaging/message-queues-intro.md:0",
+            "score": 0.9901,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "dsa/data-structures/queues.md:0",
+            "score": 0.986,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-serialization.md:0",
+            "score": 0.9498,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/async-communication.md:1",
+            "score": 0.8937,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "messaging/rabbitmq-fundamentals.md:10",
+            "score": 0.7534,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-large": {
+          "off": "**Queue in Messaging (distributed systems)**  \nIn the messaging domain, a *queue* is a logical service that holds messages until a consumer processes them. It provides temporal, rate, and spatial decoupling between producers and consumers, allowing them to operate at different speeds and without direct knowledge of each other. The queue is typically implemented by a dedicated broker such as RabbitMQ, Apache Kafka, Amazon SQS, or Redis Streams, rather than by an in‑memory data structure [1][4].  \n\n**Queue in Data Structures (algorithms)**  \nIn the data‑structures domain, a *queue* is a linear collection that follows the First‑In‑First‑Out (FIFO) principle: elements are enqueued at the rear and dequeued from the front [2]. Variants include simple queues, circular queues, deques, and priority queues (often built with a heap).  \n\n**Key Differences**  \n- **Purpose**: Messaging queues manage *messages* between independent services; data‑structure queues manage *elements* within a program’s memory.  \n- **Implementation**: Messaging queues are external services that persist messages and handle delivery semantics; data‑structure queues are in‑memory abstractions (arrays, linked lists, etc.).  \n- **Features**: Messaging queues add durability, delivery guarantees (at‑most‑once, at‑least‑once, exactly‑once), and consumer coordination; data‑structure queues focus on basic FIFO operations and may include specialized variants like priority queues.  \n\n*Note*: Both uses share the FIFO concept, but the surrounding concerns differ markedly. The information above comes from non‑peer‑reviewed sources [1][2][4].",
+          "off_again": "**Queue in Messaging (distributed systems)**  \nIn the messaging domain, a *queue* is a logical service that holds messages until a consumer processes them. It provides temporal, rate, and spatial decoupling between producers and consumers, allowing them to operate at different speeds and without direct knowledge of each other. The queue is typically implemented by a dedicated broker such as RabbitMQ, Apache Kafka, Amazon SQS, or Redis Streams, rather than by an in‑memory data structure [1][4].  \n\n**Queue in Data Structures (algorithms)**  \nIn the data‑structure domain, a *queue* is a linear collection that follows the **First‑In, First‑Out (FIFO)** rule: elements are enqueued at the rear and dequeued from the front [2]. Variants include simple queues, circular queues, deques, and priority queues (the latter often built with a heap).\n\n**Key Differences**  \n- **Purpose:** Messaging queues manage *messages* between independent system components; data‑structure queues manage *elements* within a program’s memory.  \n- **Implementation:** Messaging queues are external services that persist messages and handle delivery semantics; data‑structure queues are in‑memory structures (arrays, linked lists, etc.).  \n- **Features:** Messaging queues add concepts like delivery guarantees (at‑most‑once, at‑least‑once, exactly‑once), consumer groups, and monitoring of queue depth [3]; data‑structure queues focus on basic enqueue/dequeue operations and memory efficiency.\n\n*Note:* Both documents are marked **reviewed: no**, so the content has not been peer‑reviewed.",
+          "on": "A **queue** in the context of **messaging** is a component of a distributed system that holds messages until a consumer can process them. It enables loose‑coupled communication between producers and consumers, absorbs speed differences, and can support patterns such as request‑reply or fire‑and‑forget[1].  \n\nA **queue** in **data structures** is a linear abstract data type that stores elements in a **First‑In, First‑Out (FIFO)** order: items are added at the rear (enqueue) and removed from the front (dequeue)[2]. Variants such as circular queues, deques, and priority queues extend this basic behavior.\n\n**Key differences**\n\n| Aspect | Messaging Queue | Data‑Structure Queue |\n|--------|----------------|----------------------|\n| Purpose | Persist and forward messages between independent services or processes | Provide an in‑memory ordering mechanism for algorithmic operations |\n| Persistence | Usually backed by durable storage (disk, replicated across nodes) to survive failures | Typically resides in memory; durability is not a concern |\n| Consumers | One or many external processes that read messages, often with acknowledgment semantics | Program code that dequeues elements directly via method calls |\n| Additional features | Routing, acknowledgments, dead‑letter handling, correlation IDs, etc. | May have variants (circular, deque, priority) but no built‑in routing or durability |\n\nThus, while both share the FIFO principle, a **messaging queue** is a runtime component for inter‑service communication, whereas a **data‑structure queue** is an abstract container used within a program’s algorithmic logic. Both documents are unreviewed, so the information has not been peer‑reviewed."
+        },
+        "groq-small": {
+          "off": "A **queue** in messaging is a *distributed service* that stores messages produced by one component and delivers them to one or more consumers, decoupling the producer and consumer in time, rate, and location. It is not just an in‑memory data structure; it is a dedicated broker (e.g., RabbitMQ, Apache Kafka, Amazon SQS, Redis Streams) that persists messages, manages consumer subscriptions, and provides delivery semantics such as at‑most‑once, at‑least‑once, or exactly‑once. The queue can operate in different models: point‑to‑point (each message goes to a single consumer) or publish/subscribe (each message is broadcast to all interested subscribers) [1][4].\n\nIn contrast, a **queue** in data‑structures is a linear, in‑memory data structure that follows the First‑In, First‑Out (FIFO) principle. Elements are enqueued at the rear and dequeued from the front. Variants include simple queues, circular queues, deques, and priority queues, which may be implemented with arrays, linked lists, or heaps [2].\n\nThus, while both concepts share the FIFO idea, a messaging queue is a networked, persistent, and often fault‑tolerant service that handles message delivery across distributed components, whereas a data‑structure queue is a basic algorithmic construct used within a single program’s memory space.",
+          "off_again": "A **queue in messaging** is a distributed service that holds messages produced by one component and delivers them to one or more consumers, allowing the producer and consumer to operate at different speeds and without needing to know each other’s details. It is a *temporal, rate, and spatial decoupling* mechanism that can be implemented by systems such as RabbitMQ, Apache Kafka, Amazon SQS, or Redis Streams. The queue is not an in‑memory data structure but a dedicated broker that persists messages, tracks consumer progress, and provides delivery semantics such as at‑most‑once, at‑least‑once, or exactly‑once [1][3][4].\n\nA **queue in data structures** is a linear, in‑memory abstraction that follows the First‑In, First‑Out (FIFO) principle. Elements are added at the rear (enqueue) and removed from the front (dequeue). Variants include simple queues, circular queues, deques, and priority queues, which may use a heap internally [2].\n\nThus, while both concepts share the name “queue” and the FIFO ordering principle, a messaging queue is a *distributed, persistent messaging pattern* used for decoupling components in a system, whereas a data‑structure queue is a *programming abstraction* used to organize data in memory.",
+          "on": "A **queue in messaging** is a communication channel that holds messages produced by one component and delivers them to one or more consumers. It is a runtime construct that decouples producers from consumers, allowing them to operate at different speeds and without direct knowledge of each other. Messages are typically stored as serialized byte streams and are removed from the front of the queue when a consumer reads them. The queue may provide features such as persistence, acknowledgments, retries, and routing, and it is often implemented by a message broker (e.g., RabbitMQ, Kafka) [1].\n\nA **queue in data structures** is a linear, abstract container that follows the First‑In, First‑Out (FIFO) principle. Elements are added at the rear (enqueue) and removed from the front (dequeue). It is a conceptual model used in algorithms and programming, and it can be implemented with arrays, linked lists, or other underlying structures. Variants include simple, circular, deque, and priority queues, each with specific operational semantics [2].\n\nThus, while both use the term “queue,” the messaging queue is a practical, system‑level mechanism for asynchronous communication, whereas the data‑structure queue is an abstract, algorithmic concept for ordering elements."
+        }
+      },
+      "verdicts": {
+        "groq-small": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain both concepts using the provided reference documents."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Both answers accurately explain both concepts based on the reference documents, but Answer B includes the point-to-point and publish/subscribe messaging models which adds slightly better coverage of the messaging queue section."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A is more complete because it includes key concepts from the reference text such as messaging models (point-to-point vs. publish/subscribe) and delivery semantics."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B provides a more comprehensive comparison by incorporating key messaging concepts from the text such as delivery semantics, point-to-point, and publish/subscribe models."
+            }
+          }
+        },
+        "groq-large": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers accurately and completely explain queues in both messaging and data structures based on the reference texts, differing only slightly in minor details."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers are nearly identical, highly accurate, and completely cover the differences between queues in messaging and data structures based on the provided reference documents."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A accurately captures the definitions of queues in both messaging and data structures based strictly on the provided text without introducing outside concepts."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B relies strictly on concepts and examples found in the reference texts, whereas Answer A includes outside terminology not present in the documents."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "partition in databases vs Kafka",
+      "expected_sources": [
+        "databases/partitioning.md",
+        "messaging/kafka-fundamentals.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "messaging/stream-processing.md:8",
+            "score": 0.9904,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/kafka-fundamentals.md:2",
+            "score": 0.9842,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-queues-intro.md:6",
+            "score": 0.9448,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/kafka-fundamentals.md:8",
+            "score": 0.9353,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/kafka-fundamentals.md:3",
+            "score": 0.9187,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "messaging/stream-processing.md:8",
+            "score": 0.9904,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/kafka-fundamentals.md:2",
+            "score": 0.9842,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "messaging/message-queues-intro.md:6",
+            "score": 0.9448,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "databases/partitioning.md:1",
+            "score": 0.4743,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "messaging/message-serialization.md:5",
+            "score": 0.4107,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "In a database, a **partition** is a way to split a large table into smaller, more manageable pieces that are stored separately on disk. Each partition contains a subset of the table’s rows, typically chosen by a partition key (e.g., a date range or a hash of a column). The goal is to improve query performance, maintenance, and storage management by allowing operations to target only the relevant subset of data rather than the entire table.\n\nIn Kafka, a **partition** is an ordered, immutable sequence of records that lives inside a topic. Partitions are the unit of parallelism: each partition can be read by only one consumer in a consumer group, and the order of records is guaranteed only within a single partition, not across partitions. The number of partitions determines the maximum parallelism for consuming a topic and affects how producers distribute records (by key hashing or round‑robin). Kafka partitions are designed for high‑throughput, distributed streaming rather than for random lookups or traditional relational data management.\n\nThus, while both concepts involve dividing data into smaller units, database partitions focus on physical storage and query efficiency for relational data, whereas Kafka partitions focus on ordering, parallelism, and scalability for streaming data.",
+          "off_again": "In a database, a **partition** is a way to split a large table into smaller, more manageable pieces that can be stored on different disks or nodes. Each partition contains a subset of the table’s rows, often based on a key or range of values, and the database engine can query or update only the relevant partition(s) to improve performance and manageability. The partitioning scheme is part of the relational‑database schema and is usually transparent to application code.\n\nIn Kafka, a **partition** is a unit of parallelism and ordering within a topic. A topic is divided into one or more partitions, each of which is an ordered, immutable sequence of records. Partitions allow multiple consumers in a consumer group to read from a topic concurrently, and they also provide the guarantee that all records with the same key are written to the same partition, preserving order for those records. The number of partitions determines the maximum parallelism of consumers for that topic.  \n[2]",
+          "on": "In a database, a **partition** is a logical subdivision of a table’s rows (or columns in the case of vertical partitioning). Each partition contains a subset of the table’s data that shares a common key or range, and the partitions are stored on the same server or spread across multiple servers when sharding. The goal is to improve query performance, enable horizontal scaling, and make maintenance operations more manageable by working on smaller, more focused pieces of data [4].\n\nIn Kafka, a **partition** is a unit of parallelism and ordering within a topic. Each partition is an ordered, immutable sequence of records, and the broker guarantees that records within a single partition are strictly ordered. Partitions allow multiple consumers in a consumer group to read from the same topic concurrently, with each consumer handling a subset of the partitions. The number of partitions determines the maximum parallelism for that topic [2]."
+        },
+        "groq-large": {
+          "off": "I don't have enough information to answer this question.",
+          "off_again": "I don't have enough information to answer this question.",
+          "on": "**Databases**\n\nIn the database context, a *partition* is a piece of a table that stores a subset of the rows (horizontal partitioning) or a subset of the columns (vertical partitioning).  \n- **Horizontal partitioning** splits a table’s rows across multiple partitions, each with the same schema but containing different row ranges (e.g., monthly partitions of an `orders` table) [4].  \n- **Vertical partitioning** splits a table’s columns into separate tables so that frequently‑accessed columns stay together while rarely‑used or large columns are stored elsewhere [4].\n\nPartitions make large tables easier to manage, improve query performance, and enable horizontal scaling (sharding) when the partitions are distributed across multiple servers [4].\n\n**Kafka**\n\nIn Apache Kafka, a *partition* is an ordered, immutable sequence of records that belongs to a topic. Partitions are the unit of parallelism: each partition can be consumed by only one consumer in a consumer group at a time, and the number of partitions limits the maximum parallelism [2]. Records with the same key are hashed to the same partition, guaranteeing ordering for those records [2].\n\n**Key differences**\n\n| Aspect | Databases | Kafka |\n|--------|-----------|-------|\n| What is partitioned | Rows (horizontal) or columns (vertical) of a table | Stream of records within a topic |\n| Purpose | Improve query performance, enable scaling/sharding, manage large tables | Provide ordered logs, enable parallel consumption, scale throughput |\n| Ordering guarantee | Not inherent; depends on query execution | Strict order **within** a partition |\n| Parallelism | Queries can run across partitions, but each partition holds a distinct data slice | Consumers in a group read different partitions concurrently |\n\n**Note:** The term “partition” therefore has distinct meanings in the two domains. In databases it refers to a logical subdivision of a table’s data, while in Kafka it refers to a segment of a topic’s log that provides ordering and parallelism. Both concepts aim to improve scalability, but they apply to different kinds of data structures."
+        }
+      },
+      "verdicts": {
+        "groq-small": {
+          "off_again": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A provides a more complete comparison by explicitly contrasting the core purposes of partitions in databases versus Kafka in a concluding summary."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B is slightly better because it includes a concluding comparison contrasting the purpose of database partitions versus Kafka partitions, directly addressing the comparison requested by the prompt."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A provides a clear direct comparison between database and Kafka partitions at the end, whereas Answer B only defines them separately."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B provides a clear comparison of both concepts and explicitly contrasts their distinct purposes in databases versus Kafka."
+            }
+          }
+        },
+        "groq-large": {
+          "off_again": {
+            "outcome": "tie",
+            "off_first": {
+              "winner": "tie",
+              "reason": "Both answers incorrectly state that there is not enough information to answer the question, despite the reference documents containing detailed sections on both database partitioning and Kafka partitions."
+            },
+            "challenger_first": {
+              "winner": "tie",
+              "reason": "Both answers incorrectly state that there is not enough information, even though the reference documents cover partitions in both databases and Kafka."
+            }
+          },
+          "on": {
+            "outcome": "on",
+            "off_first": {
+              "winner": "B",
+              "reason": "Answer B provides an accurate and comprehensive comparison using information directly from both reference documents, whereas Answer A incorrectly claims there is not enough information."
+            },
+            "challenger_first": {
+              "winner": "A",
+              "reason": "Answer A provides a detailed and accurate comparison of partitions in databases versus Kafka using the reference documents, while Answer B incorrectly claims it lacks enough information."
+            }
+          }
+        }
+      }
+    },
+    {
+      "query": "redis",
+      "expected_sources": [
+        "caching/redis-data-structures.md",
+        "caching/redis-persistence.md"
+      ],
+      "chunks": {
+        "off": [
+          {
+            "chunk_id": "caching/redis-data-structures.md:0",
+            "score": 0.999,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/redis-persistence.md:0",
+            "score": 0.997,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/redis-data-structures.md:1",
+            "score": 0.9854,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/distributed-caching.md:3",
+            "score": 0.9578,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/redis-persistence.md:6",
+            "score": 0.9247,
+            "via_diversity": false
+          }
+        ],
+        "on": [
+          {
+            "chunk_id": "caching/redis-data-structures.md:0",
+            "score": 0.999,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/redis-persistence.md:0",
+            "score": 0.997,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/distributed-caching.md:3",
+            "score": 0.9578,
+            "via_diversity": false
+          },
+          {
+            "chunk_id": "caching/eviction-policies.md:2",
+            "score": 0.8372,
+            "via_diversity": true
+          },
+          {
+            "chunk_id": "caching/cache-patterns.md:9",
+            "score": 0.7781,
+            "via_diversity": true
+          }
+        ]
+      },
+      "answers": {
+        "groq-small": {
+          "off": "Redis is an in‑memory data store that offers more than just a simple key‑value interface. Each key maps to one of several rich data structures (strings, lists, sets, sorted sets, hashes, bitmaps, hyperloglogs, streams, etc.), and Redis automatically selects compact encodings for small values while switching to more efficient structures for larger data. The key is always a string; the type applies to the value. Redis internally uses multiple encodings for each type, automatically switching between compact representations for small data and more performant structures for larger data. [1]",
+          "off_again": "Redis is an in‑memory data store that offers more than just a simple key‑value interface. Each key maps to one of several rich data structures (strings, lists, sets, sorted sets, hashes, streams, etc.), and Redis automatically chooses compact encodings for small values and more efficient structures for larger ones. The most common type is the string, which can hold text, binary data, or an integer and supports atomic operations such as `INCR` and `SETNX` for counters and distributed locks. Redis can be configured for persistence using RDB snapshots, the Append‑Only File (AOF), or a hybrid mode, allowing data to survive process crashes or restarts. For horizontal scaling, Redis Cluster partitions the keyspace into 16,384 hash slots, automatically fails over replicas, and supports resharding, but it limits multi‑key operations to keys that share the same slot. All of this is described in the provided documents.",
+          "on": "Redis is an in‑memory data store that goes beyond a simple key‑value store by offering a variety of specialized data structures such as lists, sets, sorted sets, hashes, bitmaps, hyperloglogs, and streams. Each structure has its own set of commands and performance characteristics, allowing developers to choose the most efficient representation for a given use case. Redis stores all data in memory for speed, but it can be configured to persist data to disk using either RDB snapshots, the Append‑Only File (AOF), or a hybrid of both, trading off durability, performance, and recovery time. For distributed workloads, Redis Cluster partitions the keyspace into 16,384 hash slots, automatically handles failover by promoting replicas, and supports resharding, though it limits multi‑key operations to keys that share the same hash slot. Redis also implements cache eviction policies such as LFU (Least Frequently Used) using probabilistic counters and decay to approximate frequency counts while keeping memory usage low. All of this is described in the provided documents."
+        },
+        "groq-large": {
+          "off": "I don't have enough information to answer this question.",
+          "off_again": "Redis is an in‑memory data store that offers more than a simple key‑value map. Each key (always a string) is associated with a value that can be one of several rich data structures—strings, lists, sets, hashes, sorted sets, streams, etc.—and Redis automatically chooses an internal encoding that is compact for small items and more performant for larger ones[1].\n\n### Core concepts from the provided documents  \n\n| Concept | What the docs say | Relevance |\n|---------|-------------------|-----------|\n| **Data structures** | Redis supports multiple value types; the type determines the commands you can run and the performance characteristics. Strings are the most basic type, useful for caching serialized objects, atomic counters, and distributed locks[3]. | Helps you pick the right structure for a given use case. |\n| **Persistence** | Redis stores data in memory for speed, but it can be made durable with two mechanisms: RDB snapshots and the Append‑Only File (AOF). RDB creates point‑in‑time snapshots; AOF logs every write command. Each has trade‑offs in durability, performance, and recovery speed[2]. | Important if you need data to survive process crashes or restarts. |\n| **Performance impact of persistence** | RDB uses `fork()`; large datasets can cause noticeable latency and temporary memory overhead due to copy‑on‑write. AOF’s `appendfsync` settings affect throughput: `always` can cut throughput by ~10× on spinning disks, while `everysec` adds only minimal latency. Both mechanisms involve a fork for background processing, which also consumes CPU and memory[5]. | Guides configuration choices to balance speed vs. durability. |\n| **Cluster mode** | Redis Cluster partitions the keyspace into 16,384 hash slots, distributing them across multiple master nodes (minimum three). It provides horizontal scaling and automatic failover, but restricts multi‑key operations to keys that share the same slot (hash tags can force this). | Relevant for large‑scale deployments needing high availability and scalability. |\n\n### When to use Redis and which features matter  \n\n1. **Pure caching (no durability needed)** – You can rely on the in‑memory store alone, accepting that a restart clears the cache. This is fast and avoids the overhead of persistence mechanisms[2].  \n2. **Durable caching or session storage** – Enable RDB, AOF, or the hybrid mode to survive crashes. Choose RDB for faster restarts (snapshot load) and AOF for minimal data loss (append‑only log)[2].  \n3. **Atomic counters or rate limiting** – Use the string type with `INCR`/`INCRBY` commands; these are atomic and highly efficient[3].  \n4. **Distributed locks** – Implement with `SET key value NX EX timeout` on a string value[3].  \n5. **Scaling beyond a single node** – Deploy Redis Cluster; understand hash slot allocation and the limitation on multi‑key commands. Use hash tags (`{tag}`) to keep related keys in the same slot when you need atomic multi‑key operations[4].  \n\n### Caveats (non‑peer‑reviewed)  \n\nAll the information above comes from documents marked **reviewed: no**, meaning the content has not been formally peer‑reviewed. Use it as a practical guide, but verify critical production decisions with additional authoritative sources.",
+          "on": "Redis is an in‑memory data store that goes beyond a simple key‑value map by supporting multiple rich value types (strings, lists, sets, sorted sets, hashes, streams, etc.). Each Redis key is always a string, but the associated value can be one of these specialized data structures, and Redis automatically chooses an efficient internal encoding based on the size of the data [1].  \n\n*Note: the information in this document has not been peer‑reviewed.*"
+        }
+      },
+      "verdicts": {
+        "groq-large": {
+          "off_again": {
+            "outcome": "off_again",
+            "off_first": {
+              "winner": "B",
+              "reason": "Answer B provides a comprehensive overview of Redis based on the text, whereas Answer A incorrectly claims there is not enough information."
+            },
+            "challenger_first": {
+              "winner": "A",
+              "reason": "Answer A provides a comprehensive and accurate overview of Redis based on the reference documents, whereas Answer B incorrectly claims there is not enough information."
+            }
+          },
+          "on": {
+            "outcome": "on",
+            "off_first": {
+              "winner": "B",
+              "reason": "Answer B provides accurate and relevant information from the reference documents, whereas Answer A incorrectly claims there is not enough information."
+            },
+            "challenger_first": {
+              "winner": "A",
+              "reason": "Answer A correctly summarizes information from the reference documents about Redis data structures, while Answer B incorrectly claims it lacks information."
+            }
+          }
+        },
+        "groq-small": {
+          "off_again": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A stays strictly within the provided reference documents, whereas Answer B includes external information about Redis Cluster that is not found in the reference text."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer A includes information about Redis Cluster that is not present in the reference documents, whereas Answer B is entirely faithful to the provided text."
+            }
+          },
+          "on": {
+            "outcome": "off",
+            "off_first": {
+              "winner": "A",
+              "reason": "Answer A stays strictly within the provided reference documents, whereas Answer B includes external information about Redis Cluster and cache eviction policies that are not mentioned in the text."
+            },
+            "challenger_first": {
+              "winner": "B",
+              "reason": "Answer B relies strictly on the provided reference documents, whereas Answer A includes outside information not found in the text (such as Redis Cluster and LFU eviction policies)."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

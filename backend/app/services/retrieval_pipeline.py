@@ -71,6 +71,38 @@ async def _generate_hyde(
         return None
 
 
+def _swap_in_new_files(
+    chunks: list[ScoredChunk],
+    scored: list[tuple[ScoredChunk, float]],
+    top_k: int,
+    score_threshold: float,
+    max_added: int,
+) -> tuple[list[ScoredChunk], list[ScoredChunk]]:
+    """Add the best chunk of each file in `scored` (best first) that `chunks` does not have yet.
+
+    Returns (result, added). The result never exceeds top_k: when it is full, an added chunk replaces the
+    lowest-scored chunk whose file still has another chunk in the result, so no retrieved file is ever
+    lost. If every file has only one chunk left, nothing more is added."""
+    files = {c.source_file for c in chunks}
+    best_per_file: dict[str, ScoredChunk] = {}
+    for chunk, score in scored:
+        if score >= score_threshold and chunk.source_file not in files and chunk.source_file not in best_per_file:
+            chunk.similarity_score = score
+            best_per_file[chunk.source_file] = chunk
+
+    result, added = list(chunks), []
+    for chunk in list(best_per_file.values())[:max_added]:
+        if len(result) >= top_k:
+            per_file = Counter(c.source_file for c in result)
+            redundant = [c for c in result if per_file[c.source_file] > 1]
+            if not redundant:
+                break
+            result.remove(min(redundant, key=lambda c: c.similarity_score))
+        result.append(chunk)
+        added.append(chunk)
+    return result, added
+
+
 async def _add_cross_references(
     query: str,
     query_embedding: list[float],
@@ -84,11 +116,7 @@ async def _add_cross_references(
     score_threshold: float,
     max_added: int,
 ) -> list[ScoredChunk]:
-    """Admit the best chunk of documents linked (`related:`) from the retrieved ones, if the reranker agrees.
-
-    The result never exceeds top_k: when it is full, an admitted chunk replaces the lowest-scored chunk
-    whose file still has another chunk in the result, so no retrieved file is ever lost. If every file
-    has only one chunk left, nothing more is admitted."""
+    """Admit the best chunk of documents linked (`related:`) from the retrieved ones, if the reranker agrees."""
     retrieved_files = {c.source_file for c in chunks}
     candidate_files = {r for f in retrieved_files for r in related_map.get(f, [])} - retrieved_files
     if not candidate_files:
@@ -98,22 +126,11 @@ async def _add_cross_references(
         query_embedding, qdrant_client, collection_name,
         top_k=2 * len(candidate_files), domains=domains, filenames=candidate_files,
     )
-    best_per_file: dict[str, ScoredChunk] = {}
-    for chunk, score in await reranker.rerank(query, candidates):      # best first
-        if score >= score_threshold and chunk.source_file not in best_per_file:
-            chunk.similarity_score = score
-            chunk.via_xref = True
-            best_per_file[chunk.source_file] = chunk
-
-    result = list(chunks)
-    for chunk in list(best_per_file.values())[:max_added]:
-        if len(result) >= top_k:
-            per_file = Counter(c.source_file for c in result)
-            redundant = [c for c in result if per_file[c.source_file] > 1]
-            if not redundant:
-                break
-            result.remove(min(redundant, key=lambda c: c.similarity_score))
-        result.append(chunk)
+    result, added = _swap_in_new_files(
+        chunks, await reranker.rerank(query, candidates), top_k, score_threshold, max_added,
+    )
+    for chunk in added:
+        chunk.via_xref = True
     return result
 
 
@@ -141,6 +158,9 @@ async def retrieval_pipeline(
     xref_enabled: bool = False,
     xref_score_threshold: float = 0.35,
     xref_max_added: int = 2,
+    file_diversity_enabled: bool = False,
+    file_diversity_score_threshold: float = 0.35,
+    file_diversity_max_added: int = 2,
 ) -> RetrievalPipelineResult:
     """`query_embedding` may be passed in when the caller already computed it (the cache lookup does)."""
     t0 = time.perf_counter()
@@ -268,6 +288,14 @@ async def retrieval_pipeline(
     diverse_chunks = maximal_marginal_relevance(
         fused, query_embedding, embedding_service, lam=mmr_lambda, top_k=top_k,
     )
+
+    if file_diversity_enabled and reranker:
+        diverse_chunks, added = _swap_in_new_files(
+            diverse_chunks, [(c, c.similarity_score) for c in fused],     # reranked, best first
+            top_k, file_diversity_score_threshold, file_diversity_max_added,
+        )
+        for chunk in added:
+            chunk.via_diversity = True
 
     if xref_enabled and related_map and reranker:
         diverse_chunks = await _add_cross_references(

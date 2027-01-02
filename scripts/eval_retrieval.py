@@ -189,6 +189,10 @@ async def main():
         help="Turn cross-reference resolution on (default: XREF_ENABLED from config).",
     )
     parser.add_argument(
+        "--file-diversity", action="store_true",
+        help="Turn the file-diversity swap on (default: FILE_DIVERSITY_ENABLED from config).",
+    )
+    parser.add_argument(
         "--section-expansion", action="store_true",
         help="Turn parent-section expansion on (default: SECTION_EXPANSION_ENABLED from config).",
     )
@@ -282,6 +286,7 @@ async def main():
     mmr_lambda = args.mmr_lambda if args.mmr_lambda is not None else settings.MMR_LAMBDA
 
     xref = args.xref or settings.XREF_ENABLED
+    file_diversity = args.file_diversity or settings.FILE_DIVERSITY_ENABLED
     section_expansion = args.section_expansion or settings.SECTION_EXPANSION_ENABLED
     library = KBLibrary(os.path.join(project_root, settings.KB_DIR))
     related_map = library.related_map()
@@ -293,7 +298,7 @@ async def main():
     print(f"  Anchor threshold: {settings.ANCHOR_THRESHOLD}")
     print(f"  HyDE threshold: {hyde_threshold} {mode}")
     print(f"  Relevance threshold: {settings.RELEVANCE_THRESHOLD}")
-    print(f"  Cross-references: {xref}   Section expansion: {section_expansion}")
+    print(f"  Cross-references: {xref}   File diversity: {file_diversity}   Section expansion: {section_expansion}")
     print(f"{'=' * 70}\n")
 
     # Separate query groups
@@ -356,6 +361,9 @@ async def main():
                 xref_enabled=xref,
                 xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
                 xref_max_added=settings.XREF_MAX_ADDED,
+                file_diversity_enabled=file_diversity,
+                file_diversity_score_threshold=settings.FILE_DIVERSITY_SCORE_THRESHOLD,
+                file_diversity_max_added=settings.FILE_DIVERSITY_MAX_ADDED,
             )
             if section_expansion:
                 result.chunks = expand_sections(
@@ -436,6 +444,7 @@ async def main():
             "top_chunk_hashes": [_text_hash(c.text) for c in (result.chunks or [])[:5]],
             "top_scores": [round(c.similarity_score, 4) for c in (result.chunks or [])[:5]],
             "xref_sources": [c.source_file for c in result.chunks if c.via_xref],
+            "diversity_sources": [c.source_file for c in result.chunks if c.via_diversity],
             "context_tokens": sum(_token_estimate(c.text) for c in result.chunks),
             "anchor_similarity": result.anchor_result.similarity if result.anchor_result else None,
             "reranked": result.reranked,
@@ -470,6 +479,9 @@ async def main():
                 xref_enabled=xref,
                 xref_score_threshold=settings.XREF_SCORE_THRESHOLD,
                 xref_max_added=settings.XREF_MAX_ADDED,
+                file_diversity_enabled=file_diversity,
+                file_diversity_score_threshold=settings.FILE_DIVERSITY_SCORE_THRESHOLD,
+                file_diversity_max_added=settings.FILE_DIVERSITY_MAX_ADDED,
             )
             if section_expansion:
                 result.chunks = expand_sections(
@@ -509,6 +521,7 @@ async def main():
             "actual_layer": result.layer,
             "chunks_used": result.chunks_used,
             "xref_sources": [c.source_file for c in result.chunks if c.via_xref],
+            "diversity_sources": [c.source_file for c in result.chunks if c.via_diversity],
             "retrieval_time_ms": result.retrieval_time_ms,
         })
 
@@ -527,6 +540,8 @@ async def main():
     l3_rows = [q for q in per_query_results if q.get("recall_at_5") is not None]
     xref_added = sum(len(q["xref_sources"]) for q in l3_rows)
     xref_correct = sum(s in q["expected_sources"] for q in l3_rows for s in q["xref_sources"])
+    diversity_added = sum(len(q["diversity_sources"]) for q in l3_rows)
+    diversity_correct = sum(s in q["expected_sources"] for q in l3_rows for s in q["diversity_sources"])
     context_tokens = [q["context_tokens"] for q in l3_rows if q["context_tokens"]]
     context_median = round(statistics.median(context_tokens)) if context_tokens else 0
     context_max = max(context_tokens, default=0)
@@ -556,6 +571,7 @@ async def main():
             f"Recall@5={m['recall_at_5']:.4f}  nDCG@5={m['ndcg_at_5']:.4f}"
         )
     print(f"Cross-ref chunks added:   {xref_added} ({xref_correct} from an expected source)")
+    print(f"Diversity chunks added:   {diversity_added} ({diversity_correct} from an expected source)")
     print(f"Context words (L3):       median {context_median}, max {context_max}")
     print(f"L1/L2 false-positive rate:{fp_rate:.4f} ({false_positives}/{hard_neg_total})")
     print(f"OOD refusal rate:         {ood_rate:.4f} ({ood_refused}/{ood_total})")
@@ -609,6 +625,9 @@ async def main():
             "xref_enabled": xref,
             "xref_score_threshold": settings.XREF_SCORE_THRESHOLD,
             "xref_max_added": settings.XREF_MAX_ADDED,
+            "file_diversity_enabled": file_diversity,
+            "file_diversity_score_threshold": settings.FILE_DIVERSITY_SCORE_THRESHOLD,
+            "file_diversity_max_added": settings.FILE_DIVERSITY_MAX_ADDED,
             "section_expansion_enabled": section_expansion,
             "section_max_tokens": settings.SECTION_MAX_TOKENS,
             "section_context_max_tokens": settings.SECTION_CONTEXT_MAX_TOKENS,
@@ -635,6 +654,8 @@ async def main():
             "by_source_count": by_source_count,
             "xref_added": xref_added,
             "xref_added_expected": xref_correct,
+            "diversity_added": diversity_added,
+            "diversity_added_expected": diversity_correct,
             "context_tokens": {"median": context_median, "max": context_max},
             "false_positive_rate": round(fp_rate, 4),
             "false_positive_count": false_positives,
