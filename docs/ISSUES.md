@@ -122,6 +122,13 @@ _(none found)_
 - [Phase 10A] [hygiene] Voice packages are heavy: `torch` (already needed), `faster-whisper`/`ctranslate2`, `onnxruntime`, and ~120 MB of Kokoro files in `data/models/` (git-ignored; `scripts/fetch_voice_models.py` fetches them). Startup loads Kokoro in ~1.1 s and the local Whisper in ~0.8 s in the background; until then `/ws/voice` answers `voice_unavailable`. The CI workflow does not install these (the unit tests run on fakes) and the two real-model tests are skipped unless `RUN_SLOW=1`.
 - [Phase 10A] [design] English only: speech recognition runs with `language="en"` and the Kokoro voice is American English. No other language is supported or claimed.
 
+### Phase 10B
+- [Phase 10B] [design] **Echo is untested.** The page asks for echo cancellation, but whether a spoken answer from real speakers can still interrupt itself depends on the device, and a fake microphone hears no echo. → Try it with speakers, not only headphones. If answers cut themselves off, raise `barge_in_min_speech_ms` in `config/voice.yaml`, or mute while listening.
+- [Phase 10B] [design] Only tested in Chrome on macOS. Safari and Firefox support every API used, but that is not verified.
+- [Phase 10B] [design] The question appears only after the person stops speaking: the server sends one final transcript and no partial ones. → Live text needs a streaming recogniser on the server.
+- [Phase 10B] [design] Voice timing is shown only for answers spoken to the end in the current page. It is stored in the query log but not returned with a reloaded conversation, and an interrupted answer has no `metrics` event. → Return it with the conversation's messages if it is wanted.
+- [Phase 10B] [design] A dropped connection ends voice mode with a message; it does not reconnect by itself. Sessions also end after 15 minutes (`max_session_s`), muted or not.
+
 ### Phase 12
 - [Phase 12] [logic] File diversity has the best multi-source Recall@5 (0.772, against 0.739 with cross-references and 0.689 without either) but did not improve answers: over 20 judged pairs the flag-on answer won 2, lost 6 and tied 12, and source precision@5 fell from 0.641 to 0.540. File-level recall rewards any new expected file and does not see what the swapped-out chunk was worth. → Keep both flags off. Judge more queries (Phase 7B) before changing that, and do not choose between retrieval variants on Recall@5 alone.
 - [Phase 12] [logic] Questions that compare two domains can miss one side completely: for "partition in databases vs Kafka" the top 5 are all messaging chunks, and `groq-large` refused to answer twice. File diversity fixes this one, at the cost above. → Consider searching once per domain for comparison questions, with new test queries written for it.

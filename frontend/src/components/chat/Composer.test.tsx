@@ -13,14 +13,14 @@ const DOMAINS: DomainInfo[] = [
   { id: "caching", display_name: "Caching & Redis", description: "" },
 ];
 
-function Harness({ streaming = false, onSubmit = vi.fn(), onStop = vi.fn(), initial = "" }: { streaming?: boolean; onSubmit?: () => void; onStop?: () => void; initial?: string }) {
+function Harness({ streaming = false, onSubmit = vi.fn(), onStop = vi.fn(), onStartVoice = vi.fn(), initial = "" }: { streaming?: boolean; onSubmit?: () => void; onStop?: () => void; onStartVoice?: () => void; initial?: string }) {
   const [value, setValue] = useState(initial);
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <TooltipProvider>
       <Composer
         value={value} onChange={setValue} onSubmit={onSubmit} onStop={onStop} streaming={streaming}
-        domains={DOMAINS} selectedDomains={selected} onDomainsChange={setSelected}
+        domains={DOMAINS} selectedDomains={selected} onDomainsChange={setSelected} onStartVoice={onStartVoice}
       />
     </TooltipProvider>
   );
@@ -80,14 +80,13 @@ describe("streaming", () => {
 });
 
 describe("mic and domains", () => {
-  it("has a visible but disabled mic that explains itself", async () => {
-    render(<Harness />);
-    const mic = screen.getByRole("button", { name: /Voice mode/ });
-    expect(mic).toHaveAttribute("aria-disabled", "true");
-    expect(mic.querySelector("svg")).not.toBeNull();
-    await userEvent.click(mic); // does nothing
-    await userEvent.hover(mic);
-    expect(await screen.findByText("Voice mode is coming")).toBeInTheDocument();
+  it("the mic starts voice mode, but not while an answer is being written", async () => {
+    const onStartVoice = vi.fn();
+    const { rerender } = render(<Harness onStartVoice={onStartVoice} />);
+    await userEvent.click(screen.getByRole("button", { name: "Start voice mode" }));
+    expect(onStartVoice).toHaveBeenCalledTimes(1);
+    rerender(<Harness streaming onStartVoice={onStartVoice} />);
+    expect(screen.getByRole("button", { name: "Start voice mode" })).toBeDisabled();
   });
 
   it("labels the domain selector", () => {

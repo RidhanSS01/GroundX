@@ -132,10 +132,7 @@ function Landing({ stats }: { stats: PublicStats | null }) {
             </ul>
           </div>
           <div className="flex min-w-[min(100%,340px)] flex-1 flex-col gap-3.5 rounded-[14px] border border-divider bg-panel p-6">
-            <div className="flex items-center gap-2.5">
-              <h2 className="text-[22px] font-semibold">Ask out loud</h2>
-              <span className="rounded-[5px] border border-warning-border px-[7px] py-px font-mono text-[11px] text-warning">coming soon</span>
-            </div>
+            <h2 className="text-[22px] font-semibold">Ask out loud</h2>
             <p className="text-sm text-code-text">Revise hands-free: speak a question, hear a short grounded answer, see the code on screen. Interrupt any time.</p>
           </div>
         </section>

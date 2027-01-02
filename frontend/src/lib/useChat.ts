@@ -2,7 +2,9 @@ import { useCallback, useRef, useState } from "react";
 import {
   ChatStreamError, fetchConversation, storedToChat, streamAnswer,
 } from "./chatApi";
+import { describeRateLimit } from "./rateLimit";
 import type { ChatMessage } from "./types";
+import { describeVoiceError, endsAnswer, type VoiceEvent } from "./voice/protocol";
 
 let counter = 0;
 const localId = () => `local-${Date.now()}-${counter++}`;
@@ -47,14 +49,9 @@ export function useChat({ isGuest, onConversationChange, onSettled }: Options) {
 
   const streaming = messages.some((m) => m.status === "streaming");
 
-  const send = useCallback(
-    async (question: string, domains: string[]) => {
-      const text = question.trim();
-      if (!text) return;
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
+  /** Adds the question and an empty answer to fill in; returns the answer's id. */
+  const addTurn = useCallback(
+    (text: string) => {
       const assistantId = localId();
       commit((prev) => [
         ...prev,
@@ -67,6 +64,19 @@ export function useChat({ isGuest, onConversationChange, onSettled }: Options) {
           retrieval: null, gateway: null, partial: false, refused: false, status: "streaming", question: text,
         },
       ]);
+      return assistantId;
+    },
+    [commit],
+  );
+
+  const send = useCallback(
+    async (question: string, domains: string[]) => {
+      const text = question.trim();
+      if (!text) return;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const assistantId = addTurn(text);
 
       try {
         await streamAnswer(
@@ -112,7 +122,68 @@ export function useChat({ isGuest, onConversationChange, onSettled }: Options) {
         onSettled(last?.status === "error" ? "error" : "done");
       }
     },
-    [commit, isGuest, onConversationChange, onSettled, patchAssistant, setConversation],
+    [addTurn, isGuest, onConversationChange, onSettled, patchAssistant, setConversation],
+  );
+
+  // Voice mode: the same two messages per question, filled from WebSocket events instead of SSE.
+  const voiceAnswerRef = useRef<string | null>(null);
+
+  const endVoiceAnswer = useCallback(() => {
+    if (!voiceAnswerRef.current) return;
+    patchAssistant(voiceAnswerRef.current, { status: "done", partial: true });
+    voiceAnswerRef.current = null;
+    onConversationChange();
+  }, [onConversationChange, patchAssistant]);
+
+  const onVoiceEvent = useCallback(
+    (event: VoiceEvent) => {
+      if (event.type === "transcript") {
+        const text = event.text.trim();
+        if (text) voiceAnswerRef.current = addTurn(text);
+        return;
+      }
+      const id = voiceAnswerRef.current;
+      if (!id) return;
+      switch (event.type) {
+        case "meta": {
+          const isNew = conversationRef.current === null;
+          if (event.conversation_id) setConversation(event.conversation_id);
+          patchAssistant(id, { queryId: event.query_id, rewrittenQuery: event.rewritten_query });
+          if (isNew) onConversationChange();
+          break;
+        }
+        case "sources":
+          patchAssistant(id, { sources: event.sources, retrieval: event.retrieval, gateway: event.gateway });
+          break;
+        case "answer_delta":
+          patchAssistant(id, (m) => ({ content: m.content + event.text }));
+          break;
+        case "metrics":
+          patchAssistant(id, { voice: event });
+          break;
+        case "interrupted":
+          endVoiceAnswer();
+          break;
+        case "done":
+          patchAssistant(id, (m) => ({
+            status: "done", partial: event.partial, gateway: event.gateway ?? m.gateway, refused: Boolean(m.retrieval?.refused),
+          }));
+          voiceAnswerRef.current = null;
+          onConversationChange();
+          break;
+        case "error":
+          if (!endsAnswer(event.code)) break;
+          patchAssistant(id, {
+            status: "error",
+            error: event.code === "rate_limited"
+              ? { kind: "rate_limited", message: describeRateLimit(event, isGuest), retryAfterS: event.retry_after_s, scope: event.scope }
+              : { kind: "http", message: describeVoiceError(event, isGuest) },
+          });
+          voiceAnswerRef.current = null;
+          break;
+      }
+    },
+    [addTurn, endVoiceAnswer, isGuest, onConversationChange, patchAssistant, setConversation],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
@@ -165,5 +236,5 @@ export function useChat({ isGuest, onConversationChange, onSettled }: Options) {
 
   const getConversationId = useCallback(() => conversationRef.current, []);
 
-  return { messages, conversationId, getConversationId, streaming, loading, loadError, send, stop, retry, reset, load };
+  return { messages, conversationId, getConversationId, streaming, loading, loadError, send, stop, retry, reset, load, onVoiceEvent, endVoiceAnswer };
 }

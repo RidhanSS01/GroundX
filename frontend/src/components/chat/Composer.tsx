@@ -20,6 +20,7 @@ interface Props {
   selectedDomains: string[];
   onDomainsChange: (domains: string[]) => void;
   autoFocusKey?: string | null;
+  onStartVoice: () => void;
 }
 
 export function domainsLabel(selected: string[], all: DomainInfo[]): string {
@@ -34,7 +35,7 @@ export function shouldSubmitOnKey(e: { key: string; shiftKey: boolean; nativeEve
 }
 
 export default function Composer({
-  value, onChange, onSubmit, onStop, streaming, domains, selectedDomains, onDomainsChange, autoFocusKey,
+  value, onChange, onSubmit, onStop, streaming, domains, selectedDomains, onDomainsChange, autoFocusKey, onStartVoice,
 }: Props) {
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -109,15 +110,14 @@ export default function Composer({
           <TooltipTrigger
             render={
               <Button
-                type="button" variant="outline" aria-disabled="true" aria-label="Voice mode (coming soon)"
-                onClick={(e) => e.preventDefault()}
-                className="ml-auto size-10 cursor-not-allowed rounded-lg border-border-strong bg-panel p-0 text-text opacity-50"
+                type="button" variant="outline" disabled={streaming} aria-label="Start voice mode" onClick={onStartVoice}
+                className="ml-auto size-10 rounded-lg border-border-strong bg-panel p-0 text-text"
               />
             }
           >
             <Mic className="size-[18px]" aria-hidden />
           </TooltipTrigger>
-          <TooltipContent>Voice mode is coming</TooltipContent>
+          <TooltipContent>Ask out loud and hear the answer</TooltipContent>
         </Tooltip>
 
         {streaming ? (

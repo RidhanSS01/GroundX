@@ -1,4 +1,4 @@
-import type { GatewayInfo, RetrievalInfo } from "./types";
+import type { GatewayInfo, RetrievalInfo, VoiceMetrics } from "./types";
 import { formatMs } from "./route";
 
 export interface TraceStep {
@@ -52,6 +52,24 @@ export function buildStats(r: RetrievalInfo | null | undefined, g: GatewayInfo |
   }
   if (g?.total_ms != null) stats.push({ label: "Total", value: formatMs(g.total_ms) });
   return stats;
+}
+
+/** Where the time went between the end of the question and the first spoken word. */
+export function buildVoiceStats(v: VoiceMetrics | undefined): TraceStat[] {
+  if (!v || v.ttfa_ms == null) return [];
+  const stages: [string, number | null][] = [
+    ["Noticing you stopped", v.endpoint_ms],
+    ["Speech to text", v.stt_ms],
+    ["Rewrite", v.rewrite_ms],
+    ["Retrieval", v.retrieval_ms],
+    ["Model first token", v.llm_first_token_ms],
+    ["First sentence", v.first_sentence_ready_ms],
+    ["Text to speech", v.tts_first_chunk_ms],
+  ];
+  return [
+    { label: "Time to first audio", value: formatMs(v.ttfa_ms) },
+    ...stages.filter(([, ms]) => ms != null).map(([label, ms]) => ({ label, value: formatMs(ms) })),
+  ];
 }
 
 export function layerBadge(r: RetrievalInfo | null | undefined): { label: string; tone: "plain" | "accent" } | null {

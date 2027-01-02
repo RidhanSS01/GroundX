@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStats, buildTrace, layerBadge } from "./trace";
+import { buildStats, buildTrace, buildVoiceStats, layerBadge } from "./trace";
 
 const labels = (r: Parameters<typeof buildTrace>[0]) => buildTrace(r).map((s) => s.label);
 
@@ -63,5 +63,24 @@ describe("layerBadge", () => {
     expect(layerBadge({ layer: "cache", cache_hit: true })).toEqual({ label: "Cache hit", tone: "plain" });
     expect(layerBadge({ layer: "full_search" })).toBeNull();
     expect(layerBadge(null)).toBeNull();
+  });
+});
+
+describe("buildVoiceStats", () => {
+  const METRICS = {
+    ttfa_ms: 2876, endpoint_ms: 600, stt_ms: 352, stt_model: "whisper", rewrite_ms: null, retrieval_ms: 410,
+    llm_first_token_ms: 900, first_sentence_ready_ms: 120, tts_first_chunk_ms: 480,
+  };
+
+  it("puts time to first audio first and leaves out stages that did not run", () => {
+    const stats = buildVoiceStats(METRICS);
+    expect(stats[0]).toEqual({ label: "Time to first audio", value: "2.9 s" });
+    expect(stats.map((s) => s.label)).not.toContain("Rewrite");
+    expect(stats).toContainEqual({ label: "Speech to text", value: "352 ms" });
+  });
+
+  it("is empty for typed answers and for answers that were never spoken", () => {
+    expect(buildVoiceStats(undefined)).toEqual([]);
+    expect(buildVoiceStats({ ...METRICS, ttfa_ms: null })).toEqual([]);
   });
 });

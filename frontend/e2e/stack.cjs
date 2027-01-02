@@ -66,7 +66,7 @@ async function startStack() {
   const web = `http://localhost:${WEB_PORT}`;
   const env = {
     ...process.env,
-    ENV: "dev", LLM_MODE: "fake",
+    ENV: "dev", LLM_MODE: "fake", VOICE_MODE: "fake",
     MONGODB_DB_NAME: `gx_e2e_${id}`,
     QDRANT_COLLECTION: `e2e_kb_${id}`, ANCHOR_COLLECTION: `e2e_anchors_${id}`,
     REDIS_URL: "redis://localhost:6379/5",
