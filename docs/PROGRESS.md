@@ -1314,6 +1314,18 @@ One 404 page and one error-boundary page (plus a last-resort `global-error`), lo
 | 7 | Docs + roadmap | Done | This section, ISSUES.md (3 earlier items resolved, the rewrite item mostly resolved, 5 defects found and fixed this phase, 13 new open items), roadmap replaced with the specified block |
 | – | Human steps (JWT_SECRET, GitHub app + real sign-in, first CI run) | **Pending** | Not done; `.env` still lacks all three values |
 
+## Maintenance: Next.js 16.4.2 → 16.5.3 ✅
+
+**What:** `next` and `eslint-config-next` updated to 16.5.3. The lockfile changes only Next.js, its own packages and image library (`sharp`), and one nested `semver`. No application code changed.
+
+**Why:** seven security advisories (rated moderate together) cover Next.js 16.0.0 to 16.4.4, including cache leaks between users and an image check that could be bypassed. 16.4.2 also stops the first `next build` to show a security notice, which makes `npm run e2e` fail.
+
+**Verification (2027-01-02):** lint, typecheck, contrast check, 193 unit tests and the production build pass; the dev server serves `/`, `/login`, `/library`, a document, `/chat` and the 404 page. End-to-end: 70 of 71 passed in the full run (2 opt-in screenshot tests skipped). The failure, and a second one seen when repeating the admin tests, were both reproduced on 16.4.2, so the update did not cause them (see ISSUES.md, Phase 9B).
+
+**Still open:** `npm audit --omit=dev` reports 9 other vulnerable packages (8 moderate, 1 critical: `cross-spawn`, Windows only). They are not part of Next.js.
+
+---
+
 ## Phase 10A: Voice Pipeline (Backend) — WebSocket, VAD, STT/TTS, Sentence Streaming, Barge-in, Latency ✅ (browser UI is Phase 10B)
 
 > Closed out in Phase 10A.1: everything below comes from the code or from command output seen in that phase (dates 2026-10-26). Protocol: [docs/voice-protocol.md](voice-protocol.md). Problems found are in ISSUES.md (`### Phase 10A`).
