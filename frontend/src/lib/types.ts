@@ -206,6 +206,19 @@ export interface ChatError {
   scope?: string;
 }
 
+/** Latency of a spoken answer, in milliseconds (docs/voice-protocol.md, "Latency metrics"). */
+export interface VoiceMetrics {
+  ttfa_ms: number | null;
+  endpoint_ms: number | null;
+  stt_ms: number | null;
+  stt_model: string | null;
+  rewrite_ms: number | null;
+  retrieval_ms: number | null;
+  llm_first_token_ms: number | null;
+  first_sentence_ready_ms: number | null;
+  tts_first_chunk_ms: number | null;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -221,6 +234,8 @@ export interface ChatMessage {
   error?: ChatError;
   /** The question that produced this answer, kept so Retry can resend it. */
   question?: string;
+  /** Only for an answer spoken to the end in this session. */
+  voice?: VoiceMetrics;
 }
 
 export interface DomainInfo {

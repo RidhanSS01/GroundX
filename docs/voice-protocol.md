@@ -1,8 +1,8 @@
 # Voice WebSocket protocol, version 1
 
 `GET /ws/voice` (WebSocket). Implemented in `backend/app/api/voice_ws.py` (handshake) and
-`backend/app/voice/session.py` (the session). The browser client is Phase 10B; `scripts/voice_client.py`
-is the reference client.
+`backend/app/voice/session.py` (the session). The browser client is `frontend/src/lib/voice/session.ts`;
+`scripts/voice_client.py` is the reference client.
 
 English only. Speech recognition runs with `language="en"`; no other language is supported or claimed.
 

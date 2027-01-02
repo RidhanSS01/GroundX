@@ -166,7 +166,7 @@ export default function MessageView({ message, isGuest, onSelectSource, onOpenSo
         </div>
       )}
 
-      {traceOpen && message.status === "done" && <TracePanel id={traceId} retrieval={message.retrieval} gateway={message.gateway} />}
+      {traceOpen && message.status === "done" && <TracePanel id={traceId} retrieval={message.retrieval} gateway={message.gateway} voice={message.voice} />}
     </article>
   );
 }

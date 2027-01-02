@@ -1542,8 +1542,32 @@ TTFA (server, ms) by the layer that answered, p50 / p95 (n)
 
 ---
 
+## Phase 10B: Voice UI — Microphone, Playback, Barge-in, Latency ✅ (not yet tried with a human voice and real speakers)
+
+**What was built:** the microphone button in the chat opens voice mode. Ask out loud, read the transcript and the answer as it is written, hear it spoken, and talk over it to interrupt. Spoken turns are normal chat messages: same sources, trace, feedback, history and usage units. The server was not changed.
+
+| Piece | Where | Why it is this way |
+|---|---|---|
+| Capture | `public/voice-capture.worklet.js`, `lib/voice/microphone.ts`, `pcm.ts` | An audio-thread worklet, so a busy page does not drop sound. Browsers record at 44.1/48 kHz; a low-pass resampler converts to the protocol's 16 kHz in 20 ms frames. Echo cancellation is requested so the answer does not interrupt itself. |
+| Playback | `lib/voice/player.ts` | 100 ms chunks are scheduled back to back on the audio clock and can be dropped at once. |
+| Session | `lib/voice/session.ts`, `protocol.ts` | Plain class, no React, every browser API replaceable: the awkward orders (interrupt while audio is in flight, speech during the last words, an error with no `done`) are unit tested. |
+| Chat | `lib/voice/useVoice.ts`, `lib/useChat.ts`, `components/chat/VoiceBar.tsx`, `ChatScreen.tsx`, `Composer.tsx` | The voice bar replaces the text box, so there is one answer at a time. Retry, a new chat or another conversation ends voice mode. |
+| Latency | `lib/trace.ts` (`buildVoiceStats`), `TracePanel.tsx` | "How this was answered" shows time to first audio and its stages. |
+
+**Details worth knowing:**
+- The microphone is opened before the socket, so no server session runs while the permission question is open. For signed-in users an API call first renews an expired session cookie, which a WebSocket cannot do.
+- The server decides when to interrupt (300 ms of voice), so a cough does not cut an answer off. "Stop answer" silences at once. "I'm done" ends a question by hand in a noisy room. Mute sends silence, which keeps the session open.
+- The bar says that speech is sent to a speech recognition service (Groq, or local Whisper as the fallback).
+- The landing page no longer says "coming soon" for voice.
+
+**Verification (2027-01-03):**
+- 234 frontend unit tests (41 new), lint, typecheck, contrast check and production build pass. Full end-to-end suite: 75 passed, 2 skipped (the opt-in screenshots). The 4 new tests in `e2e/voice.spec.ts` use Chrome's fake microphone and the real server session with fake speech engines (`VOICE_MODE=fake` in the e2e stack).
+- One run in Chrome with the real Silero, local Whisper and Kokoro models, a fake LLM, and a macOS `say` recording as the microphone: both questions were transcribed word for word; speech over the answer was reported as `interrupted` 60 ms after the server detected it; 99 audio chunks played with no gap or overlap; time to first audio 2.4 s (endpoint 608, STT 279, TTS 987 ms). With a real LLM it is longer (Phase 10A measured p50 3.6 s).
+- **Not tested:** a human voice, real speakers (echo), Safari, Firefox, phones, and Groq speech recognition from the browser.
+
+---
+
 ## Roadmap
-## Phase 10B: Voice UI — mic capture, playback, barge-in UX, latency panel (not started)
 ## Phase 7B: Answer-quality eval — LLM-as-judge on logged real questions + labeled eval candidates (not started)
 ## Phase 11: Providers expansion + Docker + deploy (not started)
 ## Later: Arena mode, Phase 6B content expansion

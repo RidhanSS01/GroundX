@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,12 +12,15 @@ import { apiJson } from "@/lib/api";
 import { safeDomainParam, safeQuestionParam } from "@/lib/kb";
 import type { DomainInfo } from "@/lib/types";
 import { useChat } from "@/lib/useChat";
+import type { VoiceEvent } from "@/lib/voice/protocol";
+import { useVoice } from "@/lib/voice/useVoice";
 import { conversationIdFromPath, useChatStore } from "./ChatStore";
 import Composer from "./Composer";
 import Logo from "./Logo";
 import MessageView, { UserBubble } from "./MessageView";
 import SourcesPanel from "./SourcesPanel";
 import VerifyBanner from "./VerifyBanner";
+import VoiceBar from "./VoiceBar";
 
 export const SUGGESTIONS = [
   { domain: "DSA", question: "How does Bellman-Ford handle negative edge weights?" },
@@ -55,7 +58,25 @@ export default function ChatScreen() {
       setAnnouncement((prev) => (outcome === "done" ? (prev === "Answer complete." ? "Answer complete. " : "Answer complete.") : "The answer failed."));
     },
   });
-  const { getConversationId, load, reset, conversationId } = chat;
+  const { getConversationId, load, reset, conversationId, onVoiceEvent, endVoiceAnswer } = chat;
+
+  const stickToBottom = useRef(true);
+  const voice = useVoice({
+    isGuest,
+    onEvent: useCallback(
+      (event: VoiceEvent) => {
+        if (event.type === "transcript") {
+          stickToBottom.current = true;
+          setSelection(null);
+        }
+        onVoiceEvent(event);
+        if (event.type === "done" || event.type === "interrupted") void refreshUsage();
+      },
+      [onVoiceEvent, refreshUsage],
+    ),
+    onEnd: endVoiceAnswer,
+  });
+  const { stop: stopVoice } = voice;
 
   useEffect(() => {
     if ((prefill.domain || prefill.question) && window.location.search) {
@@ -67,16 +88,19 @@ export default function ChatScreen() {
   // the URL is updated to match and nothing needs loading).
   useEffect(() => {
     if (routeId === getConversationId()) return;
+    stopVoice();
     if (routeId) void load(routeId);
     else reset();
-  }, [routeId, getConversationId, load, reset]);
+  }, [routeId, getConversationId, load, reset, stopVoice]);
 
   // "New chat" while already on /chat (a chat that never got saved, e.g. its first send failed)
   // changes no URL, so the store's counter tells us to clear the screen.
   const { newChatNonce } = store;
   useEffect(() => {
-    if (newChatNonce > 0) reset();
-  }, [newChatNonce, reset]);
+    if (newChatNonce === 0) return;
+    stopVoice();
+    reset();
+  }, [newChatNonce, reset, stopVoice]);
 
   useEffect(() => {
     if (conversationId && conversationIdFromPath(window.location.pathname) !== conversationId) {
@@ -97,7 +121,6 @@ export default function ChatScreen() {
 
   // Keep the newest text in view while it streams, unless the reader scrolled up.
   const scroller = useRef<HTMLDivElement>(null);
-  const stickToBottom = useRef(true);
   useEffect(() => {
     const el = scroller.current;
     if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
@@ -114,9 +137,10 @@ export default function ChatScreen() {
     (question: string) => {
       stickToBottom.current = true;
       setSelection(null);
+      stopVoice();                                   // one answer at a time
       void chat.send(question, selectedDomains);
     },
-    [chat, selectedDomains],
+    [chat, selectedDomains, stopVoice],
   );
 
   const summary = store.conversations.find((c) => c.id === conversationId);
@@ -210,7 +234,10 @@ export default function ChatScreen() {
                 <MessageView
                   key={m.id} message={m} isGuest={isGuest}
                   onSelectSource={selectSource} onOpenSources={openSources}
-                  onRetry={(id) => chat.retry(id, selectedDomains)}
+                  onRetry={(id) => {
+                    stopVoice();
+                    chat.retry(id, selectedDomains);
+                  }}
                 />
               ),
             )}
@@ -218,22 +245,37 @@ export default function ChatScreen() {
         </div>
 
         <div className="flex flex-col items-center gap-2 px-4 pt-4 pb-5 sm:px-6">
-          <Composer
-            value={value} onChange={setValue} streaming={chat.streaming} onStop={chat.stop}
-            onSubmit={() => {
-              const text = value;
-              setValue("");
-              ask(text);
-            }}
-            domains={domains} selectedDomains={selectedDomains} onDomainsChange={setSelectedDomains}
-            autoFocusKey={`${store.newChatNonce}-${conversationId ?? "new"}`}
-          />
+          {voice.notice && (
+            <div role="alert" className="flex w-full max-w-[760px] items-center gap-3 rounded-lg border border-warning-border bg-card py-1.5 pr-1.5 pl-3 text-sm">
+              <span className="flex-1">{voice.notice}</span>
+              <Button variant="ghost" size="icon" aria-label="Dismiss" onClick={voice.dismissNotice} className="size-9 text-text-muted"><X aria-hidden /></Button>
+            </div>
+          )}
+          {voice.phase ? (
+            <VoiceBar
+              phase={voice.phase} muted={voice.muted} caption={voice.caption} meterRef={voice.meterRef}
+              onInterrupt={voice.interrupt} onFinishSpeaking={voice.finishSpeaking} onToggleMuted={voice.toggleMuted} onEnd={voice.stop}
+            />
+          ) : (
+            <Composer
+              value={value} onChange={setValue} streaming={chat.streaming} onStop={chat.stop}
+              onSubmit={() => {
+                const text = value;
+                setValue("");
+                ask(text);
+              }}
+              domains={domains} selectedDomains={selectedDomains} onDomainsChange={setSelectedDomains}
+              autoFocusKey={`${store.newChatNonce}-${conversationId ?? "new"}`}
+              onStartVoice={() => voice.start(getConversationId(), selectedDomains)}
+            />
+          )}
           <p className="text-center text-xs text-text-subtle">
             Answers come only from the knowledge base. Unreviewed sources are marked.
+            {voice.phase && " Your speech is sent to a speech recognition service."}
             {usage && !usage.unlimited && usage.bucket && usage.bucket.tokens < 5 && " A full answer costs 5 units."}
           </p>
         </div>
-        <div role="status" aria-live="polite" className="sr-only">{announcement}</div>
+        <div role="status" aria-live="polite" className="sr-only">{voice.phase === null ? announcement : voice.phase === "connecting" ? "" : "Voice mode is on. Ask your question."}</div>
       </section>
 
       <aside aria-label="Sources" className="hidden w-[320px] shrink-0 overflow-y-auto border-l border-divider bg-panel p-5 xl:block">
